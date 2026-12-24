@@ -1,0 +1,29 @@
+# Architecture Decision Records
+
+One file per decision: `NNNN-kebab-title.md`. Keep each short. Never rewrite an
+accepted ADR; supersede it with a new one.
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: proposed | accepted | superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+What forces the decision.
+
+## Decision
+What we do.
+
+## Consequences
+What gets easier, what gets harder.
+```
+
+## Index
+
+- [0001. Record architecture decisions](0001-record-architecture-decisions.md)
+- [0002. Build the RAG pipeline without frameworks](0002-no-rag-frameworks.md)
+- [0003. Providers behind interfaces, selected by config](0003-provider-interfaces.md)
+- [0004. PostgreSQL + pgvector as the single store](0004-postgres-pgvector.md)
