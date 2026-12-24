@@ -87,6 +87,9 @@ npm run build
 
 ## Conventions
 
+- Git: commit when a task asks for it. **Only push when the user explicitly asks**
+  ("Chỉ push khi tôi yêu cầu rõ ràng.").
+
 - Keep `pytest` and `ruff check` / `ruff format --check` green before finishing a task.
 - New DB schema changes go through an Alembic migration, never `create_all`.
 - Tests must not require network access or real API keys; use the `fake` providers.
