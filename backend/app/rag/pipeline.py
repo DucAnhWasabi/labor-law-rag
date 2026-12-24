@@ -1,0 +1,187 @@
+"""Question answering: embed -> retrieve -> version rules -> context -> LLM -> citation check."""
+
+from __future__ import annotations
+
+import datetime as dt
+import logging
+import time
+
+from pydantic import ValidationError
+
+from app.law.chunks import Chunk
+from app.law.metadata import LawMetadata
+from app.providers import ChatMessage, EmbeddingProvider, LLMError, LLMProvider
+from app.rag.context import build_context
+from app.rag.prompt import ANSWER_SCHEMA, SYSTEM_PROMPT, build_user_message
+from app.rag.retrieval import Retriever, ScoredChunk
+from app.rag.schemas import (
+    AskResponse,
+    Citation,
+    Latency,
+    LLMAnswer,
+    LLMUsage,
+    RefusalReason,
+    RetrievedHit,
+)
+from app.rag.versioning import VersionDecision, apply_version_rules, check_as_of
+
+log = logging.getLogger(__name__)
+
+VN_TZ = dt.timezone(dt.timedelta(hours=7))  # Vietnam has no DST
+
+MSG_NO_CONTEXT = (
+    "Không tìm thấy điều khoản nào áp dụng được tại ngày đã chọn để trả lời câu hỏi này."
+)
+MSG_NO_VALID_CITATION = (
+    "Không đủ căn cứ trong Bộ luật Lao động để trả lời câu hỏi này: câu trả lời tạo ra không "
+    "dẫn được điều khoản nào trong các trích đoạn đã tìm thấy."
+)
+MSG_LLM_REFUSAL = "Hệ thống không thể trả lời câu hỏi này."
+
+
+def today_vn() -> dt.date:
+    return dt.datetime.now(VN_TZ).date()
+
+
+def to_citation(c: Chunk) -> Citation:
+    return Citation(
+        chunk_id=c.chunk_id,
+        citation=c.citation,
+        article=c.article,
+        clause=c.clause,
+        article_title=c.article_title,
+        intro=c.intro,
+        content=c.content,
+        text_effective_from=c.text_effective_from,
+        source_page=c.source_page,
+    )
+
+
+def _ms(t0: float) -> float:
+    return round((time.perf_counter() - t0) * 1000, 1)
+
+
+class AskPipeline:
+    def __init__(
+        self,
+        *,
+        embedder: EmbeddingProvider,
+        retriever: Retriever,
+        llm: LLMProvider,
+        meta: LawMetadata,
+        top_k: int = 8,
+        max_tokens: int = 16000,
+    ) -> None:
+        self.embedder = embedder
+        self.retriever = retriever
+        self.llm = llm
+        self.meta = meta
+        self.top_k = top_k
+        self.max_tokens = max_tokens
+
+    def retrieve(self, question: str, lat: Latency) -> list[ScoredChunk]:
+        t = time.perf_counter()
+        vector = self.embedder.embed([question])[0]
+        lat.embed_ms = _ms(t)
+        t = time.perf_counter()
+        hits = self.retriever.search(vector, self.top_k)
+        lat.retrieve_ms = _ms(t)
+        log.info(
+            "retrieval top-%d: %s",
+            self.top_k,
+            ", ".join(f"{h.rank}:{h.chunk.chunk_id}={h.score:.4f}" for h in hits),
+        )
+        return hits
+
+    def ask(self, question: str, as_of: dt.date | None = None) -> AskResponse:
+        t_total = time.perf_counter()
+        as_of = as_of or today_vn()
+        lat = Latency()
+
+        def respond(**kw) -> AskResponse:
+            lat.total_ms = _ms(t_total)
+            return AskResponse(question=question, as_of=as_of, latency_ms=lat, **kw)
+
+        def refuse(reason: RefusalReason, message: str, **kw) -> AskResponse:
+            return respond(answer=message, refused=True, refusal_reason=reason, **kw)
+
+        early, warnings = check_as_of(as_of, self.meta)
+        if early is not None:  # no text exists for that date: skip retrieval entirely
+            return refuse(early.reason, early.message, warnings=warnings)  # type: ignore[arg-type]
+
+        hits = self.retrieve(question, lat)
+        t = time.perf_counter()
+        decision = apply_version_rules(hits, as_of, self.meta)
+        trace = _trace(hits, decision)
+        if decision.refusal is not None:
+            lat.filter_ms = _ms(t)
+            return refuse(
+                decision.refusal.reason,  # type: ignore[arg-type]
+                decision.refusal.message,
+                warnings=decision.warnings,
+                retrieval=trace,
+            )
+        if not decision.kept:
+            lat.filter_ms = _ms(t)
+            return refuse("no_context", MSG_NO_CONTEXT, warnings=decision.warnings, retrieval=trace)
+        context = build_context(decision.kept)
+        lat.filter_ms = _ms(t)
+
+        t = time.perf_counter()
+        resp = self.llm.generate(
+            SYSTEM_PROMPT,
+            [ChatMessage(role="user", content=build_user_message(context, question, as_of))],
+            json_schema=ANSWER_SCHEMA,
+            max_tokens=self.max_tokens,
+        )
+        lat.llm_ms = _ms(t)
+        usage = LLMUsage(
+            model=resp.model, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens
+        )
+        common = dict(warnings=decision.warnings, retrieval=trace, llm_usage=usage)
+        if resp.stop_reason == "refusal":
+            return refuse("llm_refusal", MSG_LLM_REFUSAL, **common)
+        try:
+            out = LLMAnswer.model_validate_json(resp.text)
+        except ValidationError as e:
+            raise LLMError(f"LLM output does not match the answer schema: {e}") from None
+
+        in_context = {h.chunk.chunk_id: h.chunk for h in decision.kept}
+        valid: list[str] = []
+        rejected: list[str] = []
+        for cid in out.citations:
+            target = valid if cid in in_context else rejected
+            if cid not in target:
+                target.append(cid)
+        if rejected:
+            log.warning("rejected citations not in context: %s", rejected)
+
+        if out.refused:
+            return refuse(
+                "insufficient_evidence", out.answer, rejected_citations=rejected, **common
+            )
+        if not valid:
+            return refuse(
+                "no_valid_citation", MSG_NO_VALID_CITATION, rejected_citations=rejected, **common
+            )
+        return respond(
+            answer=out.answer,
+            refused=False,
+            citations=[to_citation(in_context[cid]) for cid in valid],
+            rejected_citations=rejected,
+            **common,
+        )
+
+
+def _trace(hits: list[ScoredChunk], decision: VersionDecision) -> list[RetrievedHit]:
+    return [
+        RetrievedHit(
+            rank=h.rank,
+            chunk_id=h.chunk.chunk_id,
+            score=round(h.score, 6),
+            status=decision.status.get(h.chunk.chunk_id, "kept"),
+            text_effective_from=h.chunk.text_effective_from,
+            change_type=h.chunk.change_type,
+        )
+        for h in hits
+    ]

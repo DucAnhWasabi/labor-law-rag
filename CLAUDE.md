@@ -6,7 +6,9 @@ A question-answering assistant for the Vietnamese Labor Code (Bộ luật Lao đ
 Every answer must cite the exact Article/Clause (Điều/Khoản) it relies on, and the
 assistant must **refuse** when the retrieved sources do not give enough grounds to answer.
 
-Current status: **skeleton only**. No RAG logic (ingestion, retrieval, generation) exists yet.
+Current status: **basic RAG (C1)**: parser, ingestion into pgvector, dense retrieval,
+point-in-time rules, `/ask` with structured LLM output and citation checking (ADR 0006).
+No hybrid search, reranker or similarity threshold yet.
 
 ## Stack
 
@@ -19,9 +21,10 @@ Current status: **skeleton only**. No RAG logic (ingestion, retrieval, generatio
 ```
 backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, tests
   app/
-    api/         HTTP routes (health, later: ask)
+    api/         HTTP routes (/health, /ready, /ask)
     providers/   Embedding / LLM / reranker interfaces + config-driven factory
     law/         .docx parser (Chương > Mục > Điều > Khoản > Điểm), integrity check, chunks
+    rag/         ingestion, retrieval, as_of rules, context, prompt, /ask pipeline
     config.py    Settings, read from environment variables only
     db.py        SQLAlchemy engine/session
   alembic/     Migrations
@@ -46,11 +49,15 @@ curl http://localhost:8000/health
 # Backend dev (from backend/)
 python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
+# bge-m3 locally: pip install torch --index-url https://download.pytorch.org/whl/cpu
+#                 pip install -e ".[dev,embeddings]"
 pytest
 ruff check . && ruff format --check .
 alembic upgrade head          # needs DATABASE_URL pointing at a running db
 uvicorn app.main:app --reload
 python -m app.law.report      # parse the law: structure, amendments, integrity, token stats
+python -m app.rag.ingest      # idempotent: embed changed chunks into pgvector
+python -m app.rag.smoke       # run the 6 smoke questions with the configured providers
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches
@@ -58,6 +65,7 @@ python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 mat
 # Tests/lint inside the container
 docker compose run --rm api pytest
 docker compose run --rm api ruff check .
+docker compose run --rm api python -m app.rag.ingest   # after `up`; EMBEDDING_PROVIDER from .env
 
 # Frontend (from frontend/)
 npm install

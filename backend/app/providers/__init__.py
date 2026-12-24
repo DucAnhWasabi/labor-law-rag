@@ -10,17 +10,47 @@ from app.config import Settings, get_settings
 from app.providers.base import (
     ChatMessage,
     EmbeddingProvider,
+    LLMError,
     LLMProvider,
+    LLMResponse,
     RerankerProvider,
     RerankResult,
 )
 from app.providers.fake import FakeEmbedding, FakeLLM, FakeReranker
 
+
+class MissingSecretError(ValueError):
+    pass
+
+
+def _bge_m3(s: Settings) -> EmbeddingProvider:
+    from app.providers.hf_embedding import BgeM3Embedding
+
+    return BgeM3Embedding(
+        model=s.embedding_model,
+        revision=s.embedding_model_revision,
+        dim=s.embedding_dim,
+        batch_size=s.embedding_batch_size,
+    )
+
+
+def _anthropic(s: Settings) -> LLMProvider:
+    from app.providers.anthropic_llm import AnthropicLLM
+
+    if s.anthropic_api_key is None or not s.anthropic_api_key.get_secret_value():
+        raise MissingSecretError("ANTHROPIC_API_KEY is not set (LLM_PROVIDER=anthropic)")
+    return AnthropicLLM(
+        api_key=s.anthropic_api_key.get_secret_value(), model=s.llm_model, effort=s.llm_effort
+    )
+
+
 _EMBEDDING_REGISTRY: dict[str, Callable[[Settings], EmbeddingProvider]] = {
     "fake": lambda s: FakeEmbedding(dim=s.embedding_dim),
+    "bge-m3": _bge_m3,
 }
 _LLM_REGISTRY: dict[str, Callable[[Settings], LLMProvider]] = {
     "fake": lambda s: FakeLLM(),
+    "anthropic": _anthropic,
 }
 _RERANKER_REGISTRY: dict[str, Callable[[Settings], RerankerProvider]] = {
     "fake": lambda s: FakeReranker(),
@@ -54,7 +84,10 @@ def get_reranker_provider(settings: Settings | None = None) -> RerankerProvider:
 __all__ = [
     "ChatMessage",
     "EmbeddingProvider",
+    "LLMError",
     "LLMProvider",
+    "LLMResponse",
+    "MissingSecretError",
     "RerankResult",
     "RerankerProvider",
     "get_embedding_provider",

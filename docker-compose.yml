@@ -28,6 +28,8 @@ services:
       LAW_RAW_DIR: /data/raw
     volumes:
       - ./data:/data:ro
+      # Hugging Face model cache (bge-m3 is ~2.3 GB); survives rebuilds.
+      - hf_cache:/hf-cache
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:
@@ -39,3 +41,4 @@ services:
 
 volumes:
   pgdata:
+  hf_cache:

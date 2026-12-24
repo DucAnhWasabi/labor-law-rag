@@ -1,0 +1,83 @@
+"""Request/response models of /ask."""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, StringConstraints
+
+RefusalReason = Literal[
+    "version_unavailable",  # as_of needs a text version the store does not have
+    "insufficient_evidence",  # the LLM found the context insufficient
+    "no_valid_citation",  # the LLM answered but cited nothing that was in the context
+    "no_context",  # every retrieved chunk was dropped by the version rules
+    "llm_refusal",  # the model's safety layer declined
+]
+
+
+Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class AskRequest(BaseModel):
+    question: Question
+    # Date the law should be applied at; default: today in Vietnam (UTC+7).
+    as_of: dt.date | None = None
+
+
+class Citation(BaseModel):
+    chunk_id: str
+    citation: str  # "Khoản 1 Điều 139"
+    article: int
+    clause: str | None
+    article_title: str
+    intro: str  # câu dẫn of the Điều ("" if none)
+    content: str
+    text_effective_from: dt.date
+    source_page: str
+
+
+class RetrievedHit(BaseModel):
+    rank: int
+    chunk_id: str
+    score: float
+    status: Literal["kept", "dropped_added", "dropped_amended", "refused_amended"]
+    text_effective_from: dt.date
+    change_type: Literal["added", "amended"] | None
+
+
+class Latency(BaseModel):
+    embed_ms: float = 0.0
+    retrieve_ms: float = 0.0
+    filter_ms: float = 0.0  # version rules + context building
+    llm_ms: float = 0.0
+    total_ms: float = 0.0
+
+
+class LLMUsage(BaseModel):
+    model: str
+    input_tokens: int
+    output_tokens: int
+
+
+class AskResponse(BaseModel):
+    question: str
+    as_of: dt.date
+    answer: str
+    refused: bool
+    refusal_reason: RefusalReason | None = None
+    citations: list[Citation] = []
+    # Ids the LLM cited that were not in its context (removed from `citations`).
+    rejected_citations: list[str] = []
+    warnings: list[str] = []
+    retrieval: list[RetrievedHit] = []
+    latency_ms: Latency
+    llm_usage: LLMUsage | None = None
+
+
+class LLMAnswer(BaseModel):
+    """What the LLM must return (validated against prompt.ANSWER_SCHEMA)."""
+
+    answer: str
+    citations: list[str]
+    refused: bool

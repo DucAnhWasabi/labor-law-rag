@@ -2,13 +2,17 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/hf-cache
 
 WORKDIR /app
 
+# CPU-only torch first, so the `embeddings` extra does not pull the CUDA build.
+RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+
 COPY pyproject.toml ./
 COPY app ./app
-RUN pip install ".[dev]"
+RUN pip install ".[dev,embeddings]"
 
 COPY . .
 

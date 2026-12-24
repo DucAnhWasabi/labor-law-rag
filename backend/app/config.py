@@ -25,9 +25,16 @@ class Settings(BaseSettings):
     # Pinned Hugging Face commit, so tokenizer/model never change silently.
     embedding_model_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
     embedding_dim: int = 1024
+    embedding_batch_size: int = 8
 
     llm_provider: str = "fake"
     llm_model: str = ""
+    # Claude effort level (low | medium | high | xhigh | max).
+    llm_effort: str = "medium"
+    llm_max_tokens: int = 16000
+
+    # Number of chunks retrieved per question (exact cosine search).
+    retrieval_top_k: int = 8
 
     reranker_provider: str = "fake"
     reranker_model: str = ""

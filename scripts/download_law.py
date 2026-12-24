@@ -57,6 +57,8 @@ METADATA_STATIC = {
     # Last date this consolidated text is known to be complete (later amendments,
     # e.g. Luật 52/2026/QH16, are not included).
     "coverage_until": dt.date(2027, 2, 28),
+    # Amending laws known to exist but not consolidated into this text.
+    "not_included": ["Luật 52/2026/QH16"],
 }
 
 DOC_NUMBER_RE = re.compile(r"\b18\s*/\s*VBHN-VPQH\b")

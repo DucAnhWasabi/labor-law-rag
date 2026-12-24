@@ -19,6 +19,7 @@ class LawMetadata:
     default_effective_from: dt.date
     effective_to: dt.date | None
     coverage_until: dt.date
+    not_included: tuple[str, ...]  # amending laws not consolidated into the text
     source_page: str
     sha256: str
     path: Path  # absolute path of the .docx
@@ -35,6 +36,7 @@ def load_metadata(raw_dir: Path) -> LawMetadata:
         default_effective_from=data["default_effective_from"],
         effective_to=data["effective_to"],
         coverage_until=data["coverage_until"],
+        not_included=tuple(data.get("not_included") or ()),
         source_page=data["source_page"],
         sha256=data["sha256"],
         path=raw_dir / data["file"],

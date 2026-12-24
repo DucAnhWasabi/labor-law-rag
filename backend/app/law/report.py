@@ -18,12 +18,17 @@ from app.law.parser import NON_SEARCHABLE_ARTICLES
 REVIEW_CLAUSES = [(59, "2"), (61, "3"), (139, "1"), (154, "8a")]
 
 
-def _count_tokens(chunks: list[Chunk]) -> list[int]:
+def count_tokens(texts: list[str]) -> list[int]:
+    """Token counts with the pinned embedding-model tokenizer (special tokens included)."""
     from tokenizers import Tokenizer
 
     s = get_settings()
     tok = Tokenizer.from_pretrained(s.embedding_model, revision=s.embedding_model_revision)
-    return [len(e.ids) for e in tok.encode_batch([c.text for c in chunks])]
+    return [len(e.ids) for e in tok.encode_batch(texts)]
+
+
+def _count_tokens(chunks: list[Chunk]) -> list[int]:
+    return count_tokens([c.embed_text for c in chunks])
 
 
 def _pct(values: list[int], q: float) -> int:

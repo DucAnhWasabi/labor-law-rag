@@ -26,7 +26,10 @@ def test_fake_providers_satisfy_interfaces() -> None:
     vectors = emb.embed(["a", "b"])
     assert len(vectors) == 2
     assert all(len(v) == 8 for v in vectors)
-    assert isinstance(llm.generate([ChatMessage(role="user", content="xin chào")]), str)
+    out = llm.generate("system", [ChatMessage(role="user", content="xin chào")])
+    assert out.text == "[fake-llm]" and out.output_tokens > 0
+    assert all(abs(sum(x * x for x in v) - 1.0) < 1e-9 for v in vectors)
+    assert emb.embed(["thử việc"]) == emb.embed(["thử việc"])
     assert [r.index for r in rr.rerank("q", ["x", "y", "z"])] == [0, 1, 2]
 
 

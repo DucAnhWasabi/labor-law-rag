@@ -28,3 +28,4 @@ What gets easier, what gets harder.
 - [0003. Providers behind interfaces, selected by config](0003-provider-interfaces.md)
 - [0004. PostgreSQL + pgvector as the single store](0004-postgres-pgvector.md)
 - [0005. Parsing the consolidated Labor Code](0005-parsing-consolidated-text.md)
+- [0006. Basic RAG pipeline (Step C1)](0006-basic-rag-pipeline.md)
