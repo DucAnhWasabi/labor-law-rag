@@ -86,19 +86,17 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def launch(argv: list[str] | None = None) -> int:
-    """Starts Streamlit on 127.0.0.1 with this file as the app."""
+def run_streamlit(script: Path, port: int, app_args: list[str]) -> int:
+    """Starts Streamlit on 127.0.0.1 with `script` as the app (shared with grade_web)."""
     from streamlit.web import cli as stcli
 
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
-    args = _parse(sys.argv[1:] if argv is None else argv)
-    app_args = ["--dataset", str(args.dataset.resolve())] if args.dataset else []
     sys.argv = [
         "streamlit",
         "run",
-        str(Path(__file__).resolve()),
+        str(Path(script).resolve()),
         "--server.address=127.0.0.1",
-        f"--server.port={args.port}",
+        f"--server.port={port}",
         "--server.headless=true",
         "--browser.gatherUsageStats=false",
         "--client.toolbarMode=minimal",
@@ -106,8 +104,24 @@ def launch(argv: list[str] | None = None) -> int:
         "--",
         *app_args,
     ]
-    print(f"Mở trình duyệt tại: http://127.0.0.1:{args.port}  (Ctrl+C để dừng)")
+    print(f"Mở trình duyệt tại: http://127.0.0.1:{port}  (Ctrl+C để dừng)")
     return stcli.main()
+
+
+def launch(argv: list[str] | None = None) -> int:
+    args = _parse(sys.argv[1:] if argv is None else argv)
+    app_args = ["--dataset", str(args.dataset.resolve())] if args.dataset else []
+    return run_streamlit(Path(__file__), args.port, app_args)
+
+
+def local_only(st) -> None:
+    """Stops the page unless the server listens on a loopback address."""
+    if st.get_option("server.address") not in LOCAL_HOSTS:
+        st.error(
+            "Giao diện này chỉ chạy ở localhost. Khởi động bằng lệnh python -m "
+            "app.evaluation.review_web (hoặc app.evaluation.grade_web)."
+        )
+        st.stop()
 
 
 # ----- rendering helpers ----------------------------------------------------------
@@ -147,12 +161,7 @@ def render() -> None:  # one screen, laid out top to bottom
     from app.evaluation.review_store import STATUS_LABELS, VERIFIED, ReviewError, ReviewStore
 
     st.set_page_config(page_title="Duyệt câu hỏi đánh giá", layout="wide")
-    if st.get_option("server.address") not in LOCAL_HOSTS:
-        st.error(
-            "Giao diện duyệt chỉ chạy ở localhost. Khởi động bằng lệnh: "
-            "python -m app.evaluation.review_web"
-        )
-        st.stop()
+    local_only(st)
     st.markdown(CSS, unsafe_allow_html=True)
 
     args = _parse(sys.argv[1:])

@@ -1,0 +1,280 @@
+"""Blind human grading of judged answers, and human-judge agreement.
+
+    python -m app.evaluation.human export --run-id ID [--n 20] [--seed 20261225]
+    python -m app.evaluation.grade_web --run-id ID          # grade in the browser
+    python -m app.evaluation.human agreement --run-id ID
+
+`export` picks n judged answers (status ok, answerable, not refused), stratified by
+type with a fixed seed, and writes eval/runs/<id>/human/sample.json (ids only: no
+judge verdicts). The grading UI shows what the judge saw (question, reference answer,
+the answer, cited clauses and clauses named in the answer) but never the judge's
+verdict, and saves the human grades in human/grades.json with the judge's labels:
+
+    correctness       correct | partial | incorrect
+    faithful          true | false
+    references_match  yes | no | none
+
+`agreement` compares human and judge on the graded items: percent agreement and
+Cohen's kappa per criterion (linear-weighted kappa as well for correctness, an ordinal
+scale), confusion matrices, and the list of disagreements with the judge's explanation.
+Output: human/agreement.json and human/agreement.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import random
+import sys
+from collections import Counter
+from collections.abc import Sequence
+from pathlib import Path
+
+from app.evaluation import dataset as ds
+from app.evaluation import report
+
+DEFAULT_N = 20
+DEFAULT_SEED = 20261225
+CORRECTNESS = ("incorrect", "partial", "correct")  # ordinal, low to high
+FAITHFUL = (False, True)
+REFERENCES = ("yes", "no", "none")
+CRITERIA = {
+    "correctness": CORRECTNESS,
+    "faithful": FAITHFUL,
+    "references_match": REFERENCES,
+}
+
+
+class HumanError(ValueError):
+    pass
+
+
+# ----- files ------------------------------------------------------------------------
+def human_dir(run_dir: Path) -> Path:
+    return Path(run_dir) / "human"
+
+
+def sample_path(run_dir: Path) -> Path:
+    return human_dir(run_dir) / "sample.json"
+
+
+def grades_path(run_dir: Path) -> Path:
+    return human_dir(run_dir) / "grades.json"
+
+
+def _write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ds.write_atomic(path, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+
+
+def load_sample(run_dir: Path) -> dict:
+    return json.loads(sample_path(run_dir).read_text(encoding="utf-8"))
+
+
+def load_grades(run_dir: Path) -> dict[str, dict]:
+    p = grades_path(run_dir)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def save_grade(run_dir: Path, item_id: str, grade: dict, *, now: str | None = None) -> None:
+    """Validates one human grade and saves it (atomic rewrite of grades.json)."""
+    for key, values in CRITERIA.items():
+        if grade.get(key) not in values:
+            raise HumanError(f"{key} phải là một trong: {', '.join(map(str, values))}")
+    grades = load_grades(run_dir)
+    grades[item_id] = {
+        **{k: grade[k] for k in CRITERIA},
+        "note": str(grade.get("note", "")).strip(),
+        "graded_at": now or dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+    }
+    _write_json(grades_path(run_dir), dict(sorted(grades.items())))
+
+
+# ----- sampling ---------------------------------------------------------------------
+def judged(records: Sequence[dict]) -> dict[str, dict]:
+    """Latest ok record per id that has a judge verdict."""
+    return {
+        i: r
+        for i, r in report.last_records(records).items()
+        if r["status"] == "ok" and r.get("judge")
+    }
+
+
+def stratified_sample(candidates: dict[str, str], n: int, seed: int = DEFAULT_SEED) -> list[str]:
+    """`candidates`: id -> type. Shuffles each type with `seed`, then takes one per type
+    in turn (types in sorted order) until n ids are picked. Result in id order."""
+    rng = random.Random(seed)
+    by_type: dict[str, list[str]] = {}
+    for item_id, t in sorted(candidates.items()):
+        by_type.setdefault(t, []).append(item_id)
+    for ids in by_type.values():
+        rng.shuffle(ids)
+    picked: list[str] = []
+    while len(picked) < min(n, len(candidates)):
+        for t in sorted(by_type):
+            if by_type[t] and len(picked) < n:
+                picked.append(by_type[t].pop())
+    return sorted(picked)
+
+
+def export(run_dir: Path, n: int = DEFAULT_N, seed: int = DEFAULT_SEED) -> dict:
+    path = sample_path(run_dir)
+    if path.exists():
+        raise HumanError(f"{path} already exists; delete it to draw a new sample")
+    recs = judged(report.load_records(Path(run_dir) / "results.jsonl"))
+    ids = stratified_sample({i: r["type"] for i, r in recs.items()}, n, seed)
+    data = {
+        "run_id": Path(run_dir).name,
+        "seed": seed,
+        "n": len(ids),
+        "candidates": len(recs),
+        "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ids": ids,
+    }
+    _write_json(path, data)
+    return data
+
+
+# ----- agreement --------------------------------------------------------------------
+def cohen_kappa(a: Sequence, b: Sequence, labels: Sequence) -> float | None:
+    """Unweighted Cohen's kappa; None when chance agreement is 1 (undefined)."""
+    n = len(a)
+    if n == 0 or n != len(b):
+        return None
+    po = sum(x == y for x, y in zip(a, b, strict=True)) / n
+    ca, cb = Counter(a), Counter(b)
+    pe = sum(ca[k] * cb[k] for k in labels) / (n * n)
+    return None if pe == 1 else (po - pe) / (1 - pe)
+
+
+def weighted_kappa(a: Sequence, b: Sequence, labels: Sequence) -> float | None:
+    """Linear-weighted kappa for an ordinal scale (`labels` low to high)."""
+    n, k = len(a), len(labels)
+    if n == 0 or n != len(b) or k < 2:
+        return None
+    idx = {lab: i for i, lab in enumerate(labels)}
+    ca, cb = Counter(a), Counter(b)
+
+    def w(i: int, j: int) -> float:
+        return abs(i - j) / (k - 1)
+
+    observed = sum(w(idx[x], idx[y]) for x, y in zip(a, b, strict=True)) / n
+    expected = sum(w(idx[x], idx[y]) * ca[x] * cb[y] / (n * n) for x in labels for y in labels)
+    return None if expected == 0 else 1 - observed / expected
+
+
+def confusion(a: Sequence, b: Sequence, labels: Sequence) -> dict[str, dict[str, int]]:
+    """Rows: human label; columns: judge label."""
+    m = {str(x): {str(y): 0 for y in labels} for x in labels}
+    for x, y in zip(a, b, strict=True):
+        m[str(x)][str(y)] += 1
+    return m
+
+
+def agreement(run_dir: Path) -> dict:
+    sample = load_sample(run_dir)
+    grades = load_grades(run_dir)
+    recs = judged(report.load_records(Path(run_dir) / "results.jsonl"))
+    graded = [i for i in sample["ids"] if i in grades and i in recs]
+    missing = [i for i in sample["ids"] if i not in grades]
+    out: dict = {"n_sample": len(sample["ids"]), "n_graded": len(graded), "missing": missing}
+    for key, labels in CRITERIA.items():
+        h = [grades[i][key] for i in graded]
+        j = [recs[i]["judge"][key] for i in graded]
+        agree = sum(x == y for x, y in zip(h, j, strict=True))
+        entry = {
+            "agree": agree,
+            "percent": agree / len(graded) if graded else None,
+            "kappa": cohen_kappa(h, j, labels),
+            "confusion_human_x_judge": confusion(h, j, labels),
+        }
+        if key == "correctness":
+            entry["weighted_kappa"] = weighted_kappa(h, j, labels)
+        out[key] = entry
+    out["disagreements"] = [
+        {
+            "id": i,
+            **{
+                k: {"human": grades[i][k], "judge": recs[i]["judge"][k]}
+                for k in CRITERIA
+                if grades[i][k] != recs[i]["judge"][k]
+            },
+            "human_note": grades[i].get("note", ""),
+            "judge_explanation": recs[i]["judge"].get("explanation", ""),
+        }
+        for i in graded
+        if any(grades[i][k] != recs[i]["judge"][k] for k in CRITERIA)
+    ]
+    return out
+
+
+def _num(x: float | None, pct: bool = False) -> str:
+    if x is None:
+        return "n/a"
+    return f"{x:.0%}" if pct else f"{x:.2f}"
+
+
+def to_markdown(result: dict, run_id: str) -> str:
+    lines = [
+        f"# Human vs judge agreement: {run_id}",
+        "",
+        "Produced by `python -m app.evaluation.human agreement --run-id "
+        f"{run_id}` from `human/grades.json` (blind human grades) and `results.jsonl`.",
+        "",
+        f"Graded {result['n_graded']} of {result['n_sample']} sampled answers.",
+        "",
+        "| criterion | agree | % | Cohen's kappa | weighted kappa |",
+        "|---|---|---|---|---|",
+    ]
+    for key in CRITERIA:
+        e = result[key]
+        lines.append(
+            f"| {key} | {e['agree']}/{result['n_graded']} | {_num(e['percent'], True)} | "
+            f"{_num(e['kappa'])} | {_num(e.get('weighted_kappa'))} |"
+        )
+    for key, labels in CRITERIA.items():
+        m = result[key]["confusion_human_x_judge"]
+        cols = [str(x) for x in labels]
+        lines += ["", f"## {key} (rows: human, columns: judge)", ""]
+        lines += ["| human \\ judge | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
+        lines += [f"| {r} | " + " | ".join(str(m[r][c]) for c in cols) + " |" for r in cols]
+    lines += ["", "## Disagreements", ""]
+    for d in result["disagreements"]:
+        diffs = ", ".join(
+            f"{k}: human={v['human']} judge={v['judge']}"
+            for k, v in d.items()
+            if isinstance(v, dict)
+        )
+        lines.append(f"- **{d['id']}**: {diffs}")
+        if d["human_note"]:
+            lines.append(f"  - human note: {d['human_note']}")
+        lines.append(f"  - judge: {d['judge_explanation']}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    from app.config import get_settings
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("command", choices=("export", "agreement"))
+    ap.add_argument("--run-id", required=True)
+    ap.add_argument("--n", type=int, default=DEFAULT_N)
+    ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    args = ap.parse_args(argv)
+    run_dir = get_settings().eval_dir / "runs" / args.run_id
+    if args.command == "export":
+        data = export(run_dir, args.n, args.seed)
+        print(f"{data['n']} of {data['candidates']} judged answers -> {sample_path(run_dir)}")
+        return 0
+    result = agreement(run_dir)
+    _write_json(human_dir(run_dir) / "agreement.json", result)
+    md = to_markdown(result, args.run_id)
+    ds.write_atomic(human_dir(run_dir) / "agreement.md", md)
+    print(md)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

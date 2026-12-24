@@ -76,6 +76,25 @@ SETTINGS_KEYS = (
 )
 # Must be equal for a resume to append to the same run.
 PINNED = ("dataset_sha256", "split", "as_of", "system_prompt_sha256", "judge_prompt_sha256")
+# Pacing only decides when requests are sent, not what they return, so a resume may change
+# it (e.g. to stay under a provider limit discovered mid-run). Each resume records its own.
+PACING_KEYS = (
+    "llm_tokens_per_minute",
+    "llm_requests_per_minute",
+    "judge_tokens_per_minute",
+    "judge_requests_per_minute",
+)
+
+
+def resume_conflicts(config: dict, fresh: dict) -> list[str]:
+    """What differs between a run's config and the current one, pacing excepted."""
+    changed = [k for k in PINNED if config[k] != fresh[k]]
+    changed += [
+        f"settings.{k}"
+        for k in SETTINGS_KEYS
+        if k not in PACING_KEYS and config["settings"][k] != fresh["settings"][k]
+    ]
+    return changed
 
 
 def sha256_text(text: str) -> str:
@@ -286,14 +305,17 @@ def main(argv: list[str] | None = None) -> int:
             dataset_sha=dataset_sha,
             as_of=as_of,
         )
-        changed = [k for k in PINNED if config[k] != fresh[k]]
-        changed += [
-            f"settings.{k}" for k in SETTINGS_KEYS if config["settings"][k] != fresh["settings"][k]
-        ]
+        changed = resume_conflicts(config, fresh)
         if changed:
             print(f"Cannot resume {run_id}: changed since the run started: {changed}")
             return 1
-        config["resumes"].append({"at": fresh["created_at"], "git_commit": fresh["git_commit"]})
+        config["resumes"].append(
+            {
+                "at": fresh["created_at"],
+                "git_commit": fresh["git_commit"],
+                "pacing": {k: fresh["settings"][k] for k in PACING_KEYS},
+            }
+        )
     else:
         as_of = EVAL_AS_OF
         config = build_config(

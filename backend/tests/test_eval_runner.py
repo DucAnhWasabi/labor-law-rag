@@ -8,7 +8,7 @@ import time
 import pytest
 
 from app.config import Settings
-from app.evaluation import report
+from app.evaluation import report, run
 from app.evaluation.dataset import EvalItem
 from app.evaluation.judge import Judge
 from app.evaluation.refs import Ref
@@ -124,7 +124,6 @@ def test_pacing_wait_is_not_llm_time(law) -> None:
 
 
 def test_eval_as_of_is_fixed() -> None:
-    from app.evaluation import run
 
     assert dt.date(2026, 12, 24) == run.EVAL_AS_OF
     assert "as_of" in run.PINNED  # a resume with another as_of is refused
@@ -146,3 +145,13 @@ def test_lookup_ref(law) -> None:
     whole = lookup_ref(Ref(25), chunks)
     assert whole.citation == "Điều 25" and "06 ngày làm việc" in whole.content
     assert lookup_ref(Ref(25, "9"), chunks) is None and lookup_ref(Ref(999), chunks) is None
+
+
+def test_resume_may_change_pacing_but_nothing_else() -> None:
+    settings = {k: "1" for k in run.SETTINGS_KEYS}
+    config = {**{k: "x" for k in run.PINNED}, "settings": settings}
+    paced = {**config, "settings": {**settings, "judge_requests_per_minute": "2"}}
+    assert run.resume_conflicts(config, paced) == []
+    model = {**config, "settings": {**settings, "judge_max_tokens": "2"}}
+    assert run.resume_conflicts(config, model) == ["settings.judge_max_tokens"]
+    assert run.resume_conflicts(config, {**config, "as_of": "y"}) == ["as_of"]
