@@ -50,12 +50,14 @@ class FakeLLM:
         prompt = "\n".join(m.content for m in messages)
         if json_schema is None:
             text = "[fake-llm]"
-        else:
+        elif {"answer", "citations", "refused"} <= set(json_schema.get("properties", {})):
             ids = _CHUNK_ID_RE.findall(prompt)
             text = json.dumps(
                 {"answer": "[fake-llm]", "citations": ids[:1], "refused": not ids},
                 ensure_ascii=False,
             )
+        else:  # any other schema (e.g. the eval judge): a minimal valid instance
+            text = json.dumps(_instance(json_schema), ensure_ascii=False)
         return LLMResponse(
             text=text,
             input_tokens=len(_WORD_RE.findall(system + prompt)),
@@ -63,6 +65,18 @@ class FakeLLM:
             model="fake",
             stop_reason="end_turn",
         )
+
+
+def _instance(schema: dict[str, Any]) -> Any:
+    """First enum value, true, "[fake-llm]", [] or 0, recursively for objects."""
+    if "enum" in schema:
+        return schema["enum"][0]
+    kind = schema.get("type")
+    if kind == "object":
+        return {k: _instance(v) for k, v in schema.get("properties", {}).items()}
+    return {"boolean": True, "string": "[fake-llm]", "array": [], "integer": 0, "number": 0}.get(
+        kind
+    )
 
 
 class FakeReranker:

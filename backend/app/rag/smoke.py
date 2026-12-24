@@ -138,7 +138,7 @@ def _print_answer(r) -> None:
     lat = r.latency_ms
     print(
         f"latency_ms: embed={lat.embed_ms} retrieve={lat.retrieve_ms} filter={lat.filter_ms} "
-        f"llm={lat.llm_ms} total={lat.total_ms}"
+        f"llm={lat.llm_ms} pacing_wait={lat.pacing_wait_ms} total={lat.total_ms}"
     )
     u = r.llm_usage
     if u:

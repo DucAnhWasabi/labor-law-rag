@@ -9,6 +9,8 @@ assistant must **refuse** when the retrieved sources do not give enough grounds 
 Current status: **basic RAG (C1)**: parser, ingestion into pgvector, dense retrieval,
 point-in-time rules, `/ask` with structured LLM output and citation checking (ADR 0006).
 No hybrid search, reranker or similarity threshold yet.
+Evaluation suite (ADR 0008): 100 draft questions in `eval/datasets/qa_v1.jsonl`, not yet
+verified; no eval run yet.
 
 ## Stack
 
@@ -25,12 +27,13 @@ backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, te
     providers/   Embedding / LLM / reranker interfaces + config-driven factory
     law/         .docx parser (Chương > Mục > Điều > Khoản > Điểm), integrity check, chunks
     rag/         ingestion, retrieval, as_of rules, context, prompt, /ask pipeline
+    evaluation/  eval dataset, split, review CLI, metrics, LLM judge, runner (ADR 0008)
     config.py    Settings, read from environment variables only
     db.py        SQLAlchemy engine/session
   alembic/     Migrations
   tests/
 frontend/    React + TS + Vite UI (Vietnamese)
-eval/        Evaluation sets and scripts (metrics are produced here)
+eval/        Eval datasets, runs (eval/runs/), notes; code in backend/app/evaluation
 infra/       Infrastructure files (Postgres init scripts, etc.)
 data/        Source legal texts: raw/ (as downloaded), processed/ (chunked)
 docs/        Documentation; docs/decisions/ holds ADRs
@@ -58,6 +61,8 @@ uvicorn app.main:app --reload
 python -m app.law.report      # parse the law: structure, amendments, integrity, token stats
 python -m app.rag.ingest      # idempotent: embed changed chunks into pgvector
 python -m app.rag.smoke       # run the 6 smoke questions with the configured providers
+python -m app.evaluation.review          # verify eval questions (eval/datasets/qa_v1.jsonl)
+python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

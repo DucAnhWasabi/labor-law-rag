@@ -50,8 +50,9 @@ class Latency(BaseModel):
     embed_ms: float = 0.0
     retrieve_ms: float = 0.0
     filter_ms: float = 0.0  # version rules + context building
-    llm_ms: float = 0.0
-    total_ms: float = 0.0
+    llm_ms: float = 0.0  # model calls only; batch-run pacing waits are excluded
+    pacing_wait_ms: float = 0.0  # smoke/eval client-side pacing (always 0 on /ask)
+    total_ms: float = 0.0  # wall clock, pacing included
 
 
 class LLMUsage(BaseModel):

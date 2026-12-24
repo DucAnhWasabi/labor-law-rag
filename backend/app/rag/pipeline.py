@@ -137,8 +137,10 @@ class AskPipeline:
         lat.filter_ms = _ms(t)
 
         t = time.perf_counter()
-        _, out, usage = self._generate(context, question, as_of)
-        lat.llm_ms = _ms(t)
+        try:
+            _, out, usage = self._generate(context, question, as_of, lat)
+        finally:
+            lat.llm_ms = round(_ms(t) - lat.pacing_wait_ms, 1)
         common = dict(warnings=decision.warnings, retrieval=trace, llm_usage=usage)
         if out is None:  # the model's safety layer declined
             return refuse("llm_refusal", MSG_LLM_REFUSAL, **common)
@@ -170,13 +172,14 @@ class AskPipeline:
         )
 
     def _generate(
-        self, context: str, question: str, as_of: dt.date
+        self, context: str, question: str, as_of: dt.date, lat: Latency
     ) -> tuple[LLMResponse, LLMAnswer | None, LLMUsage]:
         """Calls the LLM and validates the answer with Pydantic.
 
         A schema mismatch (invalid JSON, wrong fields, or the provider's own schema
         error) is retried once; a second mismatch raises LLMSchemaError. Tokens of
-        every attempt are counted. Returns answer None for a safety refusal.
+        every attempt are counted, and so is the pacing wait of every attempt (into
+        `lat.pacing_wait_ms`). Returns answer None for a safety refusal.
         """
         messages = [ChatMessage(role="user", content=build_user_message(context, question, as_of))]
         usage = LLMUsage(model="", input_tokens=0, output_tokens=0)
@@ -187,9 +190,14 @@ class AskPipeline:
                     SYSTEM_PROMPT, messages, json_schema=ANSWER_SCHEMA, max_tokens=self.max_tokens
                 )
             except LLMSchemaError as e:
+                lat.pacing_wait_ms += getattr(e, "pacing_wait_ms", 0.0)
                 last_error = str(e)
                 log.warning("LLM schema error (attempt %d): %s", attempt + 1, last_error)
                 continue
+            except Exception as e:
+                lat.pacing_wait_ms += getattr(e, "pacing_wait_ms", 0.0)
+                raise
+            lat.pacing_wait_ms += resp.pacing_wait_ms
             usage = LLMUsage(
                 model=resp.model,
                 input_tokens=usage.input_tokens + resp.input_tokens,

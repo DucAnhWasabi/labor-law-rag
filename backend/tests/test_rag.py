@@ -329,7 +329,15 @@ def test_ask_endpoint(corpus) -> None:
     assert r.status_code == 200
     body = r.json()
     assert body["citations"][0]["chunk_id"] == "d25-k2"
-    assert set(body["latency_ms"]) == {"embed_ms", "retrieve_ms", "filter_ms", "llm_ms", "total_ms"}
+    assert set(body["latency_ms"]) == {
+        "embed_ms",
+        "retrieve_ms",
+        "filter_ms",
+        "llm_ms",
+        "pacing_wait_ms",
+        "total_ms",
+    }
+    assert body["latency_ms"]["pacing_wait_ms"] == 0.0  # /ask never paces
     assert client.post("/ask", json={"question": "  "}).status_code == 422
 
 

@@ -43,6 +43,8 @@ class LLMResponse:
     # "end_turn" on success; "refusal" when the model's safety layer declined.
     stop_reason: str
     cached: bool = False  # served from the smoke/eval answer cache
+    # Time a batch-run pacing wrapper slept before this call (not model time).
+    pacing_wait_ms: float = 0.0
 
 
 class LLMError(RuntimeError):

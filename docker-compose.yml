@@ -27,6 +27,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-laborlaw}:${POSTGRES_PASSWORD:-laborlaw}@db:5432/${POSTGRES_DB:-laborlaw}
       LAW_RAW_DIR: /data/raw
       LLM_CACHE_DIR: /eval/cache/llm
+      EVAL_DIR: /eval
     volumes:
       - ./data:/data:ro
       # Smoke/eval write their LLM answer cache here.

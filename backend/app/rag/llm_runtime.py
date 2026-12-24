@@ -61,7 +61,9 @@ class PacedLLM:
         # ~3 characters per token for Vietnamese text; output = last call's output.
         return chars // 3 + (self._last_output or 1000)
 
-    def _wait_for_budget(self, estimate: int) -> None:
+    def _wait_for_budget(self, estimate: int) -> float:
+        """Sleeps until the budget allows the call; returns the seconds slept."""
+        waited = 0.0
         while True:
             now = self._clock()
             while self._window and now - self._window[0][0] >= WINDOW_SECONDS:
@@ -70,24 +72,26 @@ class PacedLLM:
             tokens_ok = not self.tpm or used + estimate <= self.tpm or not self._window
             requests_ok = not self.rpm or len(self._window) < self.rpm
             if tokens_ok and requests_ok:
-                return
+                return waited
             wait = WINDOW_SECONDS - (now - self._window[0][0]) + 0.5
             log.info("pacing: %d tokens used in window, waiting %.1fs", used, wait)
             self.waited_seconds += wait
+            waited += wait
             self._sleep(wait)
 
     def generate(self, system, messages, *, json_schema=None, max_tokens=1024) -> LLMResponse:
-        self._wait_for_budget(self._estimate(system, messages))
+        wait_ms = round(self._wait_for_budget(self._estimate(system, messages)) * 1000, 1)
         try:
             resp = self.inner.generate(
                 system, messages, json_schema=json_schema, max_tokens=max_tokens
             )
-        except Exception:
+        except Exception as e:
             self._window.append((self._clock(), self._estimate(system, messages)))
+            e.pacing_wait_ms = wait_ms  # type: ignore[attr-defined]
             raise
         self._last_output = resp.output_tokens
         self._window.append((self._clock(), resp.input_tokens + resp.output_tokens))
-        return resp
+        return dataclasses.replace(resp, pacing_wait_ms=resp.pacing_wait_ms + wait_ms)
 
 
 class CachingLLM:
@@ -128,12 +132,13 @@ class CachingLLM:
         if path.exists():
             self.hits += 1
             data = json.loads(path.read_text(encoding="utf-8"))["response"]
-            return LLMResponse(**{**data, "cached": True})
+            return LLMResponse(**{**data, "cached": True, "pacing_wait_ms": 0.0})
         self.misses += 1
         resp = self.inner.generate(system, messages, json_schema=json_schema, max_tokens=max_tokens)
         keep = resp.stop_reason == "refusal" or self.validator is None or self.validator(resp.text)
         if keep:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
-            record = {"created_at": time.time(), "response": dataclasses.asdict(resp)}
+            stored = {**dataclasses.asdict(resp), "pacing_wait_ms": 0.0}
+            record = {"created_at": time.time(), "response": stored}
             path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
         return resp

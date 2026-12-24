@@ -1,13 +1,50 @@
 # eval/
 
-Evaluation datasets and scripts.
+Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md).
 
-- `datasets/` — question sets with expected Article/Clause citations and
-  expected refusals.
-- `results/` — output of eval runs (git-ignored).
+- `datasets/qa_v1.jsonl` - 100 draft questions (30 direct, 30 paraphrase,
+  20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.
+  Drafted from the parsed clause text; `verified=false` until reviewed.
+- `datasets/qa_v1.dropped.jsonl` - questions dropped during review (created on the
+  first drop).
+- `runs/<run_id>/` - one directory per eval run: `config.json`, `results.jsonl`,
+  `metrics.json`, `report.md` (versioned).
+- `cache/` - LLM answer and judge caches of batch runs (git-ignored).
+- `candidates.md` - articles chosen as question sources and baseline observations.
+- `results/` - scratch output (git-ignored).
 
-Rule: any metric quoted anywhere in the repo must come from a script in this folder
-that was actually run. Quote it together with the script name, dataset version and
-date of the run.
+Rule: any metric quoted anywhere in the repo must come from a script in this suite
+that was actually run. Quote it with the run directory (which records the dataset
+sha256, the git commit and the settings).
 
-No eval scripts exist yet.
+## Commands (from `backend/`)
+
+```bash
+python -m app.evaluation.split            # assign dev/test once (seed 20261224)
+python -m app.evaluation.review           # verify questions; saves after every action
+python -m app.evaluation.review --id par-03
+python -m app.evaluation.run --split dev  # answer + judge verified dev questions
+python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume
+python -m app.evaluation.report --run-id 20261224-1200-dev            # recompute metrics
+```
+
+In Docker (needs the db with bge-m3 vectors ingested; the container has no `.git`):
+
+```bash
+docker compose run --rm -e GIT_COMMIT=$(git rev-parse HEAD) \
+  -e LLM_TOKENS_PER_MINUTE=8000 -e LLM_REQUESTS_PER_MINUTE=10 \
+  -e JUDGE_TOKENS_PER_MINUTE=8000 -e JUDGE_REQUESTS_PER_MINUTE=10 \
+  api python -m app.evaluation.run --split dev
+```
+
+Judge settings are `JUDGE_*` in `.env` (see `.env.example`); the judge must be of a
+different model family than `LLM_MODEL`. A daily quota stops the run with exit code 3;
+rerun with the printed `--run-id` the next day.
+
+## Tags in `notes`
+
+- `[smoke:Qn]` - one of the 6 smoke questions of `app.rag.smoke` (forced into dev)
+- `[smoke-like:Qn]` - a close variant of smoke question n (forced into dev)
+- `[candidates]` - from an article listed in `candidates.md`
+- `[subject-confusable]` - employee vs employer can be mixed up
+- `[amended YYYY-MM-DD]` - gold clause was amended with effect from that date

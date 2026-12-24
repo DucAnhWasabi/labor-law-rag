@@ -1,0 +1,132 @@
+"""Eval runner: resumes after a daily quota, API errors are not scored, pacing waits are
+kept out of llm_ms."""
+
+import datetime as dt
+import json
+import time
+
+import pytest
+
+from app.config import Settings
+from app.evaluation import report
+from app.evaluation.dataset import EvalItem
+from app.evaluation.judge import Judge
+from app.evaluation.refs import Ref
+from app.evaluation.run import Runner, lookup_ref
+from app.law.chunks import build_chunks
+from app.law.loader import load_law
+from app.providers import (
+    LLMError,
+    LLMQuotaExceededError,
+    LLMResponse,
+)
+from app.providers.fake import FakeEmbedding, FakeLLM
+from app.rag.llm_runtime import PacedLLM
+from app.rag.pipeline import AskPipeline
+from app.rag.retrieval import InMemoryRetriever
+
+AS_OF = dt.date(2026, 12, 24)
+
+
+@pytest.fixture(scope="module")
+def law():
+    loaded = load_law(Settings().law_raw_dir)
+    chunks = build_chunks(loaded.law, loaded.meta)
+    emb = FakeEmbedding(dim=64)
+    retriever = InMemoryRetriever(chunks, emb.embed([c.embed_text for c in chunks]), emb.identity)
+    return {c.chunk_id: c for c in chunks}, loaded.meta, emb, retriever
+
+
+class Flaky:
+    """FakeLLM, but raises the given error on chosen call numbers (1-based)."""
+
+    def __init__(self, errors: dict[int, Exception]) -> None:
+        self.errors = errors
+        self.calls = 0
+        self.inner = FakeLLM()
+
+    def generate(self, system, messages, *, json_schema=None, max_tokens=1024) -> LLMResponse:
+        self.calls += 1
+        if self.calls in self.errors:
+            raise self.errors[self.calls]
+        return self.inner.generate(system, messages, json_schema=json_schema)
+
+
+ITEMS = [
+    EvalItem("d1", "Thời gian thử việc tối đa?", "direct", ["d25-k1"], "ref", "dev", True),
+    EvalItem("d2", "Nghỉ thai sản bao lâu?", "direct", ["d139-k1"], "ref", "dev", True),
+    EvalItem("d3", "Giờ làm việc ban đêm?", "direct", ["d106"], "ref", "dev", True),
+]
+
+
+def _runner(law, tmp_path, llm, judge=True):
+    chunks, meta, emb, retriever = law
+    pipeline = AskPipeline(embedder=emb, retriever=retriever, llm=llm, meta=meta, top_k=8)
+    return Runner(
+        pipeline=pipeline,
+        judge=Judge(FakeLLM()) if judge else None,
+        chunks=chunks,
+        run_dir=tmp_path,
+        as_of=AS_OF,
+        log=lambda *_: None,
+    )
+
+
+def test_quota_stops_and_a_resume_runs_only_what_is_left(law, tmp_path) -> None:
+    first = _runner(law, tmp_path, Flaky({2: LLMQuotaExceededError("RPD")}))
+    assert first.run(ITEMS) == "quota"
+    recs = report.load_records(tmp_path / "results.jsonl")
+    assert [r["id"] for r in recs] == ["d1"]  # nothing written for the quota hit
+    second_llm = Flaky({})
+    assert _runner(law, tmp_path, second_llm).run(ITEMS) == "done"
+    assert second_llm.calls == 2  # d2 and d3 only
+    latest = report.last_records(report.load_records(tmp_path / "results.jsonl"))
+    assert set(latest) == {"d1", "d2", "d3"} and all(r["status"] == "ok" for r in latest.values())
+    assert latest["d1"]["judge"]["correctness"] == "correct"
+
+
+def test_api_error_is_excluded_then_retried(law, tmp_path) -> None:
+    r = _runner(law, tmp_path, Flaky({1: LLMError("HTTP 500")}), judge=False)
+    assert r.run(ITEMS) == "done"
+    result = report.compute(ITEMS, report.load_records(tmp_path / "results.jsonl"), "dev")
+    assert result["counts"]["errors_excluded"] == ["d1"] and result["counts"]["scored"] == 2
+    assert result["overall"]["false_refusal"]["n"] == 2  # the error is neither wrong nor a refusal
+    again = _runner(law, tmp_path, Flaky({}), judge=False)
+    again.run(ITEMS)
+    result = report.compute(ITEMS, report.load_records(tmp_path / "results.jsonl"), "dev")
+    assert result["counts"]["errors_excluded"] == [] and result["counts"]["scored"] == 3
+
+
+def test_records_hold_retrieval_citations_and_latency(law, tmp_path) -> None:
+    _runner(law, tmp_path, FakeLLM()).run(ITEMS[:1], limit=1)
+    rec = json.loads((tmp_path / "results.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert len(rec["retrieval"]) == 8 and rec["retrieval"][0]["rank"] == 1
+    assert rec["citations"] and "pacing_wait_ms" in rec["latency_ms"]
+
+
+def test_pacing_wait_is_not_llm_time(law) -> None:
+    _, meta, emb, retriever = law
+    now = [0.0]
+
+    def sleep(s: float) -> None:
+        time.sleep(s)
+        now[0] += s
+
+    paced = PacedLLM(FakeLLM(), requests_per_minute=1, clock=lambda: now[0], sleep=sleep)
+    pipeline = AskPipeline(embedder=emb, retriever=retriever, llm=paced, meta=meta, top_k=8)
+    pipeline.ask("Giờ làm việc ban đêm?", AS_OF)
+    now[0] = 59.7  # the next call has to wait ~0.8 s for the 60 s window
+    resp = pipeline.ask("Giờ làm việc ban đêm?", AS_OF)
+    lat = resp.latency_ms
+    assert 700 <= lat.pacing_wait_ms <= 900
+    assert lat.llm_ms < 300  # the fake model itself is instant
+    assert lat.total_ms >= lat.pacing_wait_ms
+
+
+def test_lookup_ref(law) -> None:
+    chunks = law[0]
+    assert lookup_ref(Ref(25, "2"), chunks).chunk_id == "d25-k2"
+    assert lookup_ref(Ref(106), chunks).chunk_id == "d106"
+    whole = lookup_ref(Ref(25), chunks)
+    assert whole.citation == "Điều 25" and "06 ngày làm việc" in whole.content
+    assert lookup_ref(Ref(25, "9"), chunks) is None and lookup_ref(Ref(999), chunks) is None

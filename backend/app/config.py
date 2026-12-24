@@ -47,6 +47,22 @@ class Settings(BaseSettings):
     # Cache of LLM answers for smoke/eval runs only. /ask never uses it.
     llm_cache_dir: Path = Path(__file__).resolve().parents[2] / "eval" / "cache" / "llm"
 
+    # LLM judge for the eval suite (app.evaluation). Configured apart from the answer
+    # model and must be of a different model family. Empty key / base URL / timeouts
+    # fall back to nothing: set them explicitly.
+    judge_provider: str = "fake"
+    judge_model: str = ""
+    judge_base_url: str = ""
+    judge_api_key: SecretStr | None = None
+    judge_effort: str = "medium"
+    judge_max_tokens: int = 4000
+    judge_json_strict: bool = True
+    judge_tokens_per_minute: int = 0
+    judge_requests_per_minute: int = 0
+
+    # Eval datasets, runs and cache. Default: <repo>/eval.
+    eval_dir: Path = Path(__file__).resolve().parents[2] / "eval"
+
     # Number of chunks retrieved per question (exact cosine search).
     retrieval_top_k: int = 8
 
