@@ -50,7 +50,7 @@ def main() -> int:
         embedder = get_embedding_provider(s)
         pipeline = AskPipeline(
             embedder=embedder,
-            retriever=PgVectorRetriever(get_engine(), embedder.key),
+            retriever=PgVectorRetriever(get_engine(), embedder.identity),
             llm=FakeLLM(),
             meta=load_metadata(s.law_raw_dir),
             top_k=s.retrieval_top_k,
@@ -63,33 +63,36 @@ def main() -> int:
     for q in args.questions or QUESTIONS:
         print("=" * 100)
         print(f"Q: {q}")
+        lat = Latency()
         if args.retrieval_only:
-            hits = pipeline.retrieve(q, Latency())
-            ids = [(h.rank, h.chunk.chunk_id, h.score, h.chunk.embed_text) for h in hits]
+            hits = pipeline.retrieve(q, lat)
+            rows = [(h.rank, h.score, h.chunk) for h in hits]
         else:
             resp = pipeline.ask(q, args.as_of)
+            lat = resp.latency_ms
             print(resp.model_dump_json(indent=2))
-            texts = _embed_texts(pipeline, [h.chunk_id for h in resp.retrieval])
-            ids = [(h.rank, h.chunk_id, h.score, texts[h.chunk_id]) for h in resp.retrieval]
-        tokens = count_tokens([t for *_, t in ids])
-        print(f"-- top-{len(ids)} (cosine) --")
-        for (rank, cid, score, _), n in zip(ids, tokens, strict=True):
-            flag = f"  <-- SHORT (<{SHORT_TOKENS} tokens)" if n < SHORT_TOKENS else ""
-            print(f"  {rank:>2}  {cid:<10} {score:.4f}  {n:>4} tok{flag}")
+            chunks = _chunks(pipeline, [h.chunk_id for h in resp.retrieval])
+            rows = [(h.rank, h.score, chunks[h.chunk_id]) for h in resp.retrieval]
+        print(f"embed_ms={lat.embed_ms} retrieve_ms={lat.retrieve_ms}")
+        tokens = count_tokens([c.embed_text for *_, c in rows])
+        print(f"-- top-{len(rows)} (cosine; tokens = embed_text, bge-m3 tokenizer) --")
+        for (rank, score, c), n in zip(rows, tokens, strict=True):
+            flag = f"  [SHORT <{SHORT_TOKENS} tok]" if n < SHORT_TOKENS else ""
+            head = c.content[:100].replace("\n", " / ")
+            print(f"{rank:>2}  {score:.4f}  {c.chunk_id:<9} {n:>4} tok  {c.heading}{flag}")
+            print(f"    {head}")
     return 0
 
 
-def _embed_texts(pipeline, ids: list[str]) -> dict[str, str]:
+def _chunks(pipeline, ids: list[str]) -> dict:
     from sqlalchemy import select
     from sqlalchemy.orm import Session
 
-    from app.rag.store import ChunkRow
+    from app.rag.store import ChunkRow, to_chunk
 
     with Session(pipeline.retriever.engine) as s:
-        rows = s.execute(
-            select(ChunkRow.chunk_id, ChunkRow.embed_text).where(ChunkRow.chunk_id.in_(ids))
-        )
-        return dict(rows.all())
+        rows = s.execute(select(ChunkRow).where(ChunkRow.chunk_id.in_(ids))).scalars()
+        return {r.chunk_id: to_chunk(r) for r in rows}
 
 
 if __name__ == "__main__":

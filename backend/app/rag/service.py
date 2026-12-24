@@ -15,7 +15,7 @@ def build_pipeline(s: Settings) -> AskPipeline:
     embedder = get_embedding_provider(s)
     return AskPipeline(
         embedder=embedder,
-        retriever=PgVectorRetriever(get_engine(), embedder.key),
+        retriever=PgVectorRetriever(get_engine(), embedder.identity),
         llm=llm,
         meta=load_metadata(s.law_raw_dir),
         top_k=s.retrieval_top_k,

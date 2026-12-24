@@ -9,7 +9,7 @@ import math
 import re
 from typing import Any
 
-from app.providers.base import ChatMessage, LLMResponse, RerankResult
+from app.providers.base import ChatMessage, EmbeddingIdentity, LLMResponse, RerankResult
 
 _WORD_RE = re.compile(r"\w+")
 _CHUNK_ID_RE = re.compile(r'id="([^"]+)"')
@@ -20,7 +20,7 @@ class FakeEmbedding:
 
     def __init__(self, dim: int) -> None:
         self.dim = dim
-        self.key = f"fake:{dim}"
+        self.identity = EmbeddingIdentity("fake", "hashed-bag-of-words", f"dim{dim}")
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [self._one(t) for t in texts]

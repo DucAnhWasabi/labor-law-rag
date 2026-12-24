@@ -9,6 +9,7 @@ from collections.abc import Callable
 from app.config import Settings, get_settings
 from app.providers.base import (
     ChatMessage,
+    EmbeddingIdentity,
     EmbeddingProvider,
     LLMError,
     LLMProvider,
@@ -83,6 +84,7 @@ def get_reranker_provider(settings: Settings | None = None) -> RerankerProvider:
 
 __all__ = [
     "ChatMessage",
+    "EmbeddingIdentity",
     "EmbeddingProvider",
     "LLMError",
     "LLMProvider",

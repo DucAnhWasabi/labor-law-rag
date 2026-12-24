@@ -2,10 +2,10 @@
 
 python -m app.rag.ingest
 
-A chunk is re-embedded only if its embed_text or the embedding vector space
-(provider/model/revision) changed; other field changes update the row only. Rows no
-longer produced by the parser are deleted. Non-searchable chunks are stored without
-an embedding.
+A chunk is re-embedded only if its embed_text or the embedding identity
+(provider/model/revision, stored with every vector) changed; other field changes
+update the row only. Rows no longer produced by the parser are deleted.
+Non-searchable chunks are stored without an embedding.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from app.config import Settings, get_settings
 from app.db import get_engine
 from app.law.chunks import Chunk, build_chunks
 from app.law.loader import load_law
-from app.providers import EmbeddingProvider, get_embedding_provider
+from app.providers import EmbeddingIdentity, EmbeddingProvider, get_embedding_provider
 from app.rag.store import VECTOR_DIM, ChunkRow, row_fields
 
 log = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ def row_hash(c: Chunk) -> str:
 class Existing:
     row_hash: str
     embed_text_hash: str | None
-    embedding_key: str | None
+    identity: EmbeddingIdentity | None  # None: no vector stored
 
 
 @dataclass
@@ -53,17 +53,19 @@ class IngestPlan:
     unchanged: int = 0
 
 
-def plan_ingest(chunks: list[Chunk], existing: dict[str, Existing], key: str) -> IngestPlan:
+def plan_ingest(
+    chunks: list[Chunk], existing: dict[str, Existing], identity: EmbeddingIdentity
+) -> IngestPlan:
     plan = IngestPlan()
     for c in chunks:
         old = existing.get(c.chunk_id)
         if c.searchable:
             needs_embed = (
-                old is None or old.embedding_key != key or old.embed_text_hash != _sha(c.embed_text)
+                old is None or old.identity != identity or old.embed_text_hash != _sha(c.embed_text)
             )
         else:
             needs_embed = False
-        stale_vector = (not c.searchable) and old is not None and old.embedding_key is not None
+        stale_vector = (not c.searchable) and old is not None and old.identity is not None
         if old is None or old.row_hash != row_hash(c) or needs_embed or stale_vector:
             plan.write.append(c)
             if needs_embed:
@@ -78,18 +80,28 @@ def plan_ingest(chunks: list[Chunk], existing: dict[str, Existing], key: str) ->
 def ingest(session: Session, chunks: list[Chunk], embedder: EmbeddingProvider) -> IngestPlan:
     if embedder.dim != VECTOR_DIM:
         raise ValueError(f"Embedding dim {embedder.dim} != column dim {VECTOR_DIM}")
-    existing = {
-        r.chunk_id: Existing(r.row_hash, r.embed_text_hash, r.embedding_key)
-        for r in session.execute(
-            select(
-                ChunkRow.chunk_id,
-                ChunkRow.row_hash,
-                ChunkRow.embed_text_hash,
-                ChunkRow.embedding_key,
-            )
+    rows = session.execute(
+        select(
+            ChunkRow.chunk_id,
+            ChunkRow.row_hash,
+            ChunkRow.embed_text_hash,
+            ChunkRow.embedding_provider,
+            ChunkRow.embedding_model,
+            ChunkRow.embedding_revision,
         )
+    )
+    existing = {
+        r.chunk_id: Existing(
+            r.row_hash,
+            r.embed_text_hash,
+            EmbeddingIdentity(r.embedding_provider, r.embedding_model, r.embedding_revision)
+            if r.embedding_provider is not None
+            else None,
+        )
+        for r in rows
     }
-    plan = plan_ingest(chunks, existing, embedder.key)
+    ident = embedder.identity
+    plan = plan_ingest(chunks, existing, ident)
     vectors = dict(
         zip(
             (c.chunk_id for c in plan.embed),
@@ -104,11 +116,15 @@ def ingest(session: Session, chunks: list[Chunk], embedder: EmbeddingProvider) -
         row.row_hash = row_hash(c)
         if c.chunk_id in vectors:
             row.embedding = vectors[c.chunk_id]
-            row.embedding_key = embedder.key
+            row.embedding_provider = ident.provider
+            row.embedding_model = ident.model
+            row.embedding_revision = ident.revision
             row.embed_text_hash = _sha(c.embed_text)
         elif not c.searchable:
             row.embedding = None
-            row.embedding_key = None
+            row.embedding_provider = None
+            row.embedding_model = None
+            row.embedding_revision = None
             row.embed_text_hash = None
         session.add(row)
     if plan.delete:
@@ -129,7 +145,7 @@ def main(settings: Settings | None = None) -> int:
     print(
         f"chunks={len(chunks)} written={len(plan.write)} embedded={len(plan.embed)} "
         f"deleted={len(plan.delete)} unchanged={plan.unchanged} "
-        f"embedding_key={embedder.key} seconds={time.perf_counter() - t0:.1f}"
+        f"embedding={embedder.identity.key} seconds={time.perf_counter() - t0:.1f}"
     )
     return 0
 

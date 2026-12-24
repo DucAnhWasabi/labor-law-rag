@@ -41,8 +41,10 @@ class ChunkRow(Base):
     source_page: Mapped[str] = mapped_column(Text)
     # sha256 over every stored field except the embedding; detects metadata changes.
     row_hash: Mapped[str] = mapped_column(String(64))
-    # Vector space the embedding belongs to (EmbeddingProvider.key); NULL if not embedded.
-    embedding_key: Mapped[str | None] = mapped_column(Text)
+    # Vector space of the embedding (EmbeddingIdentity); all NULL iff embedding is NULL.
+    embedding_provider: Mapped[str | None] = mapped_column(String(32))
+    embedding_model: Mapped[str | None] = mapped_column(Text)
+    embedding_revision: Mapped[str | None] = mapped_column(String(64))
     embed_text_hash: Mapped[str | None] = mapped_column(String(64))
     embedding: Mapped[list[float] | None] = mapped_column(Vector(VECTOR_DIM))
 

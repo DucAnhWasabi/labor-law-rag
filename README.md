@@ -18,7 +18,7 @@ curl -X POST http://localhost:8000/ask -H 'Content-Type: application/json' \
 ```
 
 Real answers need `EMBEDDING_PROVIDER=bge-m3`, `LLM_PROVIDER=anthropic`,
-`LLM_MODEL=claude-opus-5-5` and `ANTHROPIC_API_KEY` in `.env`.
+`LLM_MODEL=claude-sonnet-5-6` and `ANTHROPIC_API_KEY` in `.env`.
 
 See [CLAUDE.md](CLAUDE.md) for structure, commands and project rules, and
 [docs/decisions/](docs/decisions/) for architecture decision records.

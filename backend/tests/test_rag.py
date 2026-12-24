@@ -15,12 +15,19 @@ from app.law.chunks import Chunk, build_chunks
 from app.law.loader import load_law
 from app.law.metadata import LawMetadata
 from app.main import create_app
-from app.providers import ChatMessage, LLMResponse, MissingSecretError, get_llm_provider
+from app.providers import (
+    ChatMessage,
+    EmbeddingIdentity,
+    LLMError,
+    LLMResponse,
+    MissingSecretError,
+    get_llm_provider,
+)
 from app.providers.fake import FakeEmbedding, FakeLLM
 from app.rag.context import build_context
 from app.rag.ingest import Existing, plan_ingest, row_hash
 from app.rag.pipeline import AskPipeline
-from app.rag.retrieval import InMemoryRetriever, ScoredChunk
+from app.rag.retrieval import EmbeddingMismatchError, InMemoryRetriever, ScoredChunk, StoreStatus
 
 BEFORE_AMENDMENTS = dt.date(2025, 6, 1)
 AFTER_AMENDMENTS = dt.date(2026, 12, 24)
@@ -34,6 +41,10 @@ def corpus() -> tuple[dict[str, Chunk], LawMetadata]:
     return {c.chunk_id: c for c in chunks}, loaded.meta
 
 
+FAKE_ID = EmbeddingIdentity("fake", "hashed-bag-of-words", "dim16")
+OTHER_ID = EmbeddingIdentity("bge-m3", "BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181")
+
+
 class StaticRetriever:
     """Returns the given chunk ids in order, as if they were the top-k."""
 
@@ -42,12 +53,15 @@ class StaticRetriever:
             ScoredChunk(chunk=chunks[cid], score=0.9 - 0.01 * i, rank=i + 1)
             for i, cid in enumerate(ranked_ids)
         ]
+        self.store = StoreStatus(FAKE_ID, 674, {FAKE_ID: 674})
+
+    def status(self) -> StoreStatus:
+        return self.store
 
     def search(self, vector: list[float], k: int) -> list[ScoredChunk]:
+        if problem := self.store.problem():
+            raise EmbeddingMismatchError(problem)
         return self.hits[:k]
-
-    def count(self) -> int:
-        return len(self.hits)
 
 
 class ScriptedLLM:
@@ -262,35 +276,35 @@ def test_change_types(corpus) -> None:
 
 def test_ingest_plan_is_idempotent(corpus) -> None:
     chunks = list(corpus[0].values())
-    first = plan_ingest(chunks, {}, "k1")
+    first = plan_ingest(chunks, {}, FAKE_ID)
     assert len(first.write) == 676 and len(first.embed) == 674
     import hashlib
 
-    def existing(key: str) -> dict[str, Existing]:
+    def existing(ident: EmbeddingIdentity) -> dict[str, Existing]:
         return {
             c.chunk_id: Existing(
                 row_hash(c),
                 hashlib.sha256(c.embed_text.encode()).hexdigest() if c.searchable else None,
-                key if c.searchable else None,
+                ident if c.searchable else None,
             )
             for c in chunks
         }
 
-    again = plan_ingest(chunks, existing("k1"), "k1")
+    again = plan_ingest(chunks, existing(FAKE_ID), FAKE_ID)
     assert (len(again.write), len(again.embed), again.delete, again.unchanged) == (0, 0, [], 676)
 
-    new_model = plan_ingest(chunks, existing("k1"), "k2")
+    new_model = plan_ingest(chunks, existing(FAKE_ID), OTHER_ID)
     assert len(new_model.embed) == 674 and len(new_model.write) == 674
 
-    stale = existing("k1") | {"d999": Existing("x", None, None)}
-    assert plan_ingest(chunks, stale, "k1").delete == ["d999"]
+    stale = existing(FAKE_ID) | {"d999": Existing("x", None, None)}
+    assert plan_ingest(chunks, stale, FAKE_ID).delete == ["d999"]
 
 
 def test_in_memory_retriever_skips_non_searchable(corpus) -> None:
     chunks = list(corpus[0].values())
     emb = FakeEmbedding(dim=256)
-    r = InMemoryRetriever(chunks, emb.embed([c.embed_text for c in chunks]))
-    assert r.count() == 674
+    r = InMemoryRetriever(chunks, emb.embed([c.embed_text for c in chunks]), emb.identity)
+    assert r.status().ok and r.status().matching == 674
     hits = r.search(emb.embed(["Điều 219"])[0], 676)
     assert all(h.chunk.article != 219 for h in hits)
     assert [h.rank for h in hits[:3]] == [1, 2, 3]
@@ -338,31 +352,98 @@ def test_anthropic_provider_requires_key() -> None:
         get_llm_provider(s)
 
 
-def test_anthropic_adapter_request_and_parsing() -> None:
+def _anthropic_llm(responses: list[SimpleNamespace]):
     pytest.importorskip("anthropic")
     from app.providers.anthropic_llm import AnthropicLLM
 
-    llm = AnthropicLLM(api_key="test-key", model="claude-opus-5-5", effort="medium")
-    sent: dict[str, Any] = {}
+    llm = AnthropicLLM(api_key="test-key", model="claude-sonnet-5-6", effort="medium")
+    sent: list[dict[str, Any]] = []
 
     def create(**kw):
-        sent.update(kw)
-        return SimpleNamespace(
-            model="claude-opus-5-5",
-            stop_reason="end_turn",
-            usage=SimpleNamespace(input_tokens=1200, output_tokens=80),
-            content=[
-                SimpleNamespace(type="thinking", thinking=""),
-                SimpleNamespace(type="text", text='{"answer":"a","citations":[],"refused":true}'),
-            ],
-        )
+        sent.append(kw)
+        return responses[len(sent) - 1]
 
-    llm._client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create)))
+    llm._client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    return llm, sent
+
+
+def _resp(stop_reason="end_turn", texts=('{"answer":"a","citations":[],"refused":true}',)):
+    return SimpleNamespace(
+        model="claude-sonnet-5-6-20261201",  # what the API reports
+        stop_reason=stop_reason,
+        stop_details=None,
+        usage=SimpleNamespace(input_tokens=1200, output_tokens=80),
+        content=[
+            SimpleNamespace(type="thinking", thinking=""),
+            *(SimpleNamespace(type="text", text=t) for t in texts),
+        ],
+    )
+
+
+def test_anthropic_adapter_request_shape() -> None:
+    llm, sent = _anthropic_llm([_resp(texts=('{"answer": "partial', '{"answer":"ok"}'))])
     out = llm.generate("sys", [ChatMessage("user", "hi")], json_schema={"type": "object"})
-    assert out.text.startswith('{"answer"') and out.input_tokens == 1200
-    assert sent["model"] == "claude-opus-5-5" and sent["system"] == "sys"
-    assert sent["thinking"] == {"type": "adaptive"}
-    assert sent["output_config"]["format"]["type"] == "json_schema"
-    assert sent["output_config"]["effort"] == "medium"
-    assert sent["fallbacks"] == "default"
-    assert "temperature" not in sent
+    req = sent[0]
+    assert req["model"] == "claude-sonnet-5-6" and req["system"] == "sys"
+    assert req["thinking"] == {"type": "adaptive"}
+    assert req["output_config"] == {
+        "effort": "medium",
+        "format": {"type": "json_schema", "schema": {"type": "object"}},
+    }
+    # No refusal fallback, no beta, no sampling parameters.
+    assert not {"fallbacks", "betas", "temperature", "top_p", "top_k"} & set(req)
+    assert out.text == '{"answer":"ok"}'  # last text block
+    assert out.model == "claude-sonnet-5-6-20261201"
+
+
+def test_anthropic_adapter_refusal_and_schema_retry() -> None:
+    llm, _ = _anthropic_llm([_resp(stop_reason="refusal", texts=())])
+    out = llm.generate("sys", [ChatMessage("user", "hi")], json_schema={"type": "object"})
+    assert out.stop_reason == "refusal" and out.text == ""
+
+    llm, sent = _anthropic_llm([_resp(stop_reason="schema_enforcement_failed"), _resp()])
+    out = llm.generate("sys", [ChatMessage("user", "hi")], json_schema={"type": "object"})
+    assert len(sent) == 2 and out.input_tokens == 2400  # both attempts are counted
+
+    llm, _ = _anthropic_llm([_resp(stop_reason="schema_enforcement_failed")] * 3)
+    with pytest.raises(LLMError, match="schema_enforcement_failed"):
+        llm.generate("sys", [ChatMessage("user", "hi")], json_schema={"type": "object"})
+
+
+def test_api_refusal_has_its_own_reason(corpus) -> None:
+    class RefusingLLM(ScriptedLLM):
+        def generate(self, system, messages, *, json_schema=None, max_tokens=1024):
+            return LLMResponse("", 50, 0, "claude-sonnet-5-6-20261201", "refusal")
+
+    p, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], RefusingLLM({}))
+    r = p.ask("q", AFTER_AMENDMENTS)
+    assert r.refused and r.refusal_reason == "llm_refusal" and r.citations == []
+    assert r.llm_usage is not None and r.llm_usage.model == "claude-sonnet-5-6-20261201"
+
+
+# --- embedding identity latch ------------------------------------------------------
+
+
+def test_store_status() -> None:
+    assert StoreStatus(FAKE_ID, 674, {FAKE_ID: 674}).ok
+    assert "empty" in StoreStatus(FAKE_ID, 0, {}).problem()
+    left_over = StoreStatus(OTHER_ID, 674, {OTHER_ID: 600, FAKE_ID: 74})
+    assert not left_over.ok and "fake:hashed-bag-of-words@dim16 (74)" in left_over.problem()
+    partial = StoreStatus(OTHER_ID, 674, {OTHER_ID: 600})
+    assert not partial.ok and "74 of 674" in partial.problem()
+
+
+def test_foreign_vectors_block_ready_and_ask(corpus) -> None:
+    app = create_app(load_pipeline=False)
+    client = TestClient(app)
+    pipeline, llm, _ = make(corpus, ["d25-k2", *FILLER[1:]])
+    pipeline.retriever.store = StoreStatus(OTHER_ID, 674, {OTHER_ID: 600, FAKE_ID: 74})
+    app.state.pipeline = pipeline
+
+    ready = client.get("/ready")
+    assert ready.status_code == 503
+    assert ready.json()["foreign_vectors"] == {FAKE_ID.key: 74}
+
+    r = client.post("/ask", json={"question": "q", "as_of": "2026-12-24"})
+    assert r.status_code == 503 and "không khớp" in r.json()["detail"]
+    assert llm.prompts == []  # nothing searched, nothing generated

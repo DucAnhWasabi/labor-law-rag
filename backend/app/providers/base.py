@@ -4,12 +4,24 @@ from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
 
+@dataclass(frozen=True)
+class EmbeddingIdentity:
+    """The vector space a vector belongs to. Vectors of different identities are never
+    compared; it is stored with every vector."""
+
+    provider: str
+    model: str
+    revision: str
+
+    @property
+    def key(self) -> str:
+        return f"{self.provider}:{self.model}@{self.revision}"
+
+
 @runtime_checkable
 class EmbeddingProvider(Protocol):
     dim: int
-    # Identifies the vector space (provider, model, revision). Vectors with different
-    # keys must never be compared.
-    key: str
+    identity: EmbeddingIdentity
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """Return one L2-normalised vector of length `dim` per input text."""

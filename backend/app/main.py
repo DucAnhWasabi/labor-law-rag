@@ -19,7 +19,7 @@ def _load_pipeline(app: FastAPI, settings: Settings) -> None:
 
     try:
         app.state.pipeline = build_pipeline(settings)
-        log.info("pipeline ready (embedding=%s)", app.state.pipeline.embedder.key)
+        log.info("pipeline loaded (embedding=%s)", app.state.pipeline.embedder.identity.key)
     except Exception as e:
         # Message only: never log settings or secrets.
         app.state.startup_error = f"{type(e).__name__}: {e}"
