@@ -13,7 +13,8 @@ RUN pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
 
 COPY pyproject.toml ./
 COPY app ./app
-RUN pip install ".[dev,embeddings]"
+# `test` (pytest, ruff), not `dev`: Streamlit (review UI) is dev-only, not in the image.
+RUN pip install ".[test,embeddings]"
 
 COPY . .
 

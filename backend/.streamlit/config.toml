@@ -1,0 +1,14 @@
+# Used when Streamlit is started from backend/ (python -m app.evaluation.review_web
+# passes the same values on the command line). Local only: never bind other addresses.
+[server]
+address = "127.0.0.1"
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+baseFontSize = 18
+
+[client]
+toolbarMode = "minimal"

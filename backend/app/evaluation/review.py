@@ -6,8 +6,9 @@ any clause the reference answer names outside gold/acceptable. Commands (type `h
 the CLI for the Vietnamese help):
 
     a                 accept (verified = true), next question
-    s                 skip, next question
+    s                 defer ("để sau"), next question
     d                 drop (moved to *.dropped.jsonl), next question
+    u                 undo the most recent operation
     q                 quit
     g+ ID[,ID...]     add gold chunks         g- ID[,ID...]  remove gold chunks
     c+ ID[,ID...]     add acceptable chunks   c- ID[,ID...]  remove acceptable chunks
@@ -17,10 +18,12 @@ the CLI for the Vietnamese help):
     v ID              show one clause in full
     h                 help
 
-Every change is validated (near_scope / off_topic: no gold or acceptable chunks; other
-types: at least one gold chunk; a test item may not get smoke gold) and saved at once.
-Editing resets verified to false; only `a` sets it. Quitting or a crash loses nothing;
-the next start resumes at the first unverified question.
+All reading, writing, validation and progress tracking is done by
+`app.evaluation.review_store.ReviewStore`, shared with the web UI (review_web.py). Every
+change is validated (near_scope / off_topic: no gold or acceptable chunks; other types:
+at least one gold chunk; a test item may not get smoke gold) and saved at once,
+atomically. Editing resets verified to false; only `a` sets it. Quitting or a crash
+loses nothing; the next start resumes at the first unverified question.
 
     python -m app.evaluation.review [--dataset PATH] [--id ITEM_ID] [--all]
 """
@@ -30,16 +33,16 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-import unicodedata
 from collections.abc import Callable
-from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 from app.evaluation import dataset as ds
 from app.evaluation.dataset import EvalItem
-from app.evaluation.refs import find_refs
-from app.evaluation.split import forced_dev
+from app.evaluation.review_store import ReviewError, ReviewStore, fold
 from app.law.chunks import Chunk
+
+__all__ = ["HELP", "Reviewer", "fold", "main"]
 
 NEIGHBOUR_CHARS = 400
 SEARCH_LIMIT = 15
@@ -47,8 +50,9 @@ SEARCH_LIMIT = 15
 HELP = """\
 Lệnh:
   a                 duyệt câu này (verified = true), sang câu tiếp
-  s                 bỏ qua, sang câu tiếp (giữ chưa duyệt)
+  s                 để sau, sang câu tiếp (giữ chưa duyệt)
   d                 bỏ câu này (chuyển sang file .dropped.jsonl), sang câu tiếp
+  u                 hoàn tác thao tác gần nhất
   q                 thoát (mọi thay đổi đã được lưu)
   g+ ID[,ID...]     thêm khoản gold          g- ID[,ID...]   bớt khoản gold
   c+ ID[,ID...]     thêm khoản chấp nhận     c- ID[,ID...]   bớt khoản chấp nhận
@@ -62,34 +66,21 @@ Lệnh:
 ID khoản: d<Điều>-k<Khoản>, ví dụ d35-k1; Điều không chia khoản: d106."""
 
 
-def fold(text: str) -> str:
-    """Lower case without Vietnamese diacritics ("Điều" -> "dieu")."""
-    text = text.lower().replace("đ", "d")
-    return "".join(
-        ch for ch in unicodedata.normalize("NFD", text) if unicodedata.category(ch) != "Mn"
-    )
-
-
 def _ids(arg: str) -> list[str]:
     return [g.strip() for g in re.split(r"[,\s]+", arg) if g.strip()]
 
 
 class Reviewer:
+    """Terminal front end of a ReviewStore."""
+
     def __init__(
         self,
-        path: Path,
-        items: list[EvalItem],
-        chunks: list[Chunk],
+        store: ReviewStore,
         *,
         input_fn: Callable[[str], str] = input,
         print_fn: Callable[[str], None] = print,
     ) -> None:
-        self.path = Path(path)
-        self.items = items
-        self.chunks = chunks
-        self.by_id = {c.chunk_id: c for c in chunks}
-        self.pos = {c.chunk_id: n for n, c in enumerate(chunks)}
-        self._folded = [fold(f"{c.heading} {c.intro} {c.content}") for c in chunks]
+        self.store = store
         self.input = input_fn
         self.print = print_fn
 
@@ -101,26 +92,15 @@ class Reviewer:
         body = text.replace("\n", "\n    ")
         return f"  [{c.chunk_id}] {c.heading}{tag}{intro}\n    {body}"
 
-    def neighbours(self, shown: list[str]) -> list[Chunk]:
-        out: list[Chunk] = []
-        for g in shown:
-            if g not in self.pos:
-                continue
-            for n in (self.pos[g] - 1, self.pos[g] + 1):
-                if 0 <= n < len(self.chunks):
-                    c = self.chunks[n]
-                    if c.chunk_id not in shown and c not in out:
-                        out.append(c)
-        return out
-
     def show(self, item: EvalItem) -> None:
-        done = sum(i.verified for i in self.items)
+        st = self.store
+        stats = st.stats()
         p = self.print
         p("=" * 90)
-        state = "ĐÃ DUYỆT" if item.verified else "chưa duyệt"
         p(
-            f"{item.id}  type={item.type}  split={item.split or '-'}  {state}  "
-            f"(đã duyệt {done}/{len(self.items)})"
+            f"{item.id}  type={item.type}  split={item.split or '-'}  "
+            f"{st.status(item.id)}{'  (đã sửa so với bản nháp)' if st.is_edited(item.id) else ''}"
+            f"  (đã duyệt {stats['verified']}/{len(st.items)})"
         )
         if item.notes:
             p(f"ghi chú: {item.notes}")
@@ -133,41 +113,27 @@ class Reviewer:
             if ids:
                 p(f"\n{title}:")
                 for g in ids:
-                    c = self.by_id.get(g)
+                    c = st.by_id.get(g)
                     p(self._clause(c) if c else f"  [{g}] KHÔNG TỒN TẠI")
-        shown = item.gold_chunks + item.acceptable_chunks
-        nb = self.neighbours(shown)
+        nb = st.neighbours(item.gold_chunks + item.acceptable_chunks)
         if nb:
             p("\nKHOẢN LÂN CẬN:")
             for c in nb:
                 p(self._clause(c, full=False))
-        named = [r for r in find_refs(item.reference_answer) if r.chunk_id not in shown]
+        named = st.named_refs(item)
         if named:
             p("\nĐÁP ÁN MẪU CÒN NHẮC (không thuộc gold/chấp nhận):")
-            for r in named:
-                c = self.by_id.get(r.chunk_id)
-                if c is not None:
-                    p(self._clause(c, full=False))
-                elif r.clause is None:
-                    arts = [c.chunk_id for c in self.chunks if c.article == r.article]
-                    p(f"  {r}: {', '.join(arts)}" if arts else f"  {r}: KHÔNG TỒN TẠI")
+            for r, found in named:
+                if r.clause is not None and found:
+                    p(self._clause(found[0], full=False))
+                elif found:
+                    p(f"  {r}: {', '.join(c.chunk_id for c in found)}")
                 else:
                     p(f"  {r}: KHÔNG TỒN TẠI")
 
     # ----- search --------------------------------------------------------------
     def find(self, query: str) -> list[Chunk]:
-        q = fold(query).strip()
-        m = re.fullmatch(r"(?:dieu\s*)?(\d+)", q)
-        if m:
-            return [c for c in self.chunks if c.article == int(m.group(1))]
-        words = q.split()
-        if not words:
-            return []
-        return [
-            c
-            for c, text in zip(self.chunks, self._folded, strict=True)
-            if all(w in text for w in words)
-        ]
+        return self.store.find(query)
 
     def _print_found(self, query: str) -> None:
         found = self.find(query)
@@ -180,23 +146,13 @@ class Reviewer:
             self.print(self._clause(c, full=False))
 
     # ----- changes -------------------------------------------------------------
-    def save(self) -> None:
-        ds.save(self.path, self.items)
-
-    def _apply(self, item: EvalItem, **changes) -> bool:
-        """Validates the changed item; saves it (verified reset) or explains why not."""
-        candidate = replace(item, **changes)
-        problems = ds.validate([candidate], set(self.by_id))
-        if candidate.split == "test" and forced_dev(candidate):
-            problems.append("câu thuộc tập test không được có gold trùng câu smoke hay nhãn [smoke")
-        if problems:
-            self.print("Không lưu: " + "; ".join(problems))
+    def _run(self, fn: Callable[[], object], done: str = "Đã lưu.") -> bool:
+        try:
+            fn()
+        except ReviewError as e:
+            self.print("Không lưu: " + "; ".join(e.messages))
             return False
-        for k, v in changes.items():
-            setattr(item, k, v)
-        item.verified = False
-        self.save()
-        self.print("Đã lưu (câu này chuyển về chưa duyệt).")
+        self.print(done)
         return True
 
     def edit_chunks(self, item: EvalItem, field: str, op: str, arg: str) -> None:
@@ -204,7 +160,7 @@ class Reviewer:
         if not ids:
             self.print("Thiếu ID khoản, ví dụ: g+ d35-k1")
             return
-        unknown = [g for g in ids if g not in self.by_id]
+        unknown = [g for g in ids if g not in self.store.by_id]
         if unknown:
             self.print(f"Không có khoản: {unknown}. Dùng f để tìm ID.")
             return
@@ -222,7 +178,10 @@ class Reviewer:
                 self.print(f"{missing} không có trong danh sách.")
                 return
             new = [g for g in current if g not in ids]
-        self._apply(item, **{field: new})
+        self._run(
+            lambda: self.store.update(item.id, **{field: new}),
+            "Đã lưu (câu này chuyển về chưa duyệt).",
+        )
 
     def change_type(self, item: EvalItem, new_type: str) -> None:
         if new_type not in ds.TYPES:
@@ -231,7 +190,7 @@ class Reviewer:
         if new_type == item.type:
             self.print("type không đổi.")
             return
-        changes: dict = {"type": new_type}
+        gold = None
         if new_type in ds.REFUSAL and (item.gold_chunks or item.acceptable_chunks):
             self.print(
                 f"{new_type} không được có khoản gold/chấp nhận. Sẽ xóa: gold="
@@ -240,15 +199,15 @@ class Reviewer:
             if self.input("Đồng ý? (y/n): ").strip().lower() != "y":
                 self.print("Không đổi.")
                 return
-            changes.update(gold_chunks=[], acceptable_chunks=[])
         elif new_type in ds.ANSWERABLE and not item.gold_chunks:
-            ids = _ids(self.input(f"{new_type} cần ít nhất một khoản gold. Nhập ID: "))
-            if not ids:
+            gold = _ids(self.input(f"{new_type} cần ít nhất một khoản gold. Nhập ID: "))
+            if not gold:
                 self.print("Không đổi.")
                 return
-            changes["gold_chunks"] = ids
-        if self._apply(item, **changes):
-            self.print(f"type: {new_type}; split giữ nguyên: {item.split}")
+        self._run(
+            lambda: self.store.change_type(item.id, new_type, gold=gold),
+            f"Đã lưu. type: {new_type}; split giữ nguyên: {item.split}",
+        )
 
     def edit_text(self, item: EvalItem, which: str) -> None:
         field = {"q": "question", "r": "reference_answer", "n": "notes"}.get(which)
@@ -258,51 +217,67 @@ class Reviewer:
         self.print(f"Hiện tại: {getattr(item, field)}")
         value = self.input("Giá trị mới (để trống = giữ nguyên): ").strip()
         if value:
-            self._apply(item, **{field: value})
-
-    def drop(self, item: EvalItem) -> None:
-        reason = self.input("Lý do bỏ câu này: ").strip() or "no reason given"
-        item.notes = f"{item.notes} [dropped: {reason}]".strip()
-        item.verified = False
-        ds.append(ds.dropped_path(self.path), item)
-        self.items.remove(item)
-        self.save()
+            self._run(lambda: self.store.update(item.id, **{field: value}))
 
     # ----- loop ----------------------------------------------------------------
-    def review(self, queue: list[EvalItem]) -> str:
-        """Returns "quit" or "done"."""
+    def review(self, queue_ids: list[str]) -> str:
+        """Reviews the items with these ids in order; returns "quit" or "done"."""
         self.print(HELP)
-        for item in queue:
-            self.show(item)
+        n = 0
+        while n < len(queue_ids):
+            item_id = queue_ids[n]
+            if self.store.status(item_id) == "dropped":
+                n += 1
+                continue
+            self.show(self.store.get(item_id))
             while True:
                 line = self.input("\nLệnh (h = trợ giúp): ").strip()
                 cmd, _, arg = line.partition(" ")
                 cmd, arg = cmd.lower(), arg.strip()
-                if cmd == "a":
-                    item.verified = True
-                    self.save()
-                    break
-                if cmd == "s":
-                    break
-                if cmd == "d":
-                    self.drop(item)
-                    break
+                item = self.store.get(item_id) if self.store.status(item_id) != "dropped" else None
                 if cmd == "q":
                     return "quit"
-                if cmd in ("g+", "g-", "c+", "c-"):
+                if cmd == "u":
+                    try:
+                        label = self.store.undo()
+                    except ReviewError as e:
+                        self.print("; ".join(e.messages))
+                        continue
+                    self.print(f"Đã hoàn tác: {label}")
+                    # An undone accept/defer/drop of the previous item goes back to it.
+                    back = next((k for k in range(n, -1, -1) if queue_ids[k] in label.split()), n)
+                    n = back
+                    break
+                if item is None:
+                    n += 1
+                    break
+                if cmd == "a":
+                    if self._run(partial(self.store.accept, item_id), "Đã duyệt."):
+                        n += 1
+                        break
+                elif cmd == "s":
+                    self._run(partial(self.store.defer, item_id), "Để sau.")
+                    n += 1
+                    break
+                elif cmd == "d":
+                    reason = self.input("Lý do bỏ câu này: ").strip()
+                    if self._run(partial(self.store.drop, item_id, reason), "Đã bỏ."):
+                        n += 1
+                        break
+                elif cmd in ("g+", "g-", "c+", "c-"):
                     field = "gold_chunks" if cmd[0] == "g" else "acceptable_chunks"
                     self.edit_chunks(item, field, cmd[1], arg)
-                    self.show(item)
+                    self.show(self.store.get(item_id))
                 elif cmd == "t":
                     self.change_type(item, arg)
-                    self.show(item)
+                    self.show(self.store.get(item_id))
                 elif cmd == "e":
                     self.edit_text(item, arg.lower())
-                    self.show(item)
+                    self.show(self.store.get(item_id))
                 elif cmd == "f":
                     self._print_found(arg)
                 elif cmd == "v":
-                    c = self.by_id.get(arg)
+                    c = self.store.by_id.get(arg)
                     self.print(self._clause(c) if c else f"Không có khoản: {arg}")
                 elif cmd == "h":
                     self.print(HELP)
@@ -330,18 +305,24 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     loaded = load_law(s.law_raw_dir)
-    chunks = build_chunks(loaded.law, loaded.meta)
-    items = ds.load(args.dataset)
-    problems = ds.validate(items, {c.chunk_id for c in chunks})
+    store = ReviewStore(args.dataset, build_chunks(loaded.law, loaded.meta))
+    problems = ds.validate(store.items, set(store.by_id), lang="vi")
     if problems:
-        print("Dataset problems:\n" + "\n".join(problems))
-    queue = [i for i in items if (args.all or not i.verified) and (not args.id or i.id == args.id)]
+        print("Dữ liệu có lỗi:\n" + "\n".join(problems))
+    queue = [
+        i.id
+        for i in store.items
+        if (args.all or not i.verified) and (not args.id or i.id == args.id)
+    ]
     if not queue:
-        print("Nothing to review.")
+        print("Không còn câu nào để duyệt.")
         return 0
-    outcome = Reviewer(args.dataset, items, chunks).review(queue)
-    verified = sum(i.verified for i in items)
-    print(f"{outcome}: {verified}/{len(items)} verified; dataset: {args.dataset}")
+    outcome = Reviewer(store).review(queue)
+    st = store.stats()
+    print(
+        f"{outcome}: đã duyệt {st['verified']}/{len(store.items)}, để sau {st['deferred']}, "
+        f"đã bỏ {st['dropped']}, đã sửa {st['edited']}; dữ liệu: {args.dataset}"
+    )
     return 0
 
 

@@ -1,7 +1,8 @@
 # eval/
 
 Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md),
-[ADR 0009](../docs/decisions/0009-acceptable-chunks-fixed-as-of.md).
+[ADR 0009](../docs/decisions/0009-acceptable-chunks-fixed-as-of.md),
+[ADR 0010](../docs/decisions/0010-web-review-ui.md) (review UI).
 
 Each line of a dataset: `id, question, type, gold_chunks[], acceptable_chunks[],
 reference_answer, split, verified, notes`. `acceptable_chunks` are correct, related
@@ -12,8 +13,13 @@ as of 2026-12-24 (stored in the run's `config.json`).
 - `datasets/qa_v1.jsonl` - 100 draft questions (30 direct, 30 paraphrase,
   20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.
   Drafted from the parsed clause text; `verified=false` until reviewed.
+- `datasets/qa_v1.draft.jsonl` - frozen copy of the drafted questions. Never edit it:
+  "edited" in the review statistics means "differs from this file".
 - `datasets/qa_v1.dropped.jsonl` - questions dropped during review (created on the
   first drop).
+- `datasets/qa_v1.review.json` - review progress per item: status (pending, deferred,
+  verified, dropped), `reviewed_at`, `edited_at`, `edited` and `changed_fields`
+  (created on the first review action).
 - `runs/<run_id>/` - one directory per eval run: `config.json`, `results.jsonl`,
   `metrics.json`, `report.md` (versioned).
 - `cache/` - LLM answer and judge caches of batch runs (git-ignored).
@@ -28,7 +34,8 @@ sha256, the git commit and the settings).
 
 ```bash
 python -m app.evaluation.split            # assign dev/test once (seed 20261224)
-python -m app.evaluation.review           # verify questions; saves after every action
+python -m app.evaluation.review_web       # web review UI on http://127.0.0.1:8501 (dev extra)
+python -m app.evaluation.review           # same review in the terminal
 python -m app.evaluation.review --id par-03
 python -m app.evaluation.run --split dev  # answer + judge verified dev questions
 python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume

@@ -29,10 +29,18 @@ embeddings = [
     "torch>=2.4",
     "transformers>=4.44,<5",
 ]
-dev = [
+# Test and lint tools. The Docker image installs this group (not `dev`) so that
+# `docker compose run --rm api pytest` works without dev-only tools.
+test = [
     "pytest>=8",
     "httpx>=0.27",
     "ruff>=0.6",
+]
+# Local development: test tools plus the web review UI (app/evaluation/review_web.py).
+# Streamlit stays out of the Docker image.
+dev = [
+    "labor-law-rag-backend[test]",
+    "streamlit>=1.40",
 ]
 
 [build-system]

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -91,14 +92,40 @@ def load(path: Path) -> list[EvalItem]:
     return items
 
 
+def write_atomic(path: Path, text: str) -> None:
+    """Writes a temp file in the same folder, fsyncs it, then renames it over `path`.
+
+    A crash mid-write never leaves a half-written file. On Windows the rename can fail
+    for a moment while another program (antivirus, an editor) holds the target open, so
+    it is retried briefly.
+    """
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        for attempt in range(10):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if attempt == 9:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def dumps(items: Iterable[EvalItem]) -> str:
+    return "".join(i.to_json() + "\n" for i in items)
+
+
 def save(path: Path, items: Iterable[EvalItem]) -> None:
     """Atomic write: a crash mid-save never leaves a half-written dataset."""
-    path = Path(path)
-    text = "".join(i.to_json() + "\n" for i in items)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-    os.replace(tmp, path)
+    write_atomic(path, dumps(items))
 
 
 def append(path: Path, item: EvalItem) -> None:
@@ -106,36 +133,68 @@ def append(path: Path, item: EvalItem) -> None:
         f.write(item.to_json() + "\n")
 
 
-def validate(items: list[EvalItem], chunk_ids: set[str] | None = None) -> list[str]:
-    """Returns the problems found (empty list = valid)."""
+_MESSAGES = {
+    "en": {
+        "dup_id": "{id}: duplicate id",
+        "bad_type": "{id}: unknown type {type!r}",
+        "empty_q": "{id}: empty question",
+        "bad_split": "{id}: unknown split {split!r}",
+        "need_gold": "{id}: {type} needs gold_chunks",
+        "refusal_chunks": "{id}: {type} must have no gold or acceptable chunks",
+        "dup_gold": "{id}: duplicate gold chunk",
+        "dup_acc": "{id}: duplicate acceptable chunk",
+        "both": "{id}: {both} both gold and acceptable",
+        "no_chunk": "{id}: chunk {chunk!r} does not exist",
+    },
+    "vi": {
+        "dup_id": "{id}: id bị trùng",
+        "bad_type": "{id}: type {type!r} không hợp lệ",
+        "empty_q": "{id}: câu hỏi đang trống",
+        "bad_split": "{id}: split {split!r} không hợp lệ",
+        "need_gold": "{id}: câu loại {type} cần ít nhất một khoản gold",
+        "refusal_chunks": "{id}: câu loại {type} (phải từ chối) không được có khoản gold "
+        "hay khoản chấp nhận",
+        "dup_gold": "{id}: một khoản gold bị lặp",
+        "dup_acc": "{id}: một khoản chấp nhận bị lặp",
+        "both": "{id}: {both} vừa là gold vừa là khoản chấp nhận",
+        "no_chunk": "{id}: khoản {chunk!r} không tồn tại trong Bộ luật",
+    },
+}
+
+
+def validate(
+    items: list[EvalItem], chunk_ids: set[str] | None = None, *, lang: str = "en"
+) -> list[str]:
+    """Returns the problems found (empty list = valid); lang "vi" for the review UIs."""
+    msg = _MESSAGES[lang]
     problems: list[str] = []
     seen: set[str] = set()
     for it in items:
         if it.id in seen:
-            problems.append(f"{it.id}: duplicate id")
+            problems.append(msg["dup_id"].format(id=it.id))
         seen.add(it.id)
         if it.type not in TYPES:
-            problems.append(f"{it.id}: unknown type {it.type!r}")
+            problems.append(msg["bad_type"].format(id=it.id, type=it.type))
             continue
         if not it.question.strip():
-            problems.append(f"{it.id}: empty question")
+            problems.append(msg["empty_q"].format(id=it.id))
         if it.split not in ("", *SPLITS):
-            problems.append(f"{it.id}: unknown split {it.split!r}")
+            problems.append(msg["bad_split"].format(id=it.id, split=it.split))
         if it.answerable and not it.gold_chunks:
-            problems.append(f"{it.id}: {it.type} needs gold_chunks")
+            problems.append(msg["need_gold"].format(id=it.id, type=it.type))
         if not it.answerable and (it.gold_chunks or it.acceptable_chunks):
-            problems.append(f"{it.id}: {it.type} must have no gold or acceptable chunks")
+            problems.append(msg["refusal_chunks"].format(id=it.id, type=it.type))
         if len(set(it.gold_chunks)) != len(it.gold_chunks):
-            problems.append(f"{it.id}: duplicate gold chunk")
+            problems.append(msg["dup_gold"].format(id=it.id))
         if len(set(it.acceptable_chunks)) != len(it.acceptable_chunks):
-            problems.append(f"{it.id}: duplicate acceptable chunk")
+            problems.append(msg["dup_acc"].format(id=it.id))
         both = sorted(set(it.gold_chunks) & set(it.acceptable_chunks))
         if both:
-            problems.append(f"{it.id}: {both} both gold and acceptable")
+            problems.append(msg["both"].format(id=it.id, both=both))
         if chunk_ids is not None:
             for g in it.gold_chunks + it.acceptable_chunks:
                 if g not in chunk_ids:
-                    problems.append(f"{it.id}: chunk {g!r} does not exist")
+                    problems.append(msg["no_chunk"].format(id=it.id, chunk=g))
     return problems
 
 
@@ -145,3 +204,13 @@ def default_path(eval_dir: Path) -> Path:
 
 def dropped_path(dataset: Path) -> Path:
     return Path(dataset).with_suffix(".dropped.jsonl")
+
+
+def draft_path(dataset: Path) -> Path:
+    """Frozen copy of the drafted questions; "edited" is measured against it."""
+    return Path(dataset).with_suffix(".draft.jsonl")
+
+
+def review_meta_path(dataset: Path) -> Path:
+    """Review progress per item: status, time of the decision, edited or not."""
+    return Path(dataset).with_suffix(".review.json")

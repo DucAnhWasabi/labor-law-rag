@@ -27,7 +27,7 @@ backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, te
     providers/   Embedding / LLM / reranker interfaces + config-driven factory
     law/         .docx parser (Chương > Mục > Điều > Khoản > Điểm), integrity check, chunks
     rag/         ingestion, retrieval, as_of rules, context, prompt, /ask pipeline
-    evaluation/  eval dataset, split, review CLI, metrics, LLM judge, runner (ADR 0008)
+    evaluation/  eval dataset, split, review core + CLI + web UI, metrics, LLM judge, runner (ADR 0008, 0010)
     config.py    Settings, read from environment variables only
     db.py        SQLAlchemy engine/session
   alembic/     Migrations
@@ -61,7 +61,8 @@ uvicorn app.main:app --reload
 python -m app.law.report      # parse the law: structure, amendments, integrity, token stats
 python -m app.rag.ingest      # idempotent: embed changed chunks into pgvector
 python -m app.rag.smoke       # run the 6 smoke questions with the configured providers
-python -m app.evaluation.review          # verify eval questions (eval/datasets/qa_v1.jsonl)
+python -m app.evaluation.review_web      # web UI to verify eval questions, 127.0.0.1:8501 (dev extra)
+python -m app.evaluation.review          # same in the terminal (eval/datasets/qa_v1.jsonl)
 python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
 
 # Law source (from repo root)
