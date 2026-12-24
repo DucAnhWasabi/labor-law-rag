@@ -1,5 +1,6 @@
 """Dataset format, the dev/test split, and the checked-in draft dataset."""
 
+import json
 from collections import Counter
 
 import pytest
@@ -38,11 +39,26 @@ def test_roundtrip_and_validation(tmp_path) -> None:
         EvalItem("y", "q", "nope", []),
         EvalItem("z", "q", "direct", ["d999-k1"]),
     ]
+    bad += [
+        EvalItem("w", "q", "direct", ["d1-k1"], acceptable_chunks=["d1-k1"]),  # both lists
+        EvalItem("v", "q", "near_scope", [], acceptable_chunks=["d1-k1"]),
+        EvalItem("u", "q", "direct", ["d1-k1"], acceptable_chunks=["d888-k1"]),
+    ]
     problems = ds.validate(bad, {"d1-k1"})
+    assert any("both gold and acceptable" in p for p in problems)
+    assert any(p.startswith("v: near_scope must have no gold or acceptable") for p in problems)
+    assert any("d888-k1" in p for p in problems)
     assert any("needs gold" in p for p in problems)
     assert any("duplicate id" in p for p in problems)
     assert any("unknown type" in p for p in problems)
     assert any("d999-k1" in p for p in problems)
+
+
+def test_json_field_order_and_acceptable_roundtrip(tmp_path) -> None:
+    item = EvalItem("a", "q", "direct", ["d1-k1"], acceptable_chunks=["d1-k2"])
+    assert list(json.loads(item.to_json())) == list(ds.FIELDS)
+    ds.save(tmp_path / "x.jsonl", [item])
+    assert ds.load(tmp_path / "x.jsonl")[0].acceptable_chunks == ["d1-k2"]
 
 
 def test_unknown_fields_are_rejected() -> None:

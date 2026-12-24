@@ -1,9 +1,14 @@
 """Eval dataset: one JSON object per line (JSONL).
 
-Fields: id, question, type, gold_chunks[], reference_answer, split, verified, notes.
+Fields: id, question, type, gold_chunks[], acceptable_chunks[], reference_answer, split,
+verified, notes.
 
 - type: direct | paraphrase | multi_chunk (answerable: gold_chunks not empty)
         near_scope | off_topic (the system must refuse: gold_chunks empty)
+- gold_chunks: clauses the answer needs (retrieval metrics and citation recall)
+- acceptable_chunks: correct and related clauses that are not required. Citing one is
+  not a precision error; leaving it out is not a recall error. Retrieval metrics ignore
+  them. Empty for near_scope / off_topic.
 - split: "dev" | "test" ("" until app.evaluation.split assigns it)
 - verified: only verified items are scored
 - notes: free text; tags in square brackets, e.g. "[smoke:Q3]", "[smoke-like:Q4]"
@@ -29,6 +34,7 @@ FIELDS: tuple[str, ...] = (
     "question",
     "type",
     "gold_chunks",
+    "acceptable_chunks",
     "reference_answer",
     "split",
     "verified",
@@ -50,13 +56,16 @@ class EvalItem:
     split: str = ""
     verified: bool = False
     notes: str = ""
+    # Last here so positional construction keeps working; JSON follows FIELDS order.
+    acceptable_chunks: list[str] = field(default_factory=list)
 
     @property
     def answerable(self) -> bool:
         return self.type in ANSWERABLE
 
     def to_json(self) -> str:
-        return json.dumps(asdict(self), ensure_ascii=False)
+        data = asdict(self)
+        return json.dumps({f: data[f] for f in FIELDS}, ensure_ascii=False)
 
 
 def parse_item(obj: dict, where: str = "") -> EvalItem:
@@ -65,10 +74,10 @@ def parse_item(obj: dict, where: str = "") -> EvalItem:
     if missing or extra:
         raise DatasetError(f"{where}: missing fields {missing}, unknown fields {extra}")
     item = EvalItem(**{f: obj[f] for f in FIELDS})
-    if not isinstance(item.gold_chunks, list) or not all(
-        isinstance(g, str) for g in item.gold_chunks
-    ):
-        raise DatasetError(f"{where}: gold_chunks must be a list of chunk ids")
+    for name in ("gold_chunks", "acceptable_chunks"):
+        value = getattr(item, name)
+        if not isinstance(value, list) or not all(isinstance(g, str) for g in value):
+            raise DatasetError(f"{where}: {name} must be a list of chunk ids")
     if not isinstance(item.verified, bool):
         raise DatasetError(f"{where}: verified must be true or false")
     return item
@@ -114,14 +123,19 @@ def validate(items: list[EvalItem], chunk_ids: set[str] | None = None) -> list[s
             problems.append(f"{it.id}: unknown split {it.split!r}")
         if it.answerable and not it.gold_chunks:
             problems.append(f"{it.id}: {it.type} needs gold_chunks")
-        if not it.answerable and it.gold_chunks:
-            problems.append(f"{it.id}: {it.type} must have no gold_chunks")
+        if not it.answerable and (it.gold_chunks or it.acceptable_chunks):
+            problems.append(f"{it.id}: {it.type} must have no gold or acceptable chunks")
         if len(set(it.gold_chunks)) != len(it.gold_chunks):
             problems.append(f"{it.id}: duplicate gold chunk")
+        if len(set(it.acceptable_chunks)) != len(it.acceptable_chunks):
+            problems.append(f"{it.id}: duplicate acceptable chunk")
+        both = sorted(set(it.gold_chunks) & set(it.acceptable_chunks))
+        if both:
+            problems.append(f"{it.id}: {both} both gold and acceptable")
         if chunk_ids is not None:
-            for g in it.gold_chunks:
+            for g in it.gold_chunks + it.acceptable_chunks:
                 if g not in chunk_ids:
-                    problems.append(f"{it.id}: gold chunk {g!r} does not exist")
+                    problems.append(f"{it.id}: chunk {g!r} does not exist")
     return problems
 
 

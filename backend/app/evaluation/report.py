@@ -54,7 +54,7 @@ def per_question(item: EvalItem, r: dict) -> dict[str, float | None]:
         for k in RECALL_KS:
             v[f"recall@{k}"] = m.recall_at_k(ranked, gold, k)
         v["mrr"] = m.reciprocal_rank(ranked, gold)
-        v["citation_precision"] = m.citation_precision(r["citations"], gold)
+        v["citation_precision"] = m.citation_precision(r["citations"], gold, item.acceptable_chunks)
         v["citation_recall"] = m.citation_recall(r["citations"], gold)
         v["false_refusal"] = 1.0 if refused else 0.0
         if not refused:

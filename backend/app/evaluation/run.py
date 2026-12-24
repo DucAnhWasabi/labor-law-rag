@@ -12,7 +12,7 @@ back from the on-disk cache, so a resume does not pay twice. Other API errors ar
 recorded with status "error": they are not wrong answers nor refusals, are excluded
 from the metrics, and are retried on resume.
 
-    python -m app.evaluation.run --split dev [--run-id ID] [--as-of 2026-12-24]
+    python -m app.evaluation.run --split dev [--run-id ID]
                                  [--limit N] [--no-judge] [--allow-test]
 
 The test split is refused unless --allow-test is given.
@@ -42,11 +42,14 @@ from app.evaluation.refs import Ref, find_refs
 from app.law.chunks import Chunk
 from app.providers import LLMError, LLMQuotaExceededError
 from app.rag.llm_runtime import CachingLLM, PacedLLM
-from app.rag.pipeline import AskPipeline, today_vn
+from app.rag.pipeline import AskPipeline
 from app.rag.prompt import SYSTEM_PROMPT
 from app.rag.schemas import LLMAnswer
 
 EXIT_QUOTA = 3
+# Every eval run applies the law as of this date (stored in config.json), so results do
+# not change when a later amendment takes effect. Changing it means a new run.
+EVAL_AS_OF = dt.date(2026, 12, 24)
 
 SETTINGS_KEYS = (
     "llm_provider",
@@ -247,7 +250,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--split", required=True, choices=ds.SPLITS)
     ap.add_argument("--run-id")
     ap.add_argument("--dataset", type=Path)
-    ap.add_argument("--as-of", type=dt.date.fromisoformat)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--no-cache", action="store_true")
@@ -275,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     config_path = run_dir / "config.json"
     if config_path.exists():
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        as_of = dt.date.fromisoformat(config["as_of"])
+        as_of = EVAL_AS_OF  # a run made with another as_of is not resumed
         fresh = build_config(
             s,
             run_id=run_id,
@@ -293,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         config["resumes"].append({"at": fresh["created_at"], "git_commit": fresh["git_commit"]})
     else:
-        as_of = args.as_of or today_vn()
+        as_of = EVAL_AS_OF
         config = build_config(
             s,
             run_id=run_id,

@@ -48,6 +48,35 @@ def test_citation_precision_and_recall() -> None:
     assert m.citation_precision(["a", "a"], ["a"]) == 1.0
 
 
+def test_acceptable_chunks_count_for_precision_only() -> None:
+    # gold {a}, acceptable {b}
+    # cited {a, b}: precision 2/2 = 1 (b is acceptable); recall 1/1 = 1
+    assert m.citation_precision(["a", "b"], ["a"], ["b"]) == 1.0
+    assert m.citation_recall(["a", "b"], ["a"]) == 1.0
+    # cited {a, b, c}: c is neither -> precision 2/3
+    assert m.citation_precision(["a", "b", "c"], ["a"], ["b"]) == pytest.approx(2 / 3)
+    # cited {a} only: leaving out acceptable b costs nothing
+    assert m.citation_precision(["a"], ["a"], ["b"]) == 1.0
+    assert m.citation_recall(["a"], ["a"]) == 1.0
+    # cited {b} only: precise, but the gold a is missing -> recall 0
+    assert m.citation_precision(["b"], ["a"], ["b"]) == 1.0
+    assert m.citation_recall(["b"], ["a"]) == 0.0
+
+
+def test_report_retrieval_ignores_acceptable_chunks() -> None:
+    item = _item("d1", "direct", ["g"])
+    item.acceptable_chunks = ["ok"]
+    # acceptable "ok" at rank 1, gold "g" at rank 2; cited both
+    r = report.compute([item], [_rec("d1", cited=["ok", "g"], ranked=["ok", "g"])], "dev")
+    o = r["overall"]
+    assert o["hit@1"]["mean"] == 0.0 and o["mrr"]["mean"] == 0.5  # retrieval: gold only
+    assert o["citation_precision"]["mean"] == 1.0 and o["citation_recall"]["mean"] == 1.0
+    # without the acceptable entry, the same answer has precision 1/2
+    item.acceptable_chunks = []
+    r = report.compute([item], [_rec("d1", cited=["ok", "g"], ranked=["ok", "g"])], "dev")
+    assert r["overall"]["citation_precision"]["mean"] == 0.5
+
+
 def test_ref_grounded_rate() -> None:
     text = "Theo khoản 1 Điều 35 và Điều 36, ... còn khoản 2 Điều 99 thì ..."
     # khoản 1 Điều 35 cited; Điều 36 matches cited d36-k2; khoản 2 Điều 99 not cited -> 2/3

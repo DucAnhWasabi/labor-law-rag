@@ -123,6 +123,22 @@ def test_pacing_wait_is_not_llm_time(law) -> None:
     assert lat.total_ms >= lat.pacing_wait_ms
 
 
+def test_eval_as_of_is_fixed() -> None:
+    from app.evaluation import run
+
+    assert dt.date(2026, 12, 24) == run.EVAL_AS_OF
+    assert "as_of" in run.PINNED  # a resume with another as_of is refused
+    cfg = run.build_config(
+        Settings(),
+        run_id="r",
+        split="dev",
+        dataset_rel="d",
+        dataset_sha="x",
+        as_of=run.EVAL_AS_OF,
+    )
+    assert cfg["as_of"] == "2026-12-24"
+
+
 def test_lookup_ref(law) -> None:
     chunks = law[0]
     assert lookup_ref(Ref(25, "2"), chunks).chunk_id == "d25-k2"

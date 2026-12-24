@@ -1,6 +1,13 @@
 # eval/
 
-Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md).
+Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md),
+[ADR 0009](../docs/decisions/0009-acceptable-chunks-fixed-as-of.md).
+
+Each line of a dataset: `id, question, type, gold_chunks[], acceptable_chunks[],
+reference_answer, split, verified, notes`. `acceptable_chunks` are correct, related
+clauses that are not required: citing one is not a precision error, leaving it out is
+not a recall error; retrieval metrics use `gold_chunks` only. Every run applies the law
+as of 2026-12-24 (stored in the run's `config.json`).
 
 - `datasets/qa_v1.jsonl` - 100 draft questions (30 direct, 30 paraphrase,
   20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.

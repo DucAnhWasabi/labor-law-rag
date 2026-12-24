@@ -1,11 +1,12 @@
-"""Review CLI: shows the law text, saves after every action, resumes."""
+"""Review CLI: shows the law text, validates every change, saves at once, never moves
+an item between dev and test, never marks verified without `a`."""
 
 import pytest
 
 from app.config import Settings
 from app.evaluation import dataset as ds
 from app.evaluation.dataset import EvalItem
-from app.evaluation.review import Reviewer
+from app.evaluation.review import Reviewer, fold
 from app.law.chunks import build_chunks
 from app.law.loader import load_law
 
@@ -16,8 +17,8 @@ def chunks():
     return build_chunks(loaded.law, loaded.meta)
 
 
-def _setup(tmp_path, chunks, answers):
-    items = [
+def _setup(tmp_path, chunks, answers, items=None):
+    items = items or [
         EvalItem(
             "a",
             "Thử việc mấy ngày?",
@@ -36,26 +37,89 @@ def _setup(tmp_path, chunks, answers):
     return r, path, out
 
 
-def test_accept_edit_drop_are_saved(tmp_path, chunks) -> None:
-    answers = ["e", "r", "Không quá 60 ngày (khoản 2 Điều 25).", "a", "d", "trùng câu khác"]
-    r, path, out = _setup(tmp_path, chunks, answers)
-    assert r.review(list(r.items)) == "done"
-    saved = ds.load(path)
-    assert [i.id for i in saved] == ["a"]
-    assert saved[0].verified and saved[0].reference_answer == "Không quá 60 ngày (khoản 2 Điều 25)."
-    dropped = ds.load(ds.dropped_path(path))
-    assert dropped[0].id == "b" and "[dropped: trùng câu khác]" in dropped[0].notes
+def _saved(path) -> dict[str, EvalItem]:
+    return {i.id: i for i in ds.load(path)}
+
+
+def test_show_has_gold_verbatim_neighbours_and_named_clauses(tmp_path, chunks) -> None:
+    r, _, out = _setup(tmp_path, chunks, [])
+    r.show(r.items[0])
     text = "\n".join(out)
-    assert "Không quá 60 ngày đối với công việc có chức danh nghề nghiệp" in text  # gold verbatim
+    assert "Không quá 60 ngày đối với công việc có chức danh nghề nghiệp" in text
     assert "[d25-k1]" in text and "[d25-k3]" in text  # neighbours
     assert "câu dẫn: Thời gian thử việc do hai bên thỏa thuận" in text
     assert "khoản 1 Điều 26: KHÔNG TỒN TẠI" in text  # Điều 26 has no khoản
 
 
-def test_quit_keeps_progress_and_bad_gold_is_rejected(tmp_path, chunks) -> None:
-    r, path, out = _setup(tmp_path, chunks, ["e", "g", "d25-k2, d999-k1", "a", "q"])
+def test_accept_edit_drop(tmp_path, chunks) -> None:
+    answers = ["e r", "Không quá 60 ngày (khoản 2 Điều 25).", "a", "d", "trùng câu khác"]
+    r, path, _ = _setup(tmp_path, chunks, answers)
+    assert r.review(list(r.items)) == "done"
+    saved = _saved(path)
+    assert list(saved) == ["a"]
+    assert saved["a"].verified and saved["a"].reference_answer.endswith("(khoản 2 Điều 25).")
+    dropped = ds.load(ds.dropped_path(path))
+    assert dropped[0].id == "b" and "[dropped: trùng câu khác]" in dropped[0].notes
+
+
+def test_add_and_remove_gold_and_acceptable(tmp_path, chunks) -> None:
+    answers = [
+        "g+ d25-k1, d25-k3",
+        "c+ d25-k4",
+        "c+ d25-k1",  # already gold: refused
+        "g- d25-k3",
+        "g- d25-k1 d25-k2",  # would leave a direct item without gold: refused
+        "g+ d999-k1",  # unknown id: refused
+        "q",
+    ]
+    r, path, out = _setup(tmp_path, chunks, answers)
     assert r.review(list(r.items)) == "quit"
-    saved = {i.id: i for i in ds.load(path)}
-    assert saved["a"].verified and saved["a"].gold_chunks == ["d25-k2"]
-    assert not saved["b"].verified
-    assert any("d999-k1" in line for line in out)
+    a = _saved(path)["a"]
+    assert a.gold_chunks == ["d25-k2", "d25-k1"] and a.acceptable_chunks == ["d25-k4"]
+    assert not a.verified  # edits never verify
+    text = "\n".join(out)
+    assert "đang ở danh sách kia" in text and "needs gold" in text and "d999-k1" in text
+    assert "KHOẢN CHẤP NHẬN (không bắt buộc)" in text
+
+
+def test_type_change_checks_constraints_and_keeps_split(tmp_path, chunks) -> None:
+    answers = [
+        "t near_scope",
+        "n",  # declined: nothing changes
+        "t near_scope",
+        "y",  # gold and acceptable cleared
+        "t direct",
+        "",  # answerable needs gold: no id given, nothing changes
+        "t direct",
+        "d26",
+        "t bogus",
+        "q",
+    ]
+    r, path, out = _setup(tmp_path, chunks, answers)
+    r.items[0].acceptable_chunks = ["d25-k4"]
+    r.review([r.items[0]])
+    a = _saved(path)["a"]
+    assert a.type == "direct" and a.gold_chunks == ["d26"] and a.acceptable_chunks == []
+    assert a.split == "dev" and not a.verified
+    assert any("split giữ nguyên: dev" in line for line in out)
+
+
+def test_test_item_cannot_get_smoke_gold(tmp_path, chunks) -> None:
+    r, path, out = _setup(tmp_path, chunks, ["g+ d35-k1", "q"])
+    r.review([r.items[1]])  # item b is in test
+    assert _saved(path)["b"].gold_chunks == ["d26"]
+    assert any("tập test" in line for line in out)
+
+
+def test_find_by_keyword_and_article(tmp_path, chunks) -> None:
+    r, _, out = _setup(tmp_path, chunks, ["f 35", "f Điều 106", "f lam viec ban dem", "q"])
+    assert [c.chunk_id for c in r.find("35")] == ["d35-k1", "d35-k2"]
+    assert [c.chunk_id for c in r.find("Điều 106")] == ["d106"]
+    assert "d106" in [c.chunk_id for c in r.find("ban đêm 22 giờ")]
+    assert "d106" in [c.chunk_id for c in r.find("ban dem 22 gio")]  # accents optional
+    r.review([r.items[0]])
+    assert any("[d35-k2]" in line for line in out) and any("[d106]" in line for line in out)
+
+
+def test_fold() -> None:
+    assert fold("Điều Khoản ĐÊM") == "dieu khoan dem"

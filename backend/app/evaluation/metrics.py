@@ -7,8 +7,10 @@ Retrieval (answerable types only; `ranked` = chunk ids of the top-k, best first)
     reciprocal_rank 1 / rank of the first gold chunk in `ranked` (0 if absent)
 
 Answers:
-    citation_precision  share of the cited chunks that are gold (None if nothing cited)
-    citation_recall     share of the gold chunks that are cited
+    citation_precision  share of the cited chunks that are gold or acceptable
+                        (None if nothing cited)
+    citation_recall     share of the gold chunks that are cited (acceptable chunks
+                        neither help nor hurt)
     refusal             1 if the system refused (rate of correct refusals on
                         near_scope / off_topic, of false refusals on answerable types)
     ref_grounded        share of the Điều/Khoản written in the answer text that point
@@ -51,11 +53,13 @@ def reciprocal_rank(ranked: Sequence[str], gold: Sequence[str]) -> float:
     return 0.0
 
 
-def citation_precision(cited: Sequence[str], gold: Sequence[str]) -> float | None:
+def citation_precision(
+    cited: Sequence[str], gold: Sequence[str], acceptable: Sequence[str] = ()
+) -> float | None:
     c = set(cited)
     if not c:
         return None
-    return len(c & set(gold)) / len(c)
+    return len(c & (set(gold) | set(acceptable))) / len(c)
 
 
 def citation_recall(cited: Sequence[str], gold: Sequence[str]) -> float:
