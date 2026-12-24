@@ -21,7 +21,8 @@ as of 2026-12-24 (stored in the run's `config.json`).
   verified, dropped), `reviewed_at`, `edited_at`, `edited` and `changed_fields`
   (created on the first review action).
 - `runs/<run_id>/` - one directory per eval run: `config.json`, `results.jsonl`,
-  `metrics.json`, `report.md` (versioned).
+  `metrics.json`, `report.md` (versioned); `human/` holds the blind human grading
+  (`sample.json`, `grades.json`, `agreement.md`).
 - `cache/` - LLM answer and judge caches of batch runs (git-ignored).
 - `candidates.md` - articles chosen as question sources and baseline observations.
 - `results/` - scratch output (git-ignored).
@@ -40,6 +41,9 @@ python -m app.evaluation.review --id par-03
 python -m app.evaluation.run --split dev  # answer + judge verified dev questions
 python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume
 python -m app.evaluation.report --run-id 20261224-1200-dev            # recompute metrics
+python -m app.evaluation.human export --run-id 20261224-1200-dev      # draw 20 judged answers
+python -m app.evaluation.grade_web --run-id 20261224-1200-dev         # grade them blind (browser)
+python -m app.evaluation.human agreement --run-id 20261224-1200-dev   # human vs judge
 ```
 
 In Docker (needs the db with bge-m3 vectors ingested; the container has no `.git`):
@@ -53,7 +57,9 @@ docker compose run --rm -e GIT_COMMIT=$(git rev-parse HEAD) \
 
 Judge settings are `JUDGE_*` in `.env` (see `.env.example`); the judge must be of a
 different model family than `LLM_MODEL`. A daily quota stops the run with exit code 3;
-rerun with the printed `--run-id` the next day.
+rerun with the printed `--run-id` the next day. A resume may change only the pacing
+(`*_TOKENS_PER_MINUTE`, `*_REQUESTS_PER_MINUTE`); Groq limits qwen/qwen3.8-27b to 1000
+output tokens per minute, so resume judge errors with `JUDGE_REQUESTS_PER_MINUTE=1`.
 
 ## Tags in `notes`
 

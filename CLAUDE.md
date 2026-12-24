@@ -9,8 +9,10 @@ assistant must **refuse** when the retrieved sources do not give enough grounds 
 Current status: **basic RAG (C1)**: parser, ingestion into pgvector, dense retrieval,
 point-in-time rules, `/ask` with structured LLM output and citation checking (ADR 0006).
 No hybrid search, reranker or similarity threshold yet.
-Evaluation suite (ADR 0008): 100 draft questions in `eval/datasets/qa_v1.jsonl`, not yet
-verified; no eval run yet.
+Evaluation suite (ADR 0008): `eval/datasets/qa_v1.jsonl`, 96 questions verified by the user
+(4 dropped). Dev baseline run: `eval/runs/20261225-dev-baseline/` (metrics in its
+`report.md`, failure analysis in `failures.md`); blind human grading of 20 answers pending.
+The test split has not been run.
 
 ## Stack
 
