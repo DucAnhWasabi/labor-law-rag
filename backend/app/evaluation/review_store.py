@@ -44,7 +44,15 @@ STATUS_LABELS = {
     DROPPED: "đã bỏ",
 }
 # Fields compared with the draft to decide whether an item was edited.
-CONTENT_FIELDS = ("question", "type", "gold_chunks", "acceptable_chunks", "reference_answer")
+CONTENT_FIELDS = (
+    "question",
+    "type",
+    "gold_chunks",
+    "acceptable_chunks",
+    "required_points",
+    "optional_points",
+    "reference_answer",
+)
 EDITABLE = frozenset({*CONTENT_FIELDS, "notes"})
 CHUNK_FIELDS = {"gold_chunks": "gold", "acceptable_chunks": "chấp nhận"}
 UNDO_DEPTH = 50
@@ -207,7 +215,9 @@ class ReviewStore:
         draft = self.draft.get(item.id)
         if draft is None:
             return {"edited": bool(self.draft), "changed_fields": ["new"] if self.draft else []}
-        changed = [f for f in CONTENT_FIELDS if getattr(item, f) != getattr(draft, f)]
+        changed = [
+            f for f in CONTENT_FIELDS if f in item.fields and getattr(item, f) != getattr(draft, f)
+        ]
         return {"edited": bool(changed), "changed_fields": changed}
 
     def is_edited(self, item_id: str) -> bool:
@@ -297,6 +307,11 @@ class ReviewStore:
         for f in ("question", "reference_answer", "notes"):
             if f in changes:
                 changes[f] = changes[f].strip()
+        for f in ("required_points", "optional_points"):
+            if f in changes:
+                if item.schema != 2:
+                    raise ReviewError("Tập dữ liệu v1 không có ý bắt buộc / không bắt buộc.")
+                changes[f] = [p.strip() for p in changes[f] if p.strip()]
         changes = {k: v for k, v in changes.items() if getattr(item, k) != v}
         if not changes:
             raise ReviewError("Không có thay đổi nào để lưu.")
@@ -348,6 +363,8 @@ class ReviewStore:
         changes: dict = {"type": new_type, **other}
         if new_type in ds.REFUSAL:
             changes.update(gold_chunks=[], acceptable_chunks=[])
+            if item.schema == 2:
+                changes.update(required_points=[], optional_points=[])
         elif gold:
             changes["gold_chunks"] = list(gold)
         elif not item.gold_chunks:

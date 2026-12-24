@@ -33,3 +33,4 @@ What gets easier, what gets harder.
 - [0008. Evaluation suite](0008-evaluation-suite.md)
 - [0009. Acceptable chunks and a fixed eval date](0009-acceptable-chunks-fixed-as-of.md)
 - [0010. Local web UI for reviewing eval questions](0010-web-review-ui.md)
+- [0011. Measurement v2: required points, per-point judge, faithful = what is said](0011-measurement-v2.md)

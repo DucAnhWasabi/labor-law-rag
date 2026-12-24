@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import sys
 from pathlib import Path
 
@@ -24,14 +25,21 @@ CORRECTNESS_LABELS = {
     "partial": "Một phần: thiếu ý chính hoặc có ý phụ sai",
     "incorrect": "Sai: sai ý chính, nhầm chủ thể, hoặc không trả lời câu hỏi",
 }
-FAITHFUL_LABELS = {
-    True: "Có: mọi khẳng định đều có trong các khoản đã trích",
-    False: "Không: có khẳng định không nằm trong các khoản đã trích",
+# Judge v2 (ADR 0011): graded per required point.
+CORRECTNESS_LABELS_V2 = {
+    "correct": "Đúng: nêu đủ mọi ý bắt buộc và không có ý sai",
+    "partial": "Một phần: thiếu ít nhất một ý bắt buộc, không có ý sai",
+    "incorrect": "Sai: có ý sai (sai số, sai điều kiện, nhầm chủ thể…)",
 }
+FAITHFUL_LABELS = {
+    True: "Có: mọi điều câu trả lời nói ra đều có trong các khoản đã trích (thiếu ý không tính)",
+    False: "Không: câu trả lời nói ra điều không có trong các khoản đã trích",
+}
+REFERENCES_TITLE = "3. Số Điều/Khoản viết trong câu trả lời"
 REFERENCES_LABELS = {
-    "yes": "Khớp: mọi Điều/Khoản nhắc trong lời văn đều đúng nội dung",
-    "no": "Không khớp: có Điều/Khoản bị gán sai nội dung hoặc không tồn tại",
-    "none": "Lời văn không nhắc số Điều/Khoản nào",
+    "yes": "Khớp: mọi số Điều/Khoản viết trong câu trả lời đều đúng nội dung",
+    "no": "Không khớp: có số Điều/Khoản bị gán sai nội dung hoặc không tồn tại",
+    "none": "Không nhắc: câu trả lời không viết số Điều/Khoản nào",
 }
 
 
@@ -78,7 +86,8 @@ def render() -> None:
     chunks = load_chunks(str(settings.law_raw_dir))
     sample = human.load_sample(run_dir)
     ids = sample["ids"]
-    items = {i.id: i for i in ds.load(settings.eval_dir / "datasets" / "qa_v1.jsonl")}
+    config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+    items = {i.id: i for i in ds.load(settings.eval_dir / config["dataset"])}
     # Only the answer fields are read from the records; the judge verdict is never shown.
     records = report.last_records(report.load_records(run_dir / "results.jsonl"))
     grades = human.load_grades(run_dir)
@@ -129,6 +138,17 @@ def render() -> None:
                 "</div>",
                 unsafe_allow_html=True,
             )
+            if item.schema == 2:
+                for title, pts in (
+                    ("Ý bắt buộc", item.required_points),
+                    (
+                        "Ý không bắt buộc (thiếu không sao, nêu sai thì là ý sai)",
+                        item.optional_points,
+                    ),
+                ):
+                    if pts:
+                        body = "".join(f"<li>{html.escape(x)}</li>" for x in pts)
+                        st.markdown(f"**{title}:**<ol>{body}</ol>", unsafe_allow_html=True)
         st.markdown("#### Câu trả lời của hệ thống")
         st.markdown(
             f'<div class="clause plain">{html.escape(rec["answer"]).replace(chr(10), "<br>")}'
@@ -168,11 +188,15 @@ def render() -> None:
             key=f"{key}_{item_id}",
         )
 
-    radio(g[0], "1. Đúng so với đáp án mẫu?", CORRECTNESS_LABELS, "correctness")
-    radio(g[1], "2. Trung thành với khoản đã trích?", FAITHFUL_LABELS, "faithful")
+    v2 = bool(item) and item.schema == 2
     radio(
-        g[2], "3. Số Điều/Khoản trong lời văn khớp nội dung?", REFERENCES_LABELS, "references_match"
+        g[0],
+        "1. Đúng so với các ý bắt buộc?" if v2 else "1. Đúng so với đáp án mẫu?",
+        CORRECTNESS_LABELS_V2 if v2 else CORRECTNESS_LABELS,
+        "correctness",
     )
+    radio(g[1], "2. Trung thành với khoản đã trích?", FAITHFUL_LABELS, "faithful")
+    radio(g[2], REFERENCES_TITLE, REFERENCES_LABELS, "references_match")
     st.text_input("Ghi chú (không bắt buộc)", old.get("note", ""), key=f"note_{item_id}")
 
     def move(step: int) -> None:

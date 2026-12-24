@@ -313,8 +313,41 @@ def render() -> None:  # one screen, laid out top to bottom
         st.info("Không còn câu nào khớp bộ lọc. Đổi bộ lọc hoặc nhảy đến một id.")
 
     # ----- pending type change (refusal -> answerable needs a first gold clause) --
-    pending = ss.setdefault("pending_type", {})
-    pending_type = pending.get(item.id)
+    pending = ss.setdefault("pending_type", {})  # id -> (new type, other unsaved changes)
+    pending_type, pending_changes = pending.get(item.id, (None, {}))
+
+    def lines(text: str) -> list[str]:
+        return [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+    def points_editor(it) -> None:
+        """Required / optional points of a v2 item: shown, and editable one per line."""
+        st.markdown(
+            "**Ý bắt buộc**: thiếu ý này người hỏi có thể hiểu sai quyền lợi hoặc nghĩa vụ. "
+            "**Ý không bắt buộc**: đúng và liên quan, thiếu không sao (nếu nêu thì phải đúng)."
+        )
+        for title, pts, cls in (
+            ("Ý bắt buộc", it.required_points, "gold"),
+            ("Ý không bắt buộc", it.optional_points, "acc"),
+        ):
+            body = "".join(f"<p>{n}. {html.escape(x)}</p>" for n, x in enumerate(pts, 1))
+            st.markdown(
+                f'<div class="clause {cls}"><div class="cid">{title} ({len(pts)})</div>'
+                f"{body or '<p>(không có)</p>'}</div>",
+                unsafe_allow_html=True,
+            )
+        st.text_area(
+            "Sửa ý bắt buộc (mỗi dòng một ý)",
+            "\n".join(it.required_points),
+            key=f"e_required_points_{it.id}_{rev}",
+            height=140,
+        )
+        st.text_area(
+            "Sửa ý không bắt buộc (mỗi dòng một ý)",
+            "\n".join(it.optional_points),
+            key=f"e_optional_points_{it.id}_{rev}",
+            height=90,
+        )
+        st.caption("Chuyển một ý giữa hai ô bằng cách cắt/dán dòng đó, rồi bấm “Lưu sửa”.")
 
     left, right = st.columns([5, 6], gap="large")
 
@@ -351,6 +384,8 @@ def render() -> None:  # one screen, laid out top to bottom
                 "</div>",
                 unsafe_allow_html=True,
             )
+            if item.schema == 2:
+                points_editor(item)
             named = store.named_refs(item)
             if named:
                 st.markdown("**Đáp án mẫu còn nhắc (không thuộc gold/chấp nhận):**")
@@ -392,7 +427,7 @@ def render() -> None:  # one screen, laid out top to bottom
         def go() -> None:
             if op == "add" and pending_type and field == "gold_chunks":
                 if run(
-                    lambda: store.change_type(item.id, pending_type, gold=[cid]),
+                    lambda: store.change_type(item.id, pending_type, gold=[cid], **pending_changes),
                     f"Đã đổi type sang {pending_type}, gold: {cid}.",
                 ):
                     pending.pop(item.id, None)
@@ -516,7 +551,15 @@ def render() -> None:  # one screen, laid out top to bottom
             "reference_answer": ss.get(f"e_r_{item.id}_{rev}", item.reference_answer),
             "type": ss.get(f"e_t_{item.id}_{rev}", item.type),
         }
-        return {k: v for k, v in out.items() if v.strip() != getattr(item, k)}
+        changed = {k: v for k, v in out.items() if v.strip() != getattr(item, k)}
+        if item.schema == 2:
+            for f in ("required_points", "optional_points"):
+                raw = ss.get(f"e_{f}_{item.id}_{rev}")
+                if raw is not None:
+                    pts = lines(raw)
+                    if pts != getattr(item, f):
+                        changed[f] = pts
+        return changed
 
     def do_accept() -> None:
         if edits():
@@ -538,9 +581,7 @@ def render() -> None:  # one screen, laid out top to bottom
             flash("error", "Đánh dấu ô “Đồng ý xóa … khoản” trước khi đổi sang loại từ chối.")
             return
         if new_t in ds.ANSWERABLE and not item.gold_chunks:
-            if changes and not run(lambda: store.update(item.id, **changes), "Đã lưu sửa."):
-                return
-            pending[item.id] = new_t
+            pending[item.id] = (new_t, changes)
             flash("warning", f"Chọn ít nhất một khoản gold để đổi sang {new_t}.")
             ss.rev += 1
             return

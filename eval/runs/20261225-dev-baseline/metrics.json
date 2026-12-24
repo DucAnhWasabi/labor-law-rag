@@ -96,6 +96,14 @@
    ],
    "n": 40
   },
+  "required_coverage": {
+   "mean": null,
+   "ci95": [
+    null,
+    null
+   ],
+   "n": 0
+  },
   "faithful": {
    "mean": 0.9,
    "ci95": [
@@ -566,7 +574,15 @@
   "answer_input": 105525,
   "answer_output": 16716,
   "judge_input": 37696,
-  "judge_output": 31111
+  "judge_output": 31111,
+  "mean_per_question": {
+   "n_answers": 47,
+   "answer_input": 2245.2,
+   "answer_output": 355.7,
+   "n_judged": 40,
+   "judge_input": 942.4,
+   "judge_output": 777.8
+  }
  },
  "per_question": {
   "dir-01": {

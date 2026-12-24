@@ -134,6 +134,7 @@ def build_config(
         "settings": {k: str(getattr(s, k)) for k in SETTINGS_KEYS},
         "system_prompt_sha256": sha256_text(SYSTEM_PROMPT),
         "judge_prompt_sha256": sha256_text(jg.JUDGE_SYSTEM_PROMPT + json.dumps(jg.JUDGE_SCHEMA)),
+        "judge_version": jg.JUDGE_VERSION,
         "judge_family_check": jg.check_judge_family(s),
         "resumes": [],
     }
@@ -241,11 +242,13 @@ class Runner:
         message = jg.build_judge_message(
             item.question,
             item.reference_answer,
+            item.required_points,
+            item.optional_points,
             answer,
             [self.chunks[c] for c in cited if c in self.chunks],
             referenced,
         )
-        return self.judge.grade(message)
+        return self.judge.grade(message, len(item.required_points))
 
 
 def lookup_ref(ref: Ref, chunks: dict[str, Chunk]) -> Chunk | None:
@@ -284,6 +287,12 @@ def main(argv: list[str] | None = None) -> int:
     items = [i for i in ds.load(path) if i.split == args.split and i.verified]
     if not items:
         print(f"No verified items in split {args.split!r} of {path}; review them first.")
+        return 1
+    if not args.no_judge and any(i.schema != 2 for i in items):
+        print(
+            f"{path} has no required points (schema v1); the judge (v2) grades each required "
+            "point. Use a v2 dataset (qa_v2.jsonl) or --no-judge."
+        )
         return 1
     try:
         rel = str(path.resolve().relative_to(eval_dir.resolve())).replace("\\", "/")

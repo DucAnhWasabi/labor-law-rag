@@ -7,6 +7,24 @@
 
 Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 
+## Summary
+
+| metric | value |
+|---|---|
+| Hit@1 | 0.725 [0.575, 0.850] (n=40) |
+| Hit@3 | 0.850 [0.725, 0.950] (n=40) |
+| Hit@5 | 0.900 [0.800, 0.975] (n=40) |
+| Hit@8 | 0.950 [0.875, 1.000] (n=40) |
+| Recall@5 | 0.887 [0.787, 0.975] (n=40) |
+| Recall@8 | 0.950 [0.875, 1.000] (n=40) |
+| MRR | 0.808 [0.701, 0.904] (n=40) |
+| correct refusal, near_scope | 0.250 [0.000, 0.750] (n=4) |
+| correct refusal, off_topic | 1.000 [1.000, 1.000] (n=3) |
+| false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=40) |
+| latency p50 / p95 (ms, live answers, pacing excluded) | 1178 / 1765 (n=31) |
+| answer tokens per question, mean in / out | 2245.2 / 355.7 (n=47) |
+| judge tokens per graded question, mean in / out | 942.4 / 777.8 (n=40) |
+
 ## Overall
 
 | metric | value |
@@ -22,6 +40,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | citation_recall | 0.950 [0.875, 1.000] (n=40) |
 | correctness | 0.812 [0.725, 0.887] (n=40) |
 | correct | 0.650 [0.500, 0.800] (n=40) |
+| required_coverage | - |
 | faithful | 0.900 [0.800, 0.975] (n=40) |
 | references_match | 0.957 [0.870, 1.000] (n=23) |
 | ref_grounded | 0.964 [0.906, 1.000] (n=23) |
@@ -109,9 +128,9 @@ Cached answers excluded: 16. Total pacing wait: 210349 ms.
 
 | stage | median ms | p95 ms | n |
 |---|---|---|---|
-| total_ms_excl_pacing | 1178.199999999997 | 1764.6 | 31 |
-| llm_ms | 882.5 | 1487.6 | 31 |
-| embed_ms | 233.2 | 585.5 | 31 |
-| retrieve_ms | 14.3 | 20.7 | 31 |
+| total_ms_excl_pacing | 1178 | 1765 | 31 |
+| llm_ms | 882 | 1488 | 31 |
+| embed_ms | 233 | 586 | 31 |
+| retrieve_ms | 14 | 21 | 31 |
 
 Tokens: answer 105525 in / 16716 out; judge 37696 in / 31111 out.

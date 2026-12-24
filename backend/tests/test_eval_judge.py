@@ -9,7 +9,18 @@ from app.evaluation import judge as jg
 from app.evaluation.refs import Ref
 from app.providers import LLMResponse, LLMSchemaError, get_llm_provider
 
-GOOD = {"explanation": "ok", "correctness": "correct", "faithful": True, "references_match": "yes"}
+
+def _out(statuses=("covered",), wrong=(), unsupported=(), refs="yes") -> dict:
+    return {
+        "points": [{"index": n, "status": st, "note": "-"} for n, st in enumerate(statuses, 1)],
+        "wrong_claims": list(wrong),
+        "unsupported_claims": list(unsupported),
+        "references_match": refs,
+        "explanation": "ok",
+    }
+
+
+GOOD = _out()
 
 
 @pytest.mark.parametrize(
@@ -76,23 +87,63 @@ class Scripted:
 
 def test_grade_retries_one_bad_output_and_sums_tokens() -> None:
     llm = Scripted(["not json", json.dumps(GOOD)])
-    v = jg.Judge(llm).grade("msg")
+    v = jg.Judge(llm).grade("msg", 1)
     assert v.correctness == "correct" and v.faithful and v.references_match == "yes"
+    assert (v.required_covered, v.required_total, v.judge_version) == (1, 1, 2)
     assert (v.input_tokens, v.output_tokens, llm.calls) == (60, 14, 2)
 
 
 def test_grade_fails_after_two_bad_outputs() -> None:
     with pytest.raises(LLMSchemaError):
-        jg.Judge(Scripted(["{}", '{"correctness": "great"}'])).grade("msg")
+        jg.Judge(Scripted(["{}", '{"correctness": "great"}'])).grade("msg", 1)
+
+
+def test_one_verdict_per_required_point_or_retry() -> None:
+    llm = Scripted([json.dumps(_out(["covered"])), json.dumps(_out(["covered", "missing"]))])
+    v = jg.Judge(llm).grade("msg", 2)  # first output graded 1 of 2 points: retried
+    assert llm.calls == 2 and v.correctness == "partial" and v.required_covered == 1
+    with pytest.raises(LLMSchemaError, match="do not match the 2 required points"):
+        jg.Judge(Scripted([json.dumps(GOOD)] * 2)).grade("msg", 2)
+
+
+@pytest.mark.parametrize(
+    ("statuses", "wrong", "expected"),
+    [
+        (["covered", "covered"], [], "correct"),
+        (["covered", "missing"], [], "partial"),
+        (["missing", "missing"], [], "partial"),
+        (["covered", "wrong"], [], "incorrect"),
+        (["missing", "wrong"], [], "incorrect"),
+        (["covered", "covered"], ["sai chủ thể"], "incorrect"),
+        (["covered", "missing"], ["sai số ngày"], "incorrect"),
+    ],
+)
+def test_correctness_is_computed_from_the_points(statuses, wrong, expected) -> None:
+    assert jg.correctness_of(statuses, wrong) == expected
+    v = jg.Judge(Scripted([json.dumps(_out(statuses, wrong))])).grade("msg", len(statuses))
+    assert v.correctness == expected
+
+
+def test_faithful_ignores_missing_points() -> None:
+    """Faithful looks only at what the answer says: an omission is not unfaithful."""
+    v = jg.Judge(Scripted([json.dumps(_out(["missing", "missing"]))])).grade("msg", 2)
+    assert v.faithful and v.correctness == "partial"
+    v = jg.Judge(Scripted([json.dumps(_out(["covered"], unsupported=["x"]))])).grade("msg", 1)
+    assert not v.faithful and v.correctness == "correct"
+    assert v.unsupported_claims == ["x"]
 
 
 def test_fake_llm_returns_a_valid_judge_answer() -> None:
     llm = get_llm_provider(Settings(llm_provider="fake"))
-    v = jg.Judge(llm).grade("msg")
+    v = jg.Judge(llm).grade("msg", 0)  # the fake gives an empty point list
     assert v.correctness == "correct" and v.references_match == "yes"
 
 
 def test_judge_message_marks_references_that_do_not_exist() -> None:
-    msg = jg.build_judge_message("q", "ref", "theo khoản 9 Điều 25", [], [(Ref(25, "9"), None)])
+    msg = jg.build_judge_message(
+        "q", "ref", ["ý một", "ý hai"], [], "theo khoản 9 Điều 25", [], [(Ref(25, "9"), None)]
+    )
+    assert '<y_bat_buoc so_luong="2">\n1. ý một\n2. ý hai\n</y_bat_buoc>' in msg
+    assert "<y_khong_bat_buoc>\n(không có)" in msg
     assert "khoản 9 Điều 25: KHÔNG TỒN TẠI" in msg
     assert "(không trích dẫn khoản nào)" in msg

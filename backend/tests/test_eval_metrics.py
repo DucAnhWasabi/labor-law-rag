@@ -213,6 +213,15 @@ def test_report_compute_by_hand() -> None:
     assert lat["total_ms_excl_pacing"] == {"median": 1000.0, "p95": 1000.0, "n": 3}
     assert lat["pacing_wait_ms_sum"] == 400.0
     assert r["tokens"]["judge_input"] == 50
+    # means: answer over the 4 scored (100 in each), judge over the 1 graded question
+    mean = r["tokens"]["mean_per_question"]
+    assert (mean["answer_input"], mean["n_answers"]) == (100.0, 4)
+    assert (mean["judge_input"], mean["judge_output"], mean["n_judged"]) == (50.0, 5.0, 1)
+    md = report.to_markdown(r, {"run_id": "t", "settings": {}})
+    assert "## Summary" in md and "| MRR | 0.375" in md
+    assert "| latency p50 / p95 (ms, live answers, pacing excluded) | 1000 / 1000 (n=3) |" in md
+    assert "| judge tokens per graded question, mean in / out | 50.0 / 5.0 (n=1) |" in md
+    assert "correct refusal, near_scope | 1.000" in md
 
 
 def test_report_uses_the_last_record_per_item() -> None:
@@ -222,3 +231,14 @@ def test_report_uses_the_last_record_per_item() -> None:
     assert r["counts"]["scored"] == 1 and r["overall"]["hit@1"]["mean"] == 1.0
     md = report.to_markdown(r, {"run_id": "t", "settings": {}})
     assert "hit@1 | 1.000 [1.000, 1.000] (n=1)" in md
+
+
+def test_required_coverage_from_judge_v2() -> None:
+    v2 = {**JUDGE_PARTIAL, "required_covered": 1, "required_total": 3}
+    items = [_item("d1", "direct", ["x1"]), _item("d2", "direct", ["x1"])]
+    records = [
+        _rec("d1", cited=["x1"], ranked=["x1"], judge=v2),
+        _rec("d2", cited=["x1"], ranked=["x1"], judge=JUDGE_PARTIAL),  # v1 verdict
+    ]
+    o = report.compute(items, records, "dev")["overall"]
+    assert o["required_coverage"]["n"] == 1 and abs(o["required_coverage"]["mean"] - 1 / 3) < 1e-9

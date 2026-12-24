@@ -59,6 +59,8 @@ Lệnh:
   t TYPE            đổi type: direct | paraphrase | multi_chunk | near_scope | off_topic
                     (dev/test giữ nguyên)
   e q|r|n           sửa câu hỏi (q) / đáp án mẫu (r) / ghi chú (n)
+  e b|o             (tập v2) sửa ý bắt buộc (b) / ý không bắt buộc (o);
+                    nhập các ý trên một dòng, ngăn cách bằng " | "
   f TỪ KHÓA         tìm khoản theo từ khóa (gõ có dấu hoặc không dấu)
   f 35  |  f Điều 35  liệt kê các khoản của Điều 35
   v ID              xem nguyên văn một khoản, ví dụ: v d36-k2
@@ -106,6 +108,17 @@ class Reviewer:
             p(f"ghi chú: {item.notes}")
         p(f"\nCÂU HỎI: {item.question}")
         p(f"\nĐÁP ÁN MẪU: {item.reference_answer}")
+        if item.schema == 2:
+            for title, pts in (
+                (
+                    "Ý BẮT BUỘC (thiếu thì người hỏi có thể hiểu sai quyền lợi/nghĩa vụ)",
+                    item.required_points,
+                ),
+                ("Ý KHÔNG BẮT BUỘC", item.optional_points),
+            ):
+                p(f"\n{title}:" + ("" if pts else " (không có)"))
+                for n, x in enumerate(pts, 1):
+                    p(f"  {n}. {x}")
         for title, ids in (
             ("KHOẢN GOLD (nguyên văn)", item.gold_chunks),
             ("KHOẢN CHẤP NHẬN (không bắt buộc)", item.acceptable_chunks),
@@ -210,9 +223,22 @@ class Reviewer:
         )
 
     def edit_text(self, item: EvalItem, which: str) -> None:
+        points = {"b": "required_points", "o": "optional_points"}.get(which)
+        if points is not None:
+            self.print("Hiện tại: " + " | ".join(getattr(item, points)))
+            value = self.input(
+                'Các ý mới, ngăn cách bằng " | " (trống = giữ nguyên, "-" = xóa hết): '
+            )
+            value = value.strip()
+            if value:
+                new = [] if value == "-" else [x.strip() for x in value.split("|")]
+                self._run(lambda: self.store.update(item.id, **{points: new}))
+            return
         field = {"q": "question", "r": "reference_answer", "n": "notes"}.get(which)
         if field is None:
-            self.print("Dùng: e q (câu hỏi) | e r (đáp án mẫu) | e n (ghi chú)")
+            self.print(
+                "Dùng: e q|r|n (câu hỏi / đáp án mẫu / ghi chú) | e b|o (ý bắt buộc / không)"
+            )
             return
         self.print(f"Hiện tại: {getattr(item, field)}")
         value = self.input("Giá trị mới (để trống = giữ nguyên): ").strip()

@@ -12,7 +12,8 @@ from app.evaluation.split import SplitError, assign_splits, forced_dev
 from app.law.chunks import build_chunks
 from app.law.loader import load_law
 
-DATASET = ds.default_path(Settings().eval_dir)
+DATASET = ds.v1_path(Settings().eval_dir)
+DATASET_V2 = ds.default_path(Settings().eval_dir)
 
 
 def _items(type_: str, n: int, forced: int = 0) -> list[EvalItem]:
@@ -59,6 +60,37 @@ def test_json_field_order_and_acceptable_roundtrip(tmp_path) -> None:
     assert list(json.loads(item.to_json())) == list(ds.FIELDS)
     ds.save(tmp_path / "x.jsonl", [item])
     assert ds.load(tmp_path / "x.jsonl")[0].acceptable_chunks == ["d1-k2"]
+
+
+def test_v2_roundtrip_field_order_and_validation(tmp_path) -> None:
+    item = EvalItem(
+        "a",
+        "q",
+        "direct",
+        ["d1-k1"],
+        "ref",
+        "dev",
+        required_points=["ý 1", "ý 2"],
+        optional_points=["ý 3"],
+        schema=2,
+    )
+    assert list(json.loads(item.to_json())) == list(ds.FIELDS_V2)
+    ds.save(tmp_path / "v2.jsonl", [item])
+    back = ds.load(tmp_path / "v2.jsonl")[0]
+    assert back == item and back.schema == 2
+    v1 = ds.parse_item(json.loads(EvalItem("b", "q", "direct", ["d1-k1"]).to_json()))
+    assert v1.schema == 1 and "required_points" not in json.loads(v1.to_json())
+    bad = [
+        EvalItem("x", "q", "direct", ["d1-k1"], schema=2),  # no required point
+        EvalItem("y", "q", "off_topic", [], required_points=["p"], schema=2),
+        EvalItem("z", "q", "direct", ["d1-k1"], required_points=["p", " p "], schema=2),
+    ]
+    problems = ds.validate(bad, {"d1-k1"})
+    assert any(p.startswith("x: direct needs at least one required point") for p in problems)
+    assert any(p.startswith("y: off_topic must have no required") for p in problems)
+    assert any(p.startswith("z: empty or duplicate point") for p in problems)
+    with pytest.raises(ds.DatasetError):
+        ds.parse_item({**json.loads(item.to_json()), "required_points": "not a list"})
 
 
 def test_unknown_fields_are_rejected() -> None:
@@ -112,3 +144,14 @@ def test_draft_dataset_shape(draft) -> None:
         assert abs(per["dev"] - per["test"]) <= 1 + dropped.get(t, 0), t
     assert all(i.split == "dev" for i in draft if forced_dev(i))
     assert all(i.split in ds.SPLITS for i in draft)
+
+
+def test_v2_keeps_v1_items_and_is_unverified() -> None:
+    """qa_v2 = qa_v1 + points: same ids, questions, types, splits and clauses; the points
+    are a proposal until the user verifies them on the review page."""
+    v1, v2 = ds.load(DATASET), ds.load(DATASET_V2)
+    key = lambda i: (i.id, i.question, i.type, i.split, i.gold_chunks, i.acceptable_chunks)  # noqa: E731
+    assert [key(i) for i in v1] == [key(i) for i in v2]
+    assert all(i.schema == 2 for i in v2)
+    loaded = load_law(Settings().law_raw_dir)
+    assert ds.validate(v2, {c.chunk_id for c in build_chunks(loaded.law, loaded.meta)}) == []

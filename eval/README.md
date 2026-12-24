@@ -2,7 +2,8 @@
 
 Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md),
 [ADR 0009](../docs/decisions/0009-acceptable-chunks-fixed-as-of.md),
-[ADR 0010](../docs/decisions/0010-web-review-ui.md) (review UI).
+[ADR 0010](../docs/decisions/0010-web-review-ui.md) (review UI),
+[ADR 0011](../docs/decisions/0011-measurement-v2.md) (required points, judge v2).
 
 Each line of a dataset: `id, question, type, gold_chunks[], acceptable_chunks[],
 reference_answer, split, verified, notes`. `acceptable_chunks` are correct, related
@@ -10,7 +11,12 @@ clauses that are not required: citing one is not a precision error, leaving it o
 not a recall error; retrieval metrics use `gold_chunks` only. Every run applies the law
 as of 2026-12-24 (stored in the run's `config.json`).
 
-- `datasets/qa_v1.jsonl` - 100 draft questions (30 direct, 30 paraphrase,
+- `datasets/qa_v2.jsonl` - the current dataset (default of every command): the 96
+  items of v1 plus `required_points[]` and `optional_points[]` (ADR 0011). A point is
+  required if, without it, the asker could misunderstand a right or an obligation.
+  Proposed points, `verified=false` until the user reviews them;
+  `qa_v2.draft.jsonl` is its frozen draft.
+- `datasets/qa_v1.jsonl` - v1, kept unchanged (used by the 20261225 baseline). 100 draft questions (30 direct, 30 paraphrase,
   20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.
   Drafted from the parsed clause text; `verified=false` until reviewed.
 - `datasets/qa_v1.draft.jsonl` - frozen copy of the drafted questions. Never edit it:
@@ -60,6 +66,10 @@ different model family than `LLM_MODEL`. A daily quota stops the run with exit c
 rerun with the printed `--run-id` the next day. A resume may change only the pacing
 (`*_TOKENS_PER_MINUTE`, `*_REQUESTS_PER_MINUTE`); Groq limits qwen/qwen3.8-27b to 1000
 output tokens per minute, so resume judge errors with `JUDGE_REQUESTS_PER_MINUTE=1`.
+
+The judge (v2) grades each required point, so a judged run needs a v2 dataset; on a v1
+dataset pass `--no-judge`. Runs and reports use verified items only: qa_v2 has none
+until its points are reviewed.
 
 ## Tags in `notes`
 

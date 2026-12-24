@@ -229,3 +229,56 @@ def test_without_draft_nothing_counts_as_edited(tmp_path, chunks) -> None:
     store = _store(tmp_path, chunks, draft=False)
     store.update("a", question="Khác?")
     assert not store.is_edited("a")
+
+
+# ----- v2: required / optional points ---------------------------------------------------
+def _store_v2(tmp_path, chunks) -> ReviewStore:
+    items = [
+        EvalItem(
+            "a",
+            "Thử việc mấy ngày?",
+            "direct",
+            ["d25-k2"],
+            "Không quá 60 ngày.",
+            "dev",
+            required_points=["Không quá 60 ngày"],
+            optional_points=["Hai bên thỏa thuận"],
+            schema=2,
+        ),
+        EvalItem("b", "Lương tối thiểu vùng 1?", "near_scope", [], "Từ chối.", "dev", schema=2),
+    ]
+    path = tmp_path / "qa_v2.jsonl"
+    ds.save(path, items)
+    ds.save(ds.draft_path(path), items)
+    return ReviewStore(path, chunks, clock=lambda: T0)
+
+
+def test_points_are_edited_validated_and_undone(tmp_path, chunks) -> None:
+    store = _store_v2(tmp_path, chunks)
+    store.update("a", required_points=[" Không quá 60 ngày ", "", "Lương thử việc ≥ 85%"])
+    a = store.get("a")
+    assert a.required_points == ["Không quá 60 ngày", "Lương thử việc ≥ 85%"]
+    assert store.is_edited("a") and ds.load(store.path)[0].required_points == a.required_points
+    with pytest.raises(ReviewError):  # an answerable item needs a required point
+        store.update("a", required_points=[])
+    with pytest.raises(ReviewError):  # a refusal item has no points
+        store.update("b", required_points=["x"])
+    store.undo()
+    assert store.get("a").required_points == ["Không quá 60 ngày"]
+    assert not store.is_edited("a")
+
+
+def test_change_type_moves_points_with_it(tmp_path, chunks) -> None:
+    store = _store_v2(tmp_path, chunks)
+    store.change_type("a", "near_scope")
+    assert store.get("a").required_points == [] and store.get("a").optional_points == []
+    with pytest.raises(ReviewError):  # back to answerable without a point
+        store.change_type("b", "direct", gold=["d25-k2"])
+    store.change_type("b", "direct", gold=["d25-k2"], required_points=["Không quá 60 ngày"])
+    assert store.get("b").required_points == ["Không quá 60 ngày"]
+
+
+def test_v1_items_have_no_points(tmp_path, chunks) -> None:
+    store = _store(tmp_path, chunks)
+    with pytest.raises(ReviewError):
+        store.update("a", required_points=["x"])

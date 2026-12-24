@@ -66,6 +66,8 @@ def per_question(item: EvalItem, r: dict) -> dict[str, float | None]:
                 v["faithful"] = 1.0 if j["faithful"] else 0.0
                 if j["references_match"] != "none":
                     v["references_match"] = 1.0 if j["references_match"] == "yes" else 0.0
+                if j.get("required_total"):  # judge v2
+                    v["required_coverage"] = j["required_covered"] / j["required_total"]
     else:
         v[f"correct_refusal_{item.type}"] = 1.0 if refused else 0.0
     return v
@@ -93,6 +95,32 @@ def _latency(records: list[dict]) -> dict:
     }
 
 
+def _tokens(records: list[dict]) -> dict:
+    """Totals, and means per question (answer: over every scored question; judge: over
+    the questions the judge graded)."""
+    t = {"answer_input": 0, "answer_output": 0, "judge_input": 0, "judge_output": 0}
+    judged = 0
+    for r in records:
+        u = r.get("llm_usage") or {}
+        t["answer_input"] += u.get("input_tokens", 0)
+        t["answer_output"] += u.get("output_tokens", 0)
+        j = r.get("judge")
+        if j:
+            judged += 1
+            t["judge_input"] += j.get("input_tokens", 0)
+            t["judge_output"] += j.get("output_tokens", 0)
+    n = len(records)
+    t["mean_per_question"] = {
+        "n_answers": n,
+        "answer_input": round(t["answer_input"] / n, 1) if n else None,
+        "answer_output": round(t["answer_output"] / n, 1) if n else None,
+        "n_judged": judged,
+        "judge_input": round(t["judge_input"] / judged, 1) if judged else None,
+        "judge_output": round(t["judge_output"] / judged, 1) if judged else None,
+    }
+    return t
+
+
 METRIC_KEYS = [
     *(f"hit@{k}" for k in RETRIEVAL_KS),
     *(f"recall@{k}" for k in RECALL_KS),
@@ -101,6 +129,7 @@ METRIC_KEYS = [
     "citation_recall",
     "correctness",
     "correct",
+    "required_coverage",
     "faithful",
     "references_match",
     "ref_grounded",
@@ -131,14 +160,7 @@ def compute(items: Sequence[EvalItem], records: Sequence[dict], split: str) -> d
         t_rows = [row for (it, _), row in zip(scored, rows, strict=True) if it.type == t]
         keys = [k for k in METRIC_KEYS if any(row.get(k) is not None for row in t_rows)]
         by_type[t] = {"n": len(t_rows), **_estimates(t_rows, keys)}
-    tokens = {"answer_input": 0, "answer_output": 0, "judge_input": 0, "judge_output": 0}
-    for _, r in scored:
-        u = r.get("llm_usage") or {}
-        tokens["answer_input"] += u.get("input_tokens", 0)
-        tokens["answer_output"] += u.get("output_tokens", 0)
-        j = r.get("judge") or {}
-        tokens["judge_input"] += j.get("input_tokens", 0)
-        tokens["judge_output"] += j.get("output_tokens", 0)
+    tokens = _tokens([r for _, r in scored])
     unknown = sorted(set(latest) - set(by_id))
     return {
         "split": split,
@@ -164,6 +186,48 @@ def _fmt(e: dict) -> str:
     return f"{e['mean']:.3f} [{lo:.3f}, {hi:.3f}] (n={e['n']})"
 
 
+SUMMARY_ROWS = (
+    ("Hit@1", "hit@1"),
+    ("Hit@3", "hit@3"),
+    ("Hit@5", "hit@5"),
+    ("Hit@8", "hit@8"),
+    ("Recall@5", "recall@5"),
+    ("Recall@8", "recall@8"),
+    ("MRR", "mrr"),
+    ("correct refusal, near_scope", "correct_refusal_near_scope"),
+    ("correct refusal, off_topic", "correct_refusal_off_topic"),
+    ("false refusal (answerable questions refused)", "false_refusal"),
+)
+
+
+def _ms(x: float | None) -> str:
+    if x is None:
+        return "-"
+    return f"{x:.0f}" if x >= 10 else f"{x:.1f}"
+
+
+def _summary(result: dict) -> list[str]:
+    """The headline numbers in one place: retrieval, refusals, latency, tokens."""
+    o = result["overall"]
+    lines = ["## Summary", "", "| metric | value |", "|---|---|"]
+    lines += [f"| {label} | {_fmt(o[key])} |" for label, key in SUMMARY_ROWS]
+    total = result["latency"]["total_ms_excl_pacing"]
+    lines.append(
+        f"| latency p50 / p95 (ms, live answers, pacing excluded) | "
+        f"{_ms(total['median'])} / {_ms(total['p95'])} (n={total['n']}) |"
+    )
+    mean = result["tokens"]["mean_per_question"]
+    lines.append(
+        f"| answer tokens per question, mean in / out | {mean['answer_input']} / "
+        f"{mean['answer_output']} (n={mean['n_answers']}) |"
+    )
+    lines.append(
+        f"| judge tokens per graded question, mean in / out | {mean['judge_input']} / "
+        f"{mean['judge_output']} (n={mean['n_judged']}) |"
+    )
+    return [*lines, ""]
+
+
 def to_markdown(result: dict, config: dict) -> str:
     c = result["counts"]
     lines = [
@@ -179,6 +243,7 @@ def to_markdown(result: dict, config: dict) -> str:
         "",
         "Mean [bootstrap 95% CI] (n = questions where the metric is defined).",
         "",
+        *_summary(result),
         "## Overall",
         "",
         "| metric | value |",
@@ -202,7 +267,7 @@ def to_markdown(result: dict, config: dict) -> str:
     ]
     for k in ("total_ms_excl_pacing", "llm_ms", "embed_ms", "retrieve_ms"):
         s = lat[k]
-        lines.append(f"| {k} | {s['median']} | {s['p95']} | {s['n']} |")
+        lines.append(f"| {k} | {_ms(s['median'])} | {_ms(s['p95'])} | {s['n']} |")
     t = result["tokens"]
     lines += [
         "",

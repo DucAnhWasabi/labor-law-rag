@@ -94,3 +94,39 @@ def test_refuses_non_local_address(dataset) -> None:
     at = _app()
     assert any("localhost" in e.value for e in at.error)
     assert not at.button  # nothing else rendered
+
+
+def test_points_are_shown_with_the_answer_and_editable(tmp_path, monkeypatch) -> None:
+    item = EvalItem(
+        "a",
+        "Thử việc mấy ngày?",
+        "direct",
+        ["d25-k2"],
+        "Không quá 60 ngày.",
+        "dev",
+        required_points=["Không quá 60 ngày"],
+        optional_points=["Hai bên thỏa thuận"],
+        schema=2,
+    )
+    path = tmp_path / "qa_v2.jsonl"
+    ds.save(path, [item])
+    ds.save(ds.draft_path(path), [item])
+    monkeypatch.setattr(sys, "argv", ["review_web", "--dataset", str(path)])
+    old = config.get_option("server.address")
+    config.set_option("server.address", "127.0.0.1")
+    try:
+        at = _app()
+        assert not any("Không quá 60 ngày</p>" in m.value for m in at.markdown)  # hidden
+        _button(at, "Hiện đáp án").click().run()
+        assert any("Ý bắt buộc (1)" in m.value for m in at.markdown)
+        keys = [t.key for t in at.text_area]
+        rp = next(k for k in keys if k.startswith("e_required_points_a_"))
+        op = next(k for k in keys if k.startswith("e_optional_points_a_"))
+        at.text_area(key=rp).input("Không quá 60 ngày\nHai bên thỏa thuận").run()
+        at.text_area(key=op).input("").run()
+        _button(at, "💾 Lưu sửa").click().run()
+        saved = _saved(path)["a"]
+        assert saved.required_points == ["Không quá 60 ngày", "Hai bên thỏa thuận"]
+        assert saved.optional_points == [] and not saved.verified
+    finally:
+        config.set_option("server.address", old)

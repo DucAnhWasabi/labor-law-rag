@@ -8,6 +8,7 @@ import time
 import pytest
 
 from app.config import Settings
+from app.evaluation import dataset as ds
 from app.evaluation import report, run
 from app.evaluation.dataset import EvalItem
 from app.evaluation.judge import Judge
@@ -155,3 +156,49 @@ def test_resume_may_change_pacing_but_nothing_else() -> None:
     model = {**config, "settings": {**settings, "judge_max_tokens": "2"}}
     assert run.resume_conflicts(config, model) == ["settings.judge_max_tokens"]
     assert run.resume_conflicts(config, {**config, "as_of": "y"}) == ["as_of"]
+
+
+def test_judge_needs_a_v2_dataset(tmp_path, capsys) -> None:
+    path = tmp_path / "qa_v1.jsonl"
+    ds.save(path, ITEMS)
+    assert run.main(["--split", "dev", "--dataset", str(path)]) == 1
+    assert "schema v1" in capsys.readouterr().out
+
+
+def test_judge_message_carries_the_points(law, tmp_path) -> None:
+    seen = []
+
+    class Capture:
+        def generate(self, system, messages, *, json_schema=None, max_tokens=1024):
+            seen.append(messages[0].content)
+            out = {
+                "points": [
+                    {"index": 1, "status": "covered", "note": "-"},
+                    {"index": 2, "status": "missing", "note": "không có"},
+                ],
+                "wrong_claims": [],
+                "unsupported_claims": [],
+                "references_match": "none",
+                "explanation": "-",
+            }
+            return LLMResponse(json.dumps(out), 10, 5, "judge", "end_turn")
+
+    item = EvalItem(
+        "v",
+        "Thời gian thử việc tối đa?",
+        "direct",
+        ["d25-k1"],
+        "ref",
+        "dev",
+        True,
+        required_points=["Không quá 180 ngày", "Thử việc một lần"],
+        optional_points=["Hai bên thỏa thuận"],
+        schema=2,
+    )
+    runner = _runner(law, tmp_path, FakeLLM())
+    runner.judge = Judge(Capture())
+    assert runner.run([item]) == "done"
+    j = report.load_records(tmp_path / "results.jsonl")[0]["judge"]
+    assert "1. Không quá 180 ngày\n2. Thử việc một lần" in seen[0]
+    assert "- Hai bên thỏa thuận" in seen[0]
+    assert (j["correctness"], j["required_covered"], j["required_total"]) == ("partial", 1, 2)
