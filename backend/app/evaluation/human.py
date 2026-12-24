@@ -118,12 +118,20 @@ def stratified_sample(candidates: dict[str, str], n: int, seed: int = DEFAULT_SE
     return sorted(picked)
 
 
-def export(run_dir: Path, n: int = DEFAULT_N, seed: int = DEFAULT_SEED) -> dict:
+def export(run_dir: Path, n: int = DEFAULT_N, seed: int = DEFAULT_SEED, refusals: int = 0) -> dict:
+    """`refusals` > 0 also draws that many refused answers (any type), stratified the
+    same way, into `refusal_ids` (graded by "was refusing right?" in quiz_web)."""
     path = sample_path(run_dir)
     if path.exists():
         raise HumanError(f"{path} already exists; delete it to draw a new sample")
-    recs = judged(report.load_records(Path(run_dir) / "results.jsonl"))
+    records = report.load_records(Path(run_dir) / "results.jsonl")
+    recs = judged(records)
     ids = stratified_sample({i: r["type"] for i, r in recs.items()}, n, seed)
+    refused = {
+        i: r["type"]
+        for i, r in report.last_records(records).items()
+        if r["status"] == "ok" and r.get("refused")
+    }
     data = {
         "run_id": Path(run_dir).name,
         "seed": seed,
@@ -132,6 +140,9 @@ def export(run_dir: Path, n: int = DEFAULT_N, seed: int = DEFAULT_SEED) -> dict:
         "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "ids": ids,
     }
+    if refusals:
+        data["refusal_ids"] = stratified_sample(refused, refusals, seed)
+        data["refusal_candidates"] = len(refused)
     _write_json(path, data)
     return data
 
@@ -262,10 +273,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--refusals", type=int, default=0, help="also draw N refused answers")
     args = ap.parse_args(argv)
     run_dir = get_settings().eval_dir / "runs" / args.run_id
     if args.command == "export":
-        data = export(run_dir, args.n, args.seed)
+        data = export(run_dir, args.n, args.seed, args.refusals)
         print(f"{data['n']} of {data['candidates']} judged answers -> {sample_path(run_dir)}")
         return 0
     result = agreement(run_dir)

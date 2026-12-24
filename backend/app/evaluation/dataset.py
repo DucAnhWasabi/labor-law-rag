@@ -12,6 +12,8 @@ Schema v2 (qa_v2.jsonl, current): v1 plus required_points[] and optional_points[
   not a precision error; leaving it out is not a recall error. Retrieval metrics ignore
   them. Empty for near_scope / off_topic.
 - split: "dev" | "test" ("" until app.evaluation.split assigns it)
+- points_verified_by (v2): who verified the points: "assistant", "human" (the
+  question-by-question review, quiz_web), or "" (not yet).
 - required_points: the points an answer must state; a point is required if leaving it
   out could make the asker misunderstand a right or an obligation. Not empty for
   answerable types, empty for near_scope / off_topic.
@@ -60,8 +62,12 @@ FIELDS_V2: tuple[str, ...] = (
     "reference_answer",
     "split",
     "verified",
+    "points_verified_by",
     "notes",
 )
+# Optional when reading a v2 line (default ""); always written.
+OPTIONAL_V2: tuple[str, ...] = ("points_verified_by",)
+POINTS_VERIFIED_BY: tuple[str, ...] = ("", "assistant", "human")
 POINT_FIELDS: tuple[str, ...] = ("required_points", "optional_points")
 
 
@@ -83,6 +89,7 @@ class EvalItem:
     acceptable_chunks: list[str] = field(default_factory=list)
     required_points: list[str] = field(default_factory=list)
     optional_points: list[str] = field(default_factory=list)
+    points_verified_by: str = ""  # v2: "" | "assistant" | "human"
     schema: int = 1  # 2 = has required/optional points; not written to the file
 
     @property
@@ -100,17 +107,21 @@ class EvalItem:
 
 def parse_item(obj: dict, where: str = "") -> EvalItem:
     fields = FIELDS_V2 if any(f in obj for f in POINT_FIELDS) else FIELDS
-    missing = [f for f in fields if f not in obj]
+    missing = [f for f in fields if f not in obj and f not in OPTIONAL_V2]
     extra = [k for k in obj if k not in fields]
     if missing or extra:
         raise DatasetError(f"{where}: missing fields {missing}, unknown fields {extra}")
-    item = EvalItem(**{f: obj[f] for f in fields}, schema=2 if fields is FIELDS_V2 else 1)
+    item = EvalItem(
+        **{f: obj[f] for f in fields if f in obj}, schema=2 if fields is FIELDS_V2 else 1
+    )
     for name in ("gold_chunks", "acceptable_chunks", *POINT_FIELDS):
         value = getattr(item, name)
         if not isinstance(value, list) or not all(isinstance(g, str) for g in value):
             raise DatasetError(f"{where}: {name} must be a list of strings")
     if not isinstance(item.verified, bool):
         raise DatasetError(f"{where}: verified must be true or false")
+    if item.points_verified_by not in POINTS_VERIFIED_BY:
+        raise DatasetError(f"{where}: points_verified_by must be one of {POINTS_VERIFIED_BY}")
     return item
 
 

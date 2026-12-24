@@ -85,6 +85,23 @@ def test_export_samples_judged_answers_only_and_hides_verdicts(run_dir) -> None:
         human.export(run_dir)  # never silently redraws
 
 
+def test_export_can_add_refused_answers(run_dir) -> None:
+    recs = (run_dir / "results.jsonl").read_text(encoding="utf-8")
+    extra = {
+        "id": "z",
+        "type": "direct",
+        "status": "ok",
+        "refused": True,
+        "answer": "-",
+        "citations": [],
+        "judge": None,
+    }
+    (run_dir / "results.jsonl").write_text(recs + json.dumps(extra) + "\n", encoding="utf-8")
+    data = human.export(run_dir, n=20, seed=7, refusals=5)
+    assert data["ids"] == ["a", "b", "c"]  # the judged sample is unchanged
+    assert data["refusal_ids"] == ["z"] and data["refusal_candidates"] == 1  # only z refused
+
+
 def test_save_grade_validates(run_dir) -> None:
     with pytest.raises(human.HumanError):
         human.save_grade(

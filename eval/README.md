@@ -3,7 +3,8 @@
 Evaluation datasets, runs and notes. Design: [ADR 0008](../docs/decisions/0008-evaluation-suite.md),
 [ADR 0009](../docs/decisions/0009-acceptable-chunks-fixed-as-of.md),
 [ADR 0010](../docs/decisions/0010-web-review-ui.md) (review UI),
-[ADR 0011](../docs/decisions/0011-measurement-v2.md) (required points, judge v2).
+[ADR 0011](../docs/decisions/0011-measurement-v2.md) (required points, judge v2),
+[ADR 0012](../docs/decisions/0012-quiz-review-pages.md) (question-by-question pages).
 
 Each line of a dataset: `id, question, type, gold_chunks[], acceptable_chunks[],
 reference_answer, split, verified, notes`. `acceptable_chunks` are correct, related
@@ -44,11 +45,14 @@ sha256, the git commit and the settings).
 python -m app.evaluation.split            # assign dev/test once (seed 20261224)
 python -m app.evaluation.review_web       # web review UI on http://127.0.0.1:8501 (dev extra)
 python -m app.evaluation.review           # same review in the terminal
+python -m app.evaluation.quiz_web points  # review the qa_v2 points one by one (port 8503)
+python -m app.evaluation.quiz_web answers --run-id ID --dataset ../eval/datasets/qa_v2.jsonl
+                                          # grade sampled answers one question at a time (8504)
 python -m app.evaluation.review --id par-03
 python -m app.evaluation.run --split dev  # answer + judge verified dev questions
 python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume
 python -m app.evaluation.report --run-id 20261224-1200-dev            # recompute metrics
-python -m app.evaluation.human export --run-id 20261224-1200-dev      # draw 20 judged answers
+python -m app.evaluation.human export --run-id 20261224-1200-dev [--refusals 5]  # draw 20 judged answers (+5 refused)
 python -m app.evaluation.grade_web --run-id 20261224-1200-dev         # grade them blind (browser)
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev   # human vs judge
 ```

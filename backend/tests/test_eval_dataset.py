@@ -93,6 +93,22 @@ def test_v2_roundtrip_field_order_and_validation(tmp_path) -> None:
         ds.parse_item({**json.loads(item.to_json()), "required_points": "not a list"})
 
 
+def test_points_verified_by_is_optional_on_read_and_checked() -> None:
+    line = {
+        f: v
+        for f, v in json.loads(
+            EvalItem("a", "q", "direct", ["d1-k1"], required_points=["p"], schema=2).to_json()
+        ).items()
+        if f != "points_verified_by"
+    }
+    assert ds.parse_item(line).points_verified_by == ""  # e.g. the frozen draft
+    with pytest.raises(ds.DatasetError, match="points_verified_by"):
+        ds.parse_item({**line, "points_verified_by": "robot"})
+    v2 = ds.load(DATASET_V2)
+    assert {i.points_verified_by for i in v2 if i.answerable} <= {"assistant", "human"}
+    assert all(i.points_verified_by == "" for i in v2 if not i.answerable)
+
+
 def test_unknown_fields_are_rejected() -> None:
     with pytest.raises(ds.DatasetError):
         ds.parse_item({"id": "x", "question": "q"})
