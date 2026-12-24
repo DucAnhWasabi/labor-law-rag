@@ -6,4 +6,7 @@
 - `processed/` — parsed and chunked output (by Chương/Mục/Điều/Khoản), produced by
   scripts, never edited by hand.
 
-Contents of `raw/` and `processed/` are git-ignored.
+`processed/` is git-ignored. In `raw/`, only explicitly whitelisted files are
+committed (see `.gitignore`): currently `18-vbhn-vpqh-2026.docx` (needed by CI to
+re-run ingestion) and `metadata.yaml`. Its sha256 is recorded in `metadata.yaml`;
+`scripts/download_law.py` re-verifies it.

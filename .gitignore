@@ -23,6 +23,8 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/raw/metadata.yaml
+# Source law text is small and needed by CI to re-run ingestion
+!data/raw/18-vbhn-vpqh-2026.docx
 !data/processed/.gitkeep
 
 # Eval outputs
