@@ -21,6 +21,7 @@ backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, te
   app/
     api/         HTTP routes (health, later: ask)
     providers/   Embedding / LLM / reranker interfaces + config-driven factory
+    law/         .docx parser (Chương > Mục > Điều > Khoản > Điểm), integrity check, chunks
     config.py    Settings, read from environment variables only
     db.py        SQLAlchemy engine/session
   alembic/     Migrations
@@ -49,6 +50,10 @@ pytest
 ruff check . && ruff format --check .
 alembic upgrade head          # needs DATABASE_URL pointing at a running db
 uvicorn app.main:app --reload
+python -m app.law.report      # parse the law: structure, amendments, integrity, token stats
+
+# Law source (from repo root)
+python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches
 
 # Tests/lint inside the container
 docker compose run --rm api pytest

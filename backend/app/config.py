@@ -1,6 +1,7 @@
 """Application settings. Values are read from environment variables only."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,8 +17,13 @@ class Settings(BaseSettings):
     # Comma-separated list, e.g. "http://localhost:5173,http://127.0.0.1:5173"
     cors_origins: str = "http://localhost:5173"
 
+    # Folder holding the law .docx and metadata.yaml. Default: <repo>/data/raw.
+    law_raw_dir: Path = Path(__file__).resolve().parents[2] / "data" / "raw"
+
     embedding_provider: str = "fake"
-    embedding_model: str = ""
+    embedding_model: str = "BAAI/bge-m3"
+    # Pinned Hugging Face commit, so tokenizer/model never change silently.
+    embedding_model_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
     embedding_dim: int = 1024
 
     llm_provider: str = "fake"

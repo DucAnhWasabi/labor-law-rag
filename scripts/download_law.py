@@ -54,6 +54,9 @@ METADATA_STATIC = {
     "consolidated_date": dt.date(2026, 2, 12),
     "default_effective_from": dt.date(2021, 1, 1),
     "effective_to": None,
+    # Last date this consolidated text is known to be complete (later amendments,
+    # e.g. Luật 52/2026/QH16, are not included).
+    "coverage_until": dt.date(2027, 2, 28),
 }
 
 DOC_NUMBER_RE = re.compile(r"\b18\s*/\s*VBHN-VPQH\b")

@@ -12,6 +12,10 @@ dependencies = [
     "alembic>=1.13",
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",
+    "lxml>=5.2",
+    "PyYAML>=6.0",
+    # 1.x changed the Python API (no encode/encode_batch); transformers still needs 0.x.
+    "tokenizers>=0.19,<1",
 ]
 
 [project.optional-dependencies]

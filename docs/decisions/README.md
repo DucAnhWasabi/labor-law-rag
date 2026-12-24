@@ -27,3 +27,4 @@ What gets easier, what gets harder.
 - [0002. Build the RAG pipeline without frameworks](0002-no-rag-frameworks.md)
 - [0003. Providers behind interfaces, selected by config](0003-provider-interfaces.md)
 - [0004. PostgreSQL + pgvector as the single store](0004-postgres-pgvector.md)
+- [0005. Parsing the consolidated Labor Code](0005-parsing-consolidated-text.md)
