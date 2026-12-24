@@ -11,7 +11,7 @@ point-in-time rules, `/ask` with structured LLM output and citation checking (AD
 No hybrid search, reranker or similarity threshold yet.
 Evaluation suite (ADR 0008): `eval/datasets/qa_v1.jsonl`, 96 questions verified by the user
 (4 dropped). Dev baseline run: `eval/runs/20261225-dev-baseline/` (metrics in its
-`report.md`, failure analysis in `failures.md`); blind human grading of 20 answers pending.
+`report.md`, failure analysis in `failures.md`, human vs judge in `human/agreement.md`).
 The test split has not been run.
 
 ## Stack

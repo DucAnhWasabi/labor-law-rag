@@ -1,0 +1,142 @@
+{
+ "dir-04": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:47:02+07:00"
+ },
+ "dir-05": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:47:50+07:00"
+ },
+ "dir-09": {
+  "correctness": "partial",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:48:35+07:00"
+ },
+ "dir-12": {
+  "correctness": "partial",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:49:12+07:00"
+ },
+ "dir-20": {
+  "correctness": "partial",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:49:31+07:00"
+ },
+ "dir-24": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:49:42+07:00"
+ },
+ "dir-29": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:50:04+07:00"
+ },
+ "mul-01": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T02:58:41+07:00"
+ },
+ "mul-02": {
+  "correctness": "incorrect",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:01:29+07:00"
+ },
+ "mul-06": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:02:03+07:00"
+ },
+ "mul-13": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:08:02+07:00"
+ },
+ "mul-14": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:08:21+07:00"
+ },
+ "mul-15": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:09:05+07:00"
+ },
+ "mul-18": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:10:58+07:00"
+ },
+ "par-04": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:11:20+07:00"
+ },
+ "par-10": {
+  "correctness": "partial",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:11:38+07:00"
+ },
+ "par-11": {
+  "correctness": "partial",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:12:07+07:00"
+ },
+ "par-12": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:12:22+07:00"
+ },
+ "par-16": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:14:27+07:00"
+ },
+ "par-23": {
+  "correctness": "correct",
+  "faithful": true,
+  "references_match": "yes",
+  "note": "",
+  "graded_at": "2026-12-25T03:14:45+07:00"
+ }
+}
