@@ -14,8 +14,9 @@ as of 2026-12-24 (stored in the run's `config.json`).
 - `datasets/qa_v2.jsonl` - the current dataset (default of every command): the 96
   items of v1 plus `required_points[]` and `optional_points[]` (ADR 0011). A point is
   required if, without it, the asker could misunderstand a right or an obligation.
-  Proposed points, `verified=false` until the user reviews them;
-  `qa_v2.draft.jsonl` is its frozen draft.
+  Points drafted and, at the user's request, verified by the assistant (no human
+  review; ADR 0011). `qa_v2.draft.jsonl` is its frozen draft, `qa_v2.review.json`
+  the review progress.
 - `datasets/qa_v1.jsonl` - v1, kept unchanged (used by the 20261225 baseline). 100 draft questions (30 direct, 30 paraphrase,
   20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.
   Drafted from the parsed clause text; `verified=false` until reviewed.
@@ -68,8 +69,7 @@ rerun with the printed `--run-id` the next day. A resume may change only the pac
 output tokens per minute, so resume judge errors with `JUDGE_REQUESTS_PER_MINUTE=1`.
 
 The judge (v2) grades each required point, so a judged run needs a v2 dataset; on a v1
-dataset pass `--no-judge`. Runs and reports use verified items only: qa_v2 has none
-until its points are reviewed.
+dataset pass `--no-judge`. Runs and reports use verified items only.
 
 ## Tags in `notes`
 

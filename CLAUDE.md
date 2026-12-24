@@ -13,8 +13,8 @@ Evaluation suite (ADR 0008): `eval/datasets/qa_v1.jsonl`, 96 questions verified 
 (4 dropped). Dev baseline run: `eval/runs/20261225-dev-baseline/` (metrics in its
 `report.md`, failure analysis in `failures.md`, human vs judge in `human/agreement.md`).
 Measurement v2 (ADR 0011): `eval/datasets/qa_v2.jsonl` (default dataset) adds required /
-optional points, proposed and awaiting the user's review; judge v2 grades each required
-point. The test split has not been run.
+optional points, drafted and verified by the assistant at the user's request (no human
+review); judge v2 grades each required point. The test split has not been run.
 
 ## Stack
 

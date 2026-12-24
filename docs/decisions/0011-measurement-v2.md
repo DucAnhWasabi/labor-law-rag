@@ -1,6 +1,6 @@
 # 0011. Measurement v2: required points, per-point judge, faithful = what is said
 
-- Status: accepted (the qa_v2 points await the user's review)
+- Status: accepted
 - Date: 2026-12-25
 
 ## Context
@@ -81,3 +81,24 @@ Several problems showed in the dev baseline (`eval/runs/20261225-dev-baseline/`)
   (`JUDGE_REQUESTS_PER_MINUTE=1`).
 - The fake LLM returns an empty point list, so offline tests of the judge use scripted
   outputs.
+
+## Review of the qa_v2 points (2026-12-25)
+
+The user asked the assistant to verify qa_v2 itself ("Tự động duyệt qa_v2 cho tôi")
+instead of reviewing it on the web page. So no human reviewed the points. The
+assistant who drafted them also verified them.
+
+- Before accepting, the assistant re-read every answerable item against the rule and
+  its reference answer, and edited nothing.
+- Kept as drafted, with a note:
+  - mul-14: the point "both are at least 45 days" overlaps the two points after it.
+    An answer that states those two also states it, so the grade is unaffected.
+  - par-14: the 6th-month threshold for remote areas is optional, because the asker
+    does not say where they work.
+- All 96 items were accepted through `ReviewStore.accept`; the times are in
+  `qa_v2.review.json`. `qa_v2.draft.jsonl` equals the verified file, 0 items edited.
+- Consequence: the points carry the assistant's reading of the reference answers,
+  including any bias from having seen the dev model answers. Scores under judge v2
+  measure agreement with that reading. A later human review can still change the
+  points (the review page works on qa_v2); runs graded before such a change must then
+  be regraded.
