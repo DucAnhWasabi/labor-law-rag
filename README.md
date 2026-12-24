@@ -17,8 +17,9 @@ curl -X POST http://localhost:8000/ask -H 'Content-Type: application/json' \
   -d '{"question": "Thử việc tối đa bao lâu?", "as_of": "2026-12-24"}'
 ```
 
-Real answers need `EMBEDDING_PROVIDER=bge-m3`, `LLM_PROVIDER=anthropic`,
-`LLM_MODEL=claude-sonnet-5-6` and `ANTHROPIC_API_KEY` in `.env`.
+Real answers need `EMBEDDING_PROVIDER=bge-m3` and an LLM in `.env`, e.g. Groq:
+`LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL=https://api.groq.com/openai/v1`,
+`LLM_MODEL=openai/gpt-oss-120b`, `LLM_API_KEY` (see `.env.example`, ADR 0007).
 
 See [CLAUDE.md](CLAUDE.md) for structure, commands and project rules, and
 [docs/decisions/](docs/decisions/) for architecture decision records.

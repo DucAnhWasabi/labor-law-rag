@@ -29,6 +29,8 @@ data/processed/*
 
 # Eval outputs
 eval/results/*
+# LLM answer cache of smoke/eval runs (may hold provider output; not versioned)
+eval/cache/
 !eval/results/.gitkeep
 
 # OS / editor

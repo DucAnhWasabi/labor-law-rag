@@ -19,7 +19,10 @@ from app.providers import (
     ChatMessage,
     EmbeddingIdentity,
     LLMError,
+    LLMQuotaExceededError,
+    LLMRateLimitError,
     LLMResponse,
+    LLMSchemaError,
     MissingSecretError,
     get_llm_provider,
 )
@@ -447,3 +450,60 @@ def test_foreign_vectors_block_ready_and_ask(corpus) -> None:
     r = client.post("/ask", json={"question": "q", "as_of": "2026-12-24"})
     assert r.status_code == 503 and "không khớp" in r.json()["detail"]
     assert llm.prompts == []  # nothing searched, nothing generated
+
+
+# --- schema retry and LLM error mapping ----------------------------------------------
+
+
+class SequenceLLM(ScriptedLLM):
+    """Returns the given raw texts (or raises the given errors) in order."""
+
+    def __init__(self, items: list) -> None:
+        super().__init__(raw="")
+        self.items = items
+
+    def generate(self, system, messages, *, json_schema=None, max_tokens=1024):
+        self.prompts.append(messages[-1].content)
+        item = self.items[len(self.prompts) - 1]
+        if isinstance(item, Exception):
+            raise item
+        return LLMResponse(item, 100, 20, "openai/gpt-oss-120b", "end_turn")
+
+
+GOOD = json.dumps({"answer": "Trả lời.", "citations": ["d25-k2"], "refused": False})
+
+
+@pytest.mark.parametrize(
+    "first", ['{"answer": "x"}', "not json", LLMSchemaError("provider schema 400")]
+)
+def test_schema_mismatch_is_retried_once(corpus, first) -> None:
+    llm = SequenceLLM([first, GOOD])
+    p, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], llm)
+    r = p.ask("q", AFTER_AMENDMENTS)
+    assert len(llm.prompts) == 2 and not r.refused
+    assert [c.chunk_id for c in r.citations] == ["d25-k2"]
+
+
+def test_second_schema_mismatch_is_a_clear_error(corpus) -> None:
+    llm = SequenceLLM(['{"answer": 1}', "[]"])
+    app = create_app(load_pipeline=False)
+    app.state.pipeline, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], llm)
+    r = TestClient(app).post("/ask", json={"question": "q", "as_of": "2026-12-24"})
+    assert r.status_code == 502 and "sai định dạng" in r.json()["detail"]
+    assert "after 2 attempts" in r.json()["detail"]
+    assert len(llm.prompts) == 2
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "phrase"),
+    [
+        (LLMQuotaExceededError("Daily quota exhausted"), 429, "hạn mức"),
+        (LLMRateLimitError("Rate limited"), 503, "giới hạn tốc độ"),
+    ],
+)
+def test_rate_and_quota_errors_are_not_refusals(corpus, error, status, phrase) -> None:
+    app = create_app(load_pipeline=False)
+    app.state.pipeline, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], SequenceLLM([error]))
+    r = TestClient(app).post("/ask", json={"question": "q", "as_of": "2026-12-24"})
+    assert r.status_code == status and phrase in r.json()["detail"]
+    assert "refused" not in r.json()

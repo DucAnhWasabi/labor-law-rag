@@ -26,8 +26,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-laborlaw}:${POSTGRES_PASSWORD:-laborlaw}@db:5432/${POSTGRES_DB:-laborlaw}
       LAW_RAW_DIR: /data/raw
+      LLM_CACHE_DIR: /eval/cache/llm
     volumes:
       - ./data:/data:ro
+      # Smoke/eval write their LLM answer cache here.
+      - ./eval:/eval
       # Hugging Face model cache (bge-m3 is ~2.3 GB); survives rebuilds.
       - hf_cache:/hf-cache
     ports:

@@ -55,9 +55,10 @@ class Latency(BaseModel):
 
 
 class LLMUsage(BaseModel):
-    model: str
+    model: str  # model id reported by the API
     input_tokens: int
     output_tokens: int
+    cached: bool = False  # answer from the smoke/eval cache (never on /ask)
 
 
 class AskResponse(BaseModel):

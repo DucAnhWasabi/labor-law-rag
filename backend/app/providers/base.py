@@ -42,10 +42,23 @@ class LLMResponse:
     model: str
     # "end_turn" on success; "refusal" when the model's safety layer declined.
     stop_reason: str
+    cached: bool = False  # served from the smoke/eval answer cache
 
 
 class LLMError(RuntimeError):
     """The LLM call failed or returned something unusable (truncated, no text)."""
+
+
+class LLMSchemaError(LLMError):
+    """The output does not match the requested JSON schema."""
+
+
+class LLMRateLimitError(LLMError):
+    """Rate limited (HTTP 429) and the bounded retries were used up."""
+
+
+class LLMQuotaExceededError(LLMError):
+    """A daily quota (requests or tokens per day) is exhausted. Not a refusal."""
 
 
 @runtime_checkable

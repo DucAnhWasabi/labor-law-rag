@@ -22,3 +22,21 @@ Khoản.
 
 Điều 72 and 181 have the same structure. They are not listed because the paragraph
 only continues the clause.
+
+## Observations from the retrieval baseline (stage 3)
+
+Source: `python -m app.rag.smoke --retrieval-only`, bge-m3 at revision
+`5617a9f61b028005a4858fdac845db406aefb181`, top-8, run of 2026-12-24 (approved as the
+retrieval baseline). Single run on the 6 smoke questions; not a metric.
+
+- **Smoke question 3** ("Tôi muốn nghỉ việc thì phải báo trước bao nhiêu ngày?"):
+  wrong subject ranked first. d36-k2 (notice by the employer, Điều 36) is rank 1
+  (0.6998), above d35-k1 (notice by the employee, Điều 35), rank 2 (0.6917).
+- **Smoke question 3**: the three clauses of Điều 205 (k1 0.6557, k2 0.6485,
+  k3 0.6413) take three of the eight slots. They are short list items, so their
+  `embed_text` is dominated by the shared heading and câu dẫn; that may be why they
+  rank together.
+- **Smoke questions 4 vs 5**: question 5 ("Lương tối thiểu vùng 1 hiện nay là bao
+  nhiêu?"), whose figure is not in the Code, has a higher top-1 score (0.5972, d91-k1)
+  than question 4 ("Công ty giữ bằng đại học bản gốc..."), which the Code answers
+  (0.5360, d17-k1). A similarity threshold alone cannot decide refusals.

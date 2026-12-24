@@ -13,7 +13,10 @@ from app.providers.base import (
     EmbeddingProvider,
     LLMError,
     LLMProvider,
+    LLMQuotaExceededError,
+    LLMRateLimitError,
     LLMResponse,
+    LLMSchemaError,
     RerankerProvider,
     RerankResult,
 )
@@ -45,6 +48,22 @@ def _anthropic(s: Settings) -> LLMProvider:
     )
 
 
+def _openai_compatible(s: Settings) -> LLMProvider:
+    from app.providers.openai_compatible import OpenAICompatibleLLM
+
+    key = s.llm_api_key.get_secret_value() if s.llm_api_key else None
+    return OpenAICompatibleLLM(
+        base_url=s.llm_base_url,
+        model=s.llm_model,
+        api_key=key or None,  # Ollama needs none
+        reasoning_effort=s.llm_effort or None,
+        strict=s.llm_json_strict,
+        timeout=s.llm_timeout_seconds,
+        max_retries=s.llm_max_retries,
+        max_retry_wait=s.llm_max_retry_wait_seconds,
+    )
+
+
 _EMBEDDING_REGISTRY: dict[str, Callable[[Settings], EmbeddingProvider]] = {
     "fake": lambda s: FakeEmbedding(dim=s.embedding_dim),
     "bge-m3": _bge_m3,
@@ -52,6 +71,7 @@ _EMBEDDING_REGISTRY: dict[str, Callable[[Settings], EmbeddingProvider]] = {
 _LLM_REGISTRY: dict[str, Callable[[Settings], LLMProvider]] = {
     "fake": lambda s: FakeLLM(),
     "anthropic": _anthropic,
+    "openai_compatible": _openai_compatible,
 }
 _RERANKER_REGISTRY: dict[str, Callable[[Settings], RerankerProvider]] = {
     "fake": lambda s: FakeReranker(),
@@ -88,7 +108,10 @@ __all__ = [
     "EmbeddingProvider",
     "LLMError",
     "LLMProvider",
+    "LLMQuotaExceededError",
+    "LLMRateLimitError",
     "LLMResponse",
+    "LLMSchemaError",
     "MissingSecretError",
     "RerankResult",
     "RerankerProvider",

@@ -29,9 +29,23 @@ class Settings(BaseSettings):
 
     llm_provider: str = "fake"
     llm_model: str = ""
-    # Claude effort level (low | medium | high | xhigh | max).
+    # Reasoning effort: Claude `output_config.effort` (low..max) or OpenAI-compatible
+    # `reasoning_effort` (low | medium | high). Empty: not sent.
     llm_effort: str = "medium"
     llm_max_tokens: int = 16000
+    # OpenAI-compatible endpoint (Groq, Ollama, ...).
+    llm_base_url: str = ""
+    llm_api_key: SecretStr | None = None
+    llm_json_strict: bool = True
+    llm_timeout_seconds: float = 120.0
+    # HTTP 429: retries and the longest retry-after we are willing to wait.
+    llm_max_retries: int = 3
+    llm_max_retry_wait_seconds: float = 60.0
+    # Client-side pacing for smoke/eval runs only (0 = off). /ask never paces.
+    llm_tokens_per_minute: int = 0
+    llm_requests_per_minute: int = 0
+    # Cache of LLM answers for smoke/eval runs only. /ask never uses it.
+    llm_cache_dir: Path = Path(__file__).resolve().parents[2] / "eval" / "cache" / "llm"
 
     # Number of chunks retrieved per question (exact cosine search).
     retrieval_top_k: int = 8

@@ -29,3 +29,4 @@ What gets easier, what gets harder.
 - [0004. PostgreSQL + pgvector as the single store](0004-postgres-pgvector.md)
 - [0005. Parsing the consolidated Labor Code](0005-parsing-consolidated-text.md)
 - [0006. Basic RAG pipeline (Step C1)](0006-basic-rag-pipeline.md)
+- [0007. OpenAI-compatible LLM provider, rate limits and batch-run cache](0007-openai-compatible-llm.md)

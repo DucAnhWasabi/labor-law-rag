@@ -39,8 +39,8 @@ threshold are explicitly out of scope until there is a dev set (stage 3).
   (Luật 52/2026/QH16).
 - **Context:** retrieved clauses grouped by Điều (groups ordered by best rank, clauses by
   position); heading and câu dẫn written once per Điều; each clause keeps its chunk id.
-- **Generation:** Claude via the official SDK behind `LLMProvider`; default model
-  `claude-sonnet-5-6` (`.env.example`). Structured output (JSON schema: `answer`,
+- **Generation:** (provider choice superseded by ADR 0007) Claude via the official SDK
+  behind `LLMProvider`, model `claude-sonnet-5-6`. Structured output (JSON schema: `answer`,
   `citations` = chunk ids, `refused`), adaptive thinking, effort from `LLM_EFFORT`
   (default `medium`), as documented for Claude Sonnet 5.6. JSON is read from the last
   text block; `schema_enforcement_failed` is retried up to 2 times. No server-side

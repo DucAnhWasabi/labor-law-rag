@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.providers.base import ChatMessage, LLMError, LLMResponse
+from app.providers.base import ChatMessage, LLMError, LLMRateLimitError, LLMResponse, LLMSchemaError
 
 log = logging.getLogger(__name__)
 
@@ -32,9 +32,15 @@ class AnthropicLLM:
         self.model = model
         self.effort = effort
 
+    def params(self) -> dict[str, Any]:
+        """Generation parameters that change the output (used as cache key material)."""
+        return {"model": self.model, "effort": self.effort, "thinking": "adaptive"}
+
     def _create(self, **kw: Any) -> Any:
         try:
             return self._client.messages.create(**kw)
+        except self._anthropic.RateLimitError as e:
+            raise LLMRateLimitError(f"Anthropic rate limit: {e.message}") from None
         except self._anthropic.APIStatusError as e:
             # Never include request headers (they carry the key); status + message only.
             raise LLMError(f"Anthropic API error {e.status_code}: {e.message}") from None
@@ -70,7 +76,7 @@ class AnthropicLLM:
                 break
             log.warning("structured output %s (attempt %d)", SCHEMA_FAILED, attempt + 1)
         else:
-            raise LLMError(f"{SCHEMA_FAILED} after {SCHEMA_RETRIES + 1} attempts")
+            raise LLMSchemaError(f"{SCHEMA_FAILED} after {SCHEMA_RETRIES + 1} attempts")
 
         base = dict(
             input_tokens=input_tokens,

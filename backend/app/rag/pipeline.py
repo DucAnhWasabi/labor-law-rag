@@ -10,7 +10,13 @@ from pydantic import ValidationError
 
 from app.law.chunks import Chunk
 from app.law.metadata import LawMetadata
-from app.providers import ChatMessage, EmbeddingProvider, LLMError, LLMProvider
+from app.providers import (
+    ChatMessage,
+    EmbeddingProvider,
+    LLMProvider,
+    LLMResponse,
+    LLMSchemaError,
+)
 from app.rag.context import build_context
 from app.rag.prompt import ANSWER_SCHEMA, SYSTEM_PROMPT, build_user_message
 from app.rag.retrieval import Retriever, ScoredChunk
@@ -37,6 +43,9 @@ MSG_NO_VALID_CITATION = (
     "dẫn được điều khoản nào trong các trích đoạn đã tìm thấy."
 )
 MSG_LLM_REFUSAL = "Hệ thống không thể trả lời câu hỏi này."
+
+# Retries after an LLM answer that does not match the schema.
+SCHEMA_RETRIES = 1
 
 
 def today_vn() -> dt.date:
@@ -128,23 +137,11 @@ class AskPipeline:
         lat.filter_ms = _ms(t)
 
         t = time.perf_counter()
-        resp = self.llm.generate(
-            SYSTEM_PROMPT,
-            [ChatMessage(role="user", content=build_user_message(context, question, as_of))],
-            json_schema=ANSWER_SCHEMA,
-            max_tokens=self.max_tokens,
-        )
+        _, out, usage = self._generate(context, question, as_of)
         lat.llm_ms = _ms(t)
-        usage = LLMUsage(
-            model=resp.model, input_tokens=resp.input_tokens, output_tokens=resp.output_tokens
-        )
         common = dict(warnings=decision.warnings, retrieval=trace, llm_usage=usage)
-        if resp.stop_reason == "refusal":
+        if out is None:  # the model's safety layer declined
             return refuse("llm_refusal", MSG_LLM_REFUSAL, **common)
-        try:
-            out = LLMAnswer.model_validate_json(resp.text)
-        except ValidationError as e:
-            raise LLMError(f"LLM output does not match the answer schema: {e}") from None
 
         in_context = {h.chunk.chunk_id: h.chunk for h in decision.kept}
         valid: list[str] = []
@@ -170,6 +167,47 @@ class AskPipeline:
             citations=[to_citation(in_context[cid]) for cid in valid],
             rejected_citations=rejected,
             **common,
+        )
+
+    def _generate(
+        self, context: str, question: str, as_of: dt.date
+    ) -> tuple[LLMResponse, LLMAnswer | None, LLMUsage]:
+        """Calls the LLM and validates the answer with Pydantic.
+
+        A schema mismatch (invalid JSON, wrong fields, or the provider's own schema
+        error) is retried once; a second mismatch raises LLMSchemaError. Tokens of
+        every attempt are counted. Returns answer None for a safety refusal.
+        """
+        messages = [ChatMessage(role="user", content=build_user_message(context, question, as_of))]
+        usage = LLMUsage(model="", input_tokens=0, output_tokens=0)
+        last_error = ""
+        for attempt in range(1 + SCHEMA_RETRIES):
+            try:
+                resp = self.llm.generate(
+                    SYSTEM_PROMPT, messages, json_schema=ANSWER_SCHEMA, max_tokens=self.max_tokens
+                )
+            except LLMSchemaError as e:
+                last_error = str(e)
+                log.warning("LLM schema error (attempt %d): %s", attempt + 1, last_error)
+                continue
+            usage = LLMUsage(
+                model=resp.model,
+                input_tokens=usage.input_tokens + resp.input_tokens,
+                output_tokens=usage.output_tokens + resp.output_tokens,
+                cached=resp.cached,
+            )
+            if resp.stop_reason == "refusal":
+                return resp, None, usage
+            try:
+                return resp, LLMAnswer.model_validate_json(resp.text), usage
+            except ValidationError as e:
+                last_error = f"{e.error_count()} validation error(s): {e.errors()[0]['msg']}"
+                log.warning(
+                    "LLM output fails the answer schema (attempt %d): %s", attempt + 1, last_error
+                )
+        raise LLMSchemaError(
+            f"LLM output did not match the answer schema after {1 + SCHEMA_RETRIES} attempts "
+            f"({last_error})"
         )
 
 

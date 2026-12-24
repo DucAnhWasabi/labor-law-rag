@@ -18,6 +18,8 @@ dependencies = [
     "tokenizers>=0.19,<1",
     # Used only by app/providers/anthropic_llm.py (LLM_PROVIDER=anthropic).
     "anthropic>=2.25,<3",
+    # HTTP client of app/providers/openai_compatible.py (Groq, Ollama).
+    "httpx>=0.27",
 ]
 
 [project.optional-dependencies]
