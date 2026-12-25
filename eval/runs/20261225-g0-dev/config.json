@@ -84,6 +84,16 @@
     "judge_tokens_per_minute": "8000",
     "judge_requests_per_minute": "1"
    }
+  },
+  {
+   "at": "2026-12-25T12:33:09+00:00",
+   "git_commit": "ae5a9b1257caafc3b231cabaf0710500c363065b",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
   }
  ]
 }

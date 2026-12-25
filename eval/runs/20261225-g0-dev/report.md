@@ -3,7 +3,7 @@
 - split: dev; dataset: datasets/qa_v2.jsonl (sha256 fcd564a1758a)
 - git commit: 9d8709e74a9f8cfad1da8278eee6277472724561; as_of: 2026-12-24
 - answer model: openai/gpt-oss-120b; judge: qwen/qwen3.8-27b
-- scored 46 of 47 verified questions; API errors excluded: 1; pending: 0
+- scored 47 of 47 verified questions; API errors excluded: 0; pending: 0
 
 Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 
@@ -11,41 +11,41 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 
 | metric | value |
 |---|---|
-| Hit@1 | 0.744 [0.615, 0.872] (n=39) |
-| Hit@3 | 0.872 [0.769, 0.974] (n=39) |
-| Hit@5 | 0.897 [0.795, 0.974] (n=39) |
-| Hit@8 | 0.949 [0.872, 1.000] (n=39) |
-| Recall@5 | 0.885 [0.782, 0.974] (n=39) |
-| Recall@8 | 0.949 [0.872, 1.000] (n=39) |
-| MRR | 0.822 [0.716, 0.915] (n=39) |
+| Hit@1 | 0.725 [0.575, 0.850] (n=40) |
+| Hit@3 | 0.850 [0.725, 0.950] (n=40) |
+| Hit@5 | 0.900 [0.800, 0.975] (n=40) |
+| Hit@8 | 0.950 [0.875, 1.000] (n=40) |
+| Recall@5 | 0.887 [0.787, 0.975] (n=40) |
+| Recall@8 | 0.950 [0.875, 1.000] (n=40) |
+| MRR | 0.808 [0.701, 0.904] (n=40) |
 | correct refusal, near_scope | 0.250 [0.000, 0.750] (n=4) |
 | correct refusal, off_topic | 1.000 [1.000, 1.000] (n=3) |
-| false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=39) |
+| false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=40) |
 | latency p50 / p95 (ms, live answers, pacing excluded) | - / - (n=0) |
-| answer tokens per question, mean in / out | 2228.8 / 346.7 (n=46) |
-| judge tokens per graded question, mean in / out | 2270.3 / 983.5 (n=39) |
+| answer tokens per question, mean in / out | 2245.2 / 355.7 (n=47) |
+| judge tokens per graded question, mean in / out | 2300.0 / 988.1 (n=40) |
 
 ## Overall
 
 | metric | value |
 |---|---|
-| hit@1 | 0.744 [0.615, 0.872] (n=39) |
-| hit@3 | 0.872 [0.769, 0.974] (n=39) |
-| hit@5 | 0.897 [0.795, 0.974] (n=39) |
-| hit@8 | 0.949 [0.872, 1.000] (n=39) |
-| recall@5 | 0.885 [0.782, 0.974] (n=39) |
-| recall@8 | 0.949 [0.872, 1.000] (n=39) |
-| mrr | 0.822 [0.716, 0.915] (n=39) |
-| citation_precision | 0.915 [0.829, 0.979] (n=39) |
-| citation_recall | 0.949 [0.872, 1.000] (n=39) |
-| correctness | 0.795 [0.705, 0.885] (n=39) |
-| correct | 0.615 [0.462, 0.769] (n=39) |
-| required_coverage | 0.803 [0.709, 0.887] (n=39) |
-| faithful | 0.949 [0.872, 1.000] (n=39) |
-| citation_support | 0.949 [0.872, 1.000] (n=39) |
-| references_match | 1.000 [1.000, 1.000] (n=22) |
-| ref_grounded | 0.962 [0.902, 1.000] (n=22) |
-| false_refusal | 0.000 [0.000, 0.000] (n=39) |
+| hit@1 | 0.725 [0.575, 0.850] (n=40) |
+| hit@3 | 0.850 [0.725, 0.950] (n=40) |
+| hit@5 | 0.900 [0.800, 0.975] (n=40) |
+| hit@8 | 0.950 [0.875, 1.000] (n=40) |
+| recall@5 | 0.887 [0.787, 0.975] (n=40) |
+| recall@8 | 0.950 [0.875, 1.000] (n=40) |
+| mrr | 0.808 [0.701, 0.904] (n=40) |
+| citation_precision | 0.904 [0.821, 0.975] (n=40) |
+| citation_recall | 0.950 [0.875, 1.000] (n=40) |
+| correctness | 0.800 [0.713, 0.875] (n=40) |
+| correct | 0.625 [0.475, 0.775] (n=40) |
+| required_coverage | 0.808 [0.719, 0.890] (n=40) |
+| faithful | 0.950 [0.875, 1.000] (n=40) |
+| citation_support | 0.925 [0.850, 1.000] (n=40) |
+| references_match | 1.000 [1.000, 1.000] (n=23) |
+| ref_grounded | 0.964 [0.906, 1.000] (n=23) |
+| false_refusal | 0.000 [0.000, 0.000] (n=40) |
 | correct_refusal_near_scope | 0.250 [0.000, 0.750] (n=4) |
 | correct_refusal_off_topic | 1.000 [1.000, 1.000] (n=3) |
 
@@ -73,27 +73,27 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | ref_grounded | 1.000 [1.000, 1.000] (n=4) |
 | false_refusal | 0.000 [0.000, 0.000] (n=15) |
 
-### paraphrase (n=14)
+### paraphrase (n=15)
 
 | metric | value |
 |---|---|
-| hit@1 | 0.643 [0.357, 0.857] (n=14) |
-| hit@3 | 0.786 [0.571, 1.000] (n=14) |
-| hit@5 | 0.786 [0.571, 1.000] (n=14) |
-| hit@8 | 0.929 [0.786, 1.000] (n=14) |
-| recall@5 | 0.786 [0.571, 1.000] (n=14) |
-| recall@8 | 0.929 [0.786, 1.000] (n=14) |
-| mrr | 0.736 [0.532, 0.929] (n=14) |
-| citation_precision | 0.857 [0.679, 1.000] (n=14) |
-| citation_recall | 0.929 [0.786, 1.000] (n=14) |
-| correctness | 0.786 [0.643, 0.893] (n=14) |
-| correct | 0.571 [0.286, 0.786] (n=14) |
-| required_coverage | 0.750 [0.571, 0.905] (n=14) |
-| faithful | 1.000 [1.000, 1.000] (n=14) |
-| citation_support | 1.000 [1.000, 1.000] (n=14) |
-| references_match | 1.000 [1.000, 1.000] (n=9) |
-| ref_grounded | 1.000 [1.000, 1.000] (n=9) |
-| false_refusal | 0.000 [0.000, 0.000] (n=14) |
+| hit@1 | 0.600 [0.333, 0.867] (n=15) |
+| hit@3 | 0.733 [0.467, 0.933] (n=15) |
+| hit@5 | 0.800 [0.600, 1.000] (n=15) |
+| hit@8 | 0.933 [0.800, 1.000] (n=15) |
+| recall@5 | 0.800 [0.600, 1.000] (n=15) |
+| recall@8 | 0.933 [0.800, 1.000] (n=15) |
+| mrr | 0.704 [0.504, 0.883] (n=15) |
+| citation_precision | 0.833 [0.667, 0.967] (n=15) |
+| citation_recall | 0.933 [0.800, 1.000] (n=15) |
+| correctness | 0.800 [0.667, 0.933] (n=15) |
+| correct | 0.600 [0.333, 0.867] (n=15) |
+| required_coverage | 0.767 [0.589, 0.922] (n=15) |
+| faithful | 1.000 [1.000, 1.000] (n=15) |
+| citation_support | 0.933 [0.800, 1.000] (n=15) |
+| references_match | 1.000 [1.000, 1.000] (n=10) |
+| ref_grounded | 1.000 [1.000, 1.000] (n=10) |
+| false_refusal | 0.000 [0.000, 0.000] (n=15) |
 
 ### multi_chunk (n=10)
 
@@ -131,7 +131,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 
 ## Latency (live answers only; pacing waits subtracted)
 
-Cached answers excluded: 46. Total pacing wait: 0 ms.
+Cached answers excluded: 47. Total pacing wait: 0 ms.
 
 | stage | median ms | p95 ms | n |
 |---|---|---|---|
@@ -140,4 +140,4 @@ Cached answers excluded: 46. Total pacing wait: 0 ms.
 | embed_ms | - | - | 0 |
 | retrieve_ms | - | - | 0 |
 
-Tokens: answer 102523 in / 15949 out; judge 88541 in / 38355 out.
+Tokens: answer 105525 in / 16716 out; judge 92000 in / 39526 out.

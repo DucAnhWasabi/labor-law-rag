@@ -1,0 +1,954 @@
+{
+ "all": {
+  "source": "quiz",
+  "ids": [
+   "dir-01",
+   "dir-04",
+   "dir-09",
+   "dir-12",
+   "dir-17",
+   "dir-24",
+   "dir-26",
+   "mul-01",
+   "mul-02",
+   "mul-04",
+   "mul-15",
+   "mul-16",
+   "par-04",
+   "par-10",
+   "par-12",
+   "par-19",
+   "par-21"
+  ],
+  "n_sample": 17,
+  "n_graded": 17,
+  "missing": [],
+  "correctness": {
+   "n": 17,
+   "undecided": [],
+   "agree": 9,
+   "percent": 0.5294117647058824,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "incorrect": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "partial": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "correct": {
+     "incorrect": 1,
+     "partial": 7,
+     "correct": 9
+    }
+   },
+   "weighted_kappa": 0.0
+  },
+  "faithful": {
+   "n": 17,
+   "undecided": [],
+   "agree": 16,
+   "percent": 0.9411764705882353,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "False": {
+     "False": 0,
+     "True": 0
+    },
+    "True": {
+     "False": 1,
+     "True": 16
+    }
+   }
+  },
+  "references_match": {
+   "n": 17,
+   "undecided": [],
+   "agree": 12,
+   "percent": 0.7058823529411765,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "yes": {
+     "yes": 12,
+     "no": 0,
+     "none": 5
+    },
+    "no": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    },
+    "none": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    }
+   }
+  },
+  "disagreements": [
+   {
+    "id": "dir-01",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 07 tháng nghỉ thai sản khi sinh con thứ hai và dẫn chiếu khoản 1 Điều 139 chính xác, nhưng bỏ sót ý bắt buộc thứ hai: thời gian nghỉ trước khi sinh không quá 02 tháng.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-04",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng mức tối thiểu 85% mức lương của công việc, khớp với Điều 26 đã trích dẫn. Không có thông tin thêm sai hay thiếu căn cứ. Không viết số Điều/Khoản nào trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-09",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời chỉ nêu được 1/3 ý bắt buộc (04 giờ/ngày). Thiếu hoàn toàn giới hạn 20 giờ/tuần và nghĩa vụ không được làm thêm giờ, không được làm việc ban đêm. Không có thông tin sai phạm hay viện dẫn không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-12",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng cả hai mốc thời gian (15 ngày và 90 ngày trong trường hợp đặc biệt) khớp với khoản 2 Điều 128 đã trích dẫn. Không có thông tin sai hay yếu tố nào ngoài ý bắt buộc. Lời văn không viện dẫn số Điều/Khoản nào.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-17",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đủ hai ý bắt buộc: đủ 60 tuổi và vào năm 2035, khớp với khoản 2 Điều 169 đã trích dẫn. Không có thông tin thêm sai hay không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-26",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề. Nội dung khớp với khoản 3 Điều 61 đã được trích dẫn. Không có thông tin thêm sai hay không có căn cứ, không ghi số Điều/Khoản nào trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-01",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 4 mức thời gian thử việc (180 ngày, 60 ngày, 30 ngày, 06 ngày) nhưng thiếu 2 ý bắt buộc quan trọng: (5) chỉ được thử việc một lần đối với một công việc và (6) thời gian thử việc do hai bên thỏa thuận. Về trích dẫn, câu trả lời chỉ ghi \"Theo khoản 1 Điều 25\" cho 180 ngày (đúng), nhưng không gắn số khoản cụ thể cho 3 mức còn lại (60, 30, 06 ngày) dù cả 4 khoản đều đã được trích dẫn đầy đủ. Nội dung nhắc đến Khoản 1 Điều 25 khớp với nguyên văn, không có thông tin sai lệch ngoài các ý bắt buộc.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-02",
+    "correctness": {
+     "human": "correct",
+     "judge": "incorrect"
+    },
+    "faithful": {
+     "human": true,
+     "judge": false
+    },
+    "human_note": "",
+    "judge_explanation": "Câu hỏi yêu cầu liệt kê 4 hình thức xử lý kỷ luật lao động (Điều 124: khiển trách, kéo dài thời hạn nâng lương không quá 06 tháng, cách chức, sa thải). Hệ thống chỉ nêu được 1/4 hình thức (sa thải) và còn khẳng định sai rằng đó là \u0011",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "missing",
+      "missing",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": [
+      {
+       "claim": "quy định một hình thức kỷ luật là sa thải",
+       "kind": "wrong"
+      },
+      {
+       "claim": "việc phạt tiền, cắt lương không được coi là hình thức xử lý kỷ luật hợp pháp",
+       "kind": "unsupported"
+      }
+     ]
+    }
+   },
+   {
+    "id": "mul-04",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 3/4 ý bắt buộc (tiền lương & bảo hiểm các loại cho ngày không làm việc, ít nhất 02 tháng lương, trợ cấp thôi việc theo Điều 46) và không có thông tin sai lệch hay bổ sung ngoài phạm vi. Tuy nhiên, câu trả lời bỏ sót ý 3: khoản tiền tương ứng với tiền lương trong những ngày không báo trước khi vi phạm thời hạn báo trước (có trong cùng Khoản 1 Điều 41 đã trích dẫn). Các điều/khoản được nhắc trong lời văn (Khoản 1 Điều 41, Khoản 2 Điều 41, Điều 46) đều được gán nội dung đúng.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-16",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời đã nêu đúng việc được bảo đảm việc làm cũ (ý 1) và được nghỉ thêm không hưởng lương sau khi thỏa thuận với người sử dụng lao động (ý 4). Tuy nhiên, câu trả lời bỏ sót hai ý quan trọng: (i) không bị cắt giảm tiền lương và quyền, lợi ích so với trước khi nghỉ thai sản; (ii) nếu việc làm cũ không còn thì phải được bố trí việc khác với mức lương không thấp hơn. Các điều khoản được trích dẫn trong lời văn đều khớp nội dung, không có thông tin sai hay không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "par-10",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng số ngày nghỉ (01 ngày) và tính chất không hưởng lương, dẫn chiếu đúng Khoản 2 Điều 115. Tuy nhiên, thiếu ý bắt buộc về việc phải thông báo cho người sử dụng lao động.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "par-12",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng mức tối đa 03 tháng tiền lương và trích dẫn đúng Khoản 1 Điều 129. Tuy nhiên, câu trả lời bỏ sót điều kiện quan trọng về giá trị thiệt hại không quá 10 tháng lương tối thiểu vùng, đồng thời không đề cập đến việc tiền bồi thường bị khấu trừ hằng tháng vào lương theo khoản 3 Điều 102.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "par-21",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người lao động có quyền từ chối làm việc khi có nguy cơ rõ ràng đe dọa trực tiếp đến tính mạng, sức khỏe, khớp hoàn toàn với điểm d khoản 1 Điều 5 đã trích dẫn. Không có khẳng định thừa hay sai, không có trích dẫn điều/khoản trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   }
+  ]
+ },
+ "graded before": {
+  "source": "quiz",
+  "ids": [
+   "dir-04",
+   "dir-09",
+   "dir-12",
+   "dir-24",
+   "mul-01",
+   "mul-02",
+   "mul-15",
+   "par-04",
+   "par-10",
+   "par-12"
+  ],
+  "n_sample": 10,
+  "n_graded": 10,
+  "missing": [],
+  "correctness": {
+   "n": 10,
+   "undecided": [],
+   "agree": 5,
+   "percent": 0.5,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "incorrect": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "partial": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "correct": {
+     "incorrect": 1,
+     "partial": 4,
+     "correct": 5
+    }
+   },
+   "weighted_kappa": 2.220446049250313e-16
+  },
+  "faithful": {
+   "n": 10,
+   "undecided": [],
+   "agree": 9,
+   "percent": 0.9,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "False": {
+     "False": 0,
+     "True": 0
+    },
+    "True": {
+     "False": 1,
+     "True": 9
+    }
+   }
+  },
+  "references_match": {
+   "n": 10,
+   "undecided": [],
+   "agree": 8,
+   "percent": 0.8,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "yes": {
+     "yes": 8,
+     "no": 0,
+     "none": 2
+    },
+    "no": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    },
+    "none": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    }
+   }
+  },
+  "disagreements": [
+   {
+    "id": "dir-04",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng mức tối thiểu 85% mức lương của công việc, khớp với Điều 26 đã trích dẫn. Không có thông tin thêm sai hay thiếu căn cứ. Không viết số Điều/Khoản nào trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-09",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời chỉ nêu được 1/3 ý bắt buộc (04 giờ/ngày). Thiếu hoàn toàn giới hạn 20 giờ/tuần và nghĩa vụ không được làm thêm giờ, không được làm việc ban đêm. Không có thông tin sai phạm hay viện dẫn không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-12",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng cả hai mốc thời gian (15 ngày và 90 ngày trong trường hợp đặc biệt) khớp với khoản 2 Điều 128 đã trích dẫn. Không có thông tin sai hay yếu tố nào ngoài ý bắt buộc. Lời văn không viện dẫn số Điều/Khoản nào.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-01",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 4 mức thời gian thử việc (180 ngày, 60 ngày, 30 ngày, 06 ngày) nhưng thiếu 2 ý bắt buộc quan trọng: (5) chỉ được thử việc một lần đối với một công việc và (6) thời gian thử việc do hai bên thỏa thuận. Về trích dẫn, câu trả lời chỉ ghi \"Theo khoản 1 Điều 25\" cho 180 ngày (đúng), nhưng không gắn số khoản cụ thể cho 3 mức còn lại (60, 30, 06 ngày) dù cả 4 khoản đều đã được trích dẫn đầy đủ. Nội dung nhắc đến Khoản 1 Điều 25 khớp với nguyên văn, không có thông tin sai lệch ngoài các ý bắt buộc.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-02",
+    "correctness": {
+     "human": "correct",
+     "judge": "incorrect"
+    },
+    "faithful": {
+     "human": true,
+     "judge": false
+    },
+    "human_note": "",
+    "judge_explanation": "Câu hỏi yêu cầu liệt kê 4 hình thức xử lý kỷ luật lao động (Điều 124: khiển trách, kéo dài thời hạn nâng lương không quá 06 tháng, cách chức, sa thải). Hệ thống chỉ nêu được 1/4 hình thức (sa thải) và còn khẳng định sai rằng đó là \u0011",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "missing",
+      "missing",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": [
+      {
+       "claim": "quy định một hình thức kỷ luật là sa thải",
+       "kind": "wrong"
+      },
+      {
+       "claim": "việc phạt tiền, cắt lương không được coi là hình thức xử lý kỷ luật hợp pháp",
+       "kind": "unsupported"
+      }
+     ]
+    }
+   },
+   {
+    "id": "par-10",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng số ngày nghỉ (01 ngày) và tính chất không hưởng lương, dẫn chiếu đúng Khoản 2 Điều 115. Tuy nhiên, thiếu ý bắt buộc về việc phải thông báo cho người sử dụng lao động.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "par-12",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng mức tối đa 03 tháng tiền lương và trích dẫn đúng Khoản 1 Điều 129. Tuy nhiên, câu trả lời bỏ sót điều kiện quan trọng về giá trị thiệt hại không quá 10 tháng lương tối thiểu vùng, đồng thời không đề cập đến việc tiền bồi thường bị khấu trừ hằng tháng vào lương theo khoản 3 Điều 102.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   }
+  ]
+ },
+ "never graded": {
+  "source": "quiz",
+  "ids": [
+   "dir-01",
+   "dir-17",
+   "dir-26",
+   "mul-04",
+   "mul-16",
+   "par-19",
+   "par-21"
+  ],
+  "n_sample": 7,
+  "n_graded": 7,
+  "missing": [],
+  "correctness": {
+   "n": 7,
+   "undecided": [],
+   "agree": 4,
+   "percent": 0.5714285714285714,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "incorrect": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "partial": {
+     "incorrect": 0,
+     "partial": 0,
+     "correct": 0
+    },
+    "correct": {
+     "incorrect": 0,
+     "partial": 3,
+     "correct": 4
+    }
+   },
+   "weighted_kappa": 0.0
+  },
+  "faithful": {
+   "n": 7,
+   "undecided": [],
+   "agree": 7,
+   "percent": 1.0,
+   "kappa": null,
+   "confusion_human_x_judge": {
+    "False": {
+     "False": 0,
+     "True": 0
+    },
+    "True": {
+     "False": 0,
+     "True": 7
+    }
+   }
+  },
+  "references_match": {
+   "n": 7,
+   "undecided": [],
+   "agree": 4,
+   "percent": 0.5714285714285714,
+   "kappa": 0.0,
+   "confusion_human_x_judge": {
+    "yes": {
+     "yes": 4,
+     "no": 0,
+     "none": 3
+    },
+    "no": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    },
+    "none": {
+     "yes": 0,
+     "no": 0,
+     "none": 0
+    }
+   }
+  },
+  "disagreements": [
+   {
+    "id": "dir-01",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 07 tháng nghỉ thai sản khi sinh con thứ hai và dẫn chiếu khoản 1 Điều 139 chính xác, nhưng bỏ sót ý bắt buộc thứ hai: thời gian nghỉ trước khi sinh không quá 02 tháng.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-17",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đủ hai ý bắt buộc: đủ 60 tuổi và vào năm 2035, khớp với khoản 2 Điều 169 đã trích dẫn. Không có thông tin thêm sai hay không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "dir-26",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề. Nội dung khớp với khoản 3 Điều 61 đã được trích dẫn. Không có thông tin thêm sai hay không có căn cứ, không ghi số Điều/Khoản nào trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-04",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng 3/4 ý bắt buộc (tiền lương & bảo hiểm các loại cho ngày không làm việc, ít nhất 02 tháng lương, trợ cấp thôi việc theo Điều 46) và không có thông tin sai lệch hay bổ sung ngoài phạm vi. Tuy nhiên, câu trả lời bỏ sót ý 3: khoản tiền tương ứng với tiền lương trong những ngày không báo trước khi vi phạm thời hạn báo trước (có trong cùng Khoản 1 Điều 41 đã trích dẫn). Các điều/khoản được nhắc trong lời văn (Khoản 1 Điều 41, Khoản 2 Điều 41, Điều 46) đều được gán nội dung đúng.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "mul-16",
+    "correctness": {
+     "human": "correct",
+     "judge": "partial"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời đã nêu đúng việc được bảo đảm việc làm cũ (ý 1) và được nghỉ thêm không hưởng lương sau khi thỏa thuận với người sử dụng lao động (ý 4). Tuy nhiên, câu trả lời bỏ sót hai ý quan trọng: (i) không bị cắt giảm tiền lương và quyền, lợi ích so với trước khi nghỉ thai sản; (ii) nếu việc làm cũ không còn thì phải được bố trí việc khác với mức lương không thấp hơn. Các điều khoản được trích dẫn trong lời văn đều khớp nội dung, không có thông tin sai hay không có căn cứ.",
+    "human_detail": {
+     "points": [
+      "covered",
+      "covered",
+      "covered",
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered",
+      "missing",
+      "missing",
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   },
+   {
+    "id": "par-21",
+    "references_match": {
+     "human": "yes",
+     "judge": "none"
+    },
+    "human_note": "",
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người lao động có quyền từ chối làm việc khi có nguy cơ rõ ràng đe dọa trực tiếp đến tính mạng, sức khỏe, khớp hoàn toàn với điểm d khoản 1 Điều 5 đã trích dẫn. Không có khẳng định thừa hay sai, không có trích dẫn điều/khoản trong lời văn.",
+    "human_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra": "no",
+     "extra_sentences": []
+    },
+    "judge_detail": {
+     "points": [
+      "covered"
+     ],
+     "extra_claims": []
+    }
+   }
+  ]
+ }
+}
