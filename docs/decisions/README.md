@@ -35,3 +35,4 @@ What gets easier, what gets harder.
 - [0010. Local web UI for reviewing eval questions](0010-web-review-ui.md)
 - [0011. Measurement v2: required points, per-point judge, faithful = what is said](0011-measurement-v2.md)
 - [0012. Question-by-question review pages (quiz_web)](0012-quiz-review-pages.md)
+- [0013. Retrieval experiment: BM25, hybrid RRF, reranker (stage 3C)](0013-retrieval-experiment.md)

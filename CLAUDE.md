@@ -8,7 +8,8 @@ assistant must **refuse** when the retrieved sources do not give enough grounds 
 
 Current status: **basic RAG (C1)**: parser, ingestion into pgvector, dense retrieval,
 point-in-time rules, `/ask` with structured LLM output and citation checking (ADR 0006).
-No hybrid search, reranker or similarity threshold yet.
+/ask still uses dense retrieval only; BM25, hybrid RRF and a reranker exist for the
+retrieval experiment (ADR 0013, `eval/runs/20261225-retrieval-dev/`). No similarity threshold yet.
 Evaluation suite (ADR 0008): `eval/datasets/qa_v1.jsonl`, 96 questions verified by the user
 (4 dropped). Dev baseline run: `eval/runs/20261225-dev-baseline/` (metrics in its
 `report.md`, failure analysis in `failures.md`, human vs judge in `human/agreement.md`).
@@ -70,6 +71,7 @@ python -m app.evaluation.review          # same in the terminal (eval/datasets/q
 python -m app.evaluation.quiz_web points # question-by-question review of qa_v2 points (127.0.0.1:8503)
 python -m app.evaluation.quiz_web answers --run-id ID   # blind question-by-question grading (8504)
 python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
+python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval comparison, no LLM (ADR 0013)
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

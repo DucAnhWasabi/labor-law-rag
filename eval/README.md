@@ -56,6 +56,7 @@ python -m app.evaluation.human export --run-id 20261224-1200-dev [--refusals 5] 
 python -m app.evaluation.grade_web --run-id 20261224-1200-dev         # grade them blind (browser)
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev   # human vs judge
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev --source quiz  # from quiz_web mode B
+python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval experiment, no LLM (ADR 0013; needs bge-m3, pyvi, reranker)
 ```
 
 In Docker (needs the db with bge-m3 vectors ingested; the container has no `.git`):

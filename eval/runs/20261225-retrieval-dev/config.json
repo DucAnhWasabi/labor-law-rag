@@ -1,0 +1,37 @@
+{
+ "run_id": "20261225-retrieval-dev",
+ "created_at": "2026-12-25T08:56:34+00:00",
+ "kind": "retrieval",
+ "split": "dev",
+ "dataset": "datasets/qa_v1.jsonl",
+ "dataset_sha256": "69b063321e4a48db4ac9769ada60a4d60a766d1ddbcfe2c9afe2f27c75c9cead",
+ "git_commit": "42488b71d28b840b715decf300cdc29cc7e8f933",
+ "git_dirty": true,
+ "embedding": "bge-m3:BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+ "reranker": "bge-reranker-v2-m3:BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+ "top_k": 8,
+ "rrf_depth": 50,
+ "rerank_pool": 30,
+ "configs": {
+  "R0": "dense bge-m3 (baseline)",
+  "R1": "BM25, Vietnamese word segmentation (pyvi)",
+  "R2": "hybrid: RRF(k=60) of R0 and R1, depth 50 each",
+  "R3": "R2 + bge-reranker-v2-m3 on the top 30"
+ },
+ "ram_mb": {
+  "steps": {
+   "start": 68.1953125,
+   "law chunks": 84.4140625,
+   "BM25 index (pyvi)": 121.3203125,
+   "embedding model": 752.7109375,
+   "reranker": 1133.32421875
+  },
+  "peak": 3739.6484375
+ },
+ "load_s": {
+  "BM25 index": 2.2199948680063244,
+  "embedding model": 24.944206479995046,
+  "reranker": 168.37750243699702
+ },
+ "r0_check": "R0 top 8 equals the ranking recorded by run 20261225-dev-baseline for 47 questions, differs for 0."
+}
