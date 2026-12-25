@@ -9,6 +9,7 @@ from app.providers import get_embedding_provider, get_llm_provider
 from app.rag.pipeline import AskPipeline
 from app.rag.prompt import system_prompt
 from app.rag.retrieval import PgVectorRetriever
+from app.rag.verify import Verifier
 
 
 def build_pipeline(s: Settings) -> AskPipeline:
@@ -22,4 +23,5 @@ def build_pipeline(s: Settings) -> AskPipeline:
         top_k=s.retrieval_top_k,
         max_tokens=s.llm_max_tokens,
         system_prompt=system_prompt(s.answer_prompt),
+        verifier=Verifier(llm, s.verify_max_tokens) if s.answer_verify else None,
     )

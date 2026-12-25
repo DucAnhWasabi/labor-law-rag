@@ -29,6 +29,7 @@ from app.rag.schemas import (
     RefusalReason,
     RetrievedHit,
 )
+from app.rag.verify import Verifier
 from app.rag.versioning import VersionDecision, apply_version_rules, check_as_of
 
 log = logging.getLogger(__name__)
@@ -81,8 +82,10 @@ class AskPipeline:
         top_k: int = 8,
         max_tokens: int = 16000,
         system_prompt: str = SYSTEM_PROMPT,
+        verifier: Verifier | None = None,
     ) -> None:
         self.system_prompt = system_prompt
+        self.verifier = verifier
         self.embedder = embedder
         self.retriever = retriever
         self.llm = llm
@@ -164,6 +167,27 @@ class AskPipeline:
         if not valid:
             return refuse(
                 "no_valid_citation", MSG_NO_VALID_CITATION, rejected_citations=rejected, **common
+            )
+        if self.verifier is not None:
+            t = time.perf_counter()
+            v, wait = self.verifier.verify(question, out.answer, valid, context, in_context)
+            lat.pacing_wait_ms += wait
+            lat.verify_ms = round(_ms(t) - wait, 1)
+            vu = LLMUsage(
+                model=v.model,
+                input_tokens=v.input_tokens,
+                output_tokens=v.output_tokens,
+                cached=v.cached,
+            )
+            extra = dict(verification=v.as_dict(), verify_usage=vu, rejected_citations=rejected)
+            if v.refused:
+                return refuse("not_specified", v.answer, **extra, **common)
+            return respond(
+                answer=v.answer,
+                refused=False,
+                citations=[to_citation(in_context[cid]) for cid in v.citations],
+                **extra,
+                **common,
             )
         return respond(
             answer=out.answer,

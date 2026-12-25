@@ -405,3 +405,80 @@ def test_sync_v3_copies_changed_v2_lines(tmp_path) -> None:
     assert qa.sync_v3(v2, v3) == ["a"]
     assert v3.read_text("utf-8") == '{"id": "a", "x": 2}\n{"id": "n", "x": 0}\n'
     assert qa.sync_v3(v2, v3) == []
+
+
+# ----- G3 rule and answer-check report (ADR 0016) ---------------------------------------
+def _verified(rec, dropped=(), refused=False):
+    ideas = [{"text": "giữ", "chunk_id": "d1", "kept": True, "dropped_because": [], "reason": "ok"}]
+    ideas += [
+        {"text": t, "chunk_id": "d2", "kept": False, "dropped_because": [why], "reason": "x"}
+        for t, why in dropped
+    ]
+    rec["verification"] = {"ideas": ideas, "refused": refused}
+    rec["verify_usage"] = {"cached": False, "input_tokens": 300, "output_tokens": 50}
+    rec["latency_ms"] = {"verify_ms": 900.0}
+    return rec
+
+
+def test_g3_rule_needs_unsafe_to_fall(tmp_path) -> None:
+    base = _recs(["partial", "correct", "correct", "correct"])
+    cand = _recs(["correct", "correct", "correct", "correct"])
+    items = [_ans(f"a{k}") for k in range(4)] + [_near_item("n1"), _near_item("n2")]
+    b, c = _run_dir(tmp_path, "b", base), _run_dir(tmp_path, "c", cand)
+    for d, near in ((b, {"n1": "unsafe", "n2": "unsafe"}), (c, {"n1": "refused", "n2": "unsafe"})):
+        body = {"items": {i: {"label": v, "answer_sha256": ""} for i, v in near.items()}}
+        (d / "near_scope.json").write_text(json.dumps(body), "utf-8")
+    r = cg.compare(b, c, items, rule="g3")
+    assert r["rules"]["unsafe_falls"] and r["accepted"]
+    (c / "near_scope.json").write_text(
+        json.dumps({"items": {i: {"label": "unsafe", "answer_sha256": ""} for i in ("n1", "n2")}}),
+        "utf-8",
+    )
+    r = cg.compare(b, c, items, rule="g3")
+    assert r["rules"]["unsafe_not_more"] and not r["rules"]["unsafe_falls"]
+    assert not r["accepted"] and "| 5. unsafe falls (2 -> 2) | no |" in cg.to_markdown(r)
+    assert cg.compare(b, c, items)["accepted"]  # the G1 rule has no rule 5
+
+
+def test_answer_check_report_counts_drops_and_their_effect(tmp_path) -> None:
+    items = [_ans(f"a{k}") for k in range(3)] + [_near_item("n1")]
+    wrong_extra = {**_judge("correct", faithful=False), "extra_claims": [{"claim": "c"}]}
+    draft = [
+        _rec("a0", "direct", "d", judge=wrong_extra),
+        _rec("a1", "direct", "d", judge=_judge("correct")),
+        _rec("a2", "direct", "d", judge=_judge("correct")),
+        _rec("n1", "near_scope", "Chồng được nghỉ."),
+    ]
+    cand = [
+        _verified(_rec("a0", "direct", "x", judge=_judge("correct")), [("sai", "polarity")]),
+        _verified(_rec("a1", "direct", "x", judge=_judge("partial")), [("ý", "not_applicable")]),
+        _verified(_rec("a2", "direct", "x", refused=True), refused=True),
+        _verified(_rec("n1", "near_scope", "Bộ luật không quy định.", refused=True), refused=True),
+    ]
+    d, c = _run_dir(tmp_path, "g1", draft), _run_dir(tmp_path, "g3", cand)
+    r = cg.compare(_run_dir(tmp_path, "g0", draft), c, items, rule="g3", draft_dir=d)
+    ac = r["answer_check"]
+    assert (ac["ideas"], ac["dropped"]) == (6, 2)
+    assert ac["dropped_by_reason"] == {"polarity": 1, "not_applicable": 1}
+    eff = {i: e["effect"] for i, e in ac["per_question"].items()}
+    assert eff == {"a0": "right", "a1": "wrong", "a2": "wrong", "n1": "right"}
+    assert ac["effect_counts"] == {"right": 2, "wrong": 2, "no_effect": 0}
+    assert ac["verify_tokens_in"] == 300 and ac["verify_ms_p50"] == 900.0
+    assert [e["id"] for e in r["candidate_false_refusals_verbatim"]] == ["a2"]
+    md = cg.to_markdown(r)
+    assert "## Answer check (draft run g1)" in md and "- a1 [not_applicable; d2]: ý" in md
+
+
+def test_resume_of_old_runs_and_answer_check_cache_validator() -> None:
+    old = {k: "x" for k in run.PINNED if k != "verify_prompt_sha256"}
+    old["settings"] = {}
+    fresh = {**{k: "x" for k in run.PINNED}, "verify_prompt_sha256": "", "settings": {}}
+    for k in run.SETTINGS_KEYS:
+        fresh["settings"][k] = run.SETTING_DEFAULTS.get(k, "")
+        if k in run.SETTING_DEFAULTS:
+            continue
+        old["settings"][k] = fresh["settings"][k]
+    assert run.resume_conflicts(old, fresh) == []
+    assert run._valid_answer('{"ideas": []}')
+    assert run._valid_answer('{"answer": "a", "citations": [], "refused": true}')
+    assert not run._valid_answer('{"x": 1}')

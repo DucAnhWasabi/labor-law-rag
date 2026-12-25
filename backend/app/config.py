@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 16000
     # Answer system prompt: v1 (baseline) | g1 (stage 3B, G1). See app/rag/prompt.py.
     answer_prompt: str = "v1"
+    # G3 (ADR 0016): check the draft idea by idea with one more call to the answer LLM.
+    answer_verify: bool = False
+    verify_max_tokens: int = 16000
     # OpenAI-compatible endpoint (Groq, Ollama, ...).
     llm_base_url: str = ""
     llm_api_key: SecretStr | None = None

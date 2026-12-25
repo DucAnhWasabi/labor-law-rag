@@ -58,6 +58,8 @@ SETTINGS_KEYS = (
     "llm_effort",
     "llm_max_tokens",
     "answer_prompt",
+    "answer_verify",
+    "verify_max_tokens",
     "llm_json_strict",
     "llm_tokens_per_minute",
     "llm_requests_per_minute",
@@ -76,7 +78,16 @@ SETTINGS_KEYS = (
     "judge_requests_per_minute",
 )
 # Must be equal for a resume to append to the same run.
-PINNED = ("dataset_sha256", "split", "as_of", "system_prompt_sha256", "judge_prompt_sha256")
+PINNED = (
+    "dataset_sha256",
+    "split",
+    "as_of",
+    "system_prompt_sha256",
+    "judge_prompt_sha256",
+    "verify_prompt_sha256",
+)
+# Pinned keys added after some runs were made: what those runs used.
+PINNED_DEFAULTS = {"verify_prompt_sha256": ""}
 # Pacing only decides when requests are sent, not what they return, so a resume may change
 # it (e.g. to stay under a provider limit discovered mid-run). Each resume records its own.
 PACING_KEYS = (
@@ -88,12 +99,12 @@ PACING_KEYS = (
 
 
 # Settings added after some runs were made: what those runs used.
-SETTING_DEFAULTS = {"answer_prompt": "v1"}
+SETTING_DEFAULTS = {"answer_prompt": "v1", "answer_verify": "False", "verify_max_tokens": "16000"}
 
 
 def resume_conflicts(config: dict, fresh: dict) -> list[str]:
     """What differs between a run's config and the current one, pacing excepted."""
-    changed = [k for k in PINNED if config[k] != fresh[k]]
+    changed = [k for k in PINNED if config.get(k, PINNED_DEFAULTS.get(k)) != fresh[k]]
     changed += [
         f"settings.{k}"
         for k in SETTINGS_KEYS
@@ -124,6 +135,12 @@ def git_commit() -> tuple[str, bool | None]:
         return "unknown", None
 
 
+def verify_prompt_sha() -> str:
+    from app.rag import verify
+
+    return sha256_text(verify.VERIFY_SYSTEM_PROMPT + json.dumps(verify.VERIFY_SCHEMA))
+
+
 def judge_prompt_sha() -> str:
     return sha256_text(jg.JUDGE_SYSTEM_PROMPT + json.dumps(jg.JUDGE_SCHEMA))
 
@@ -144,6 +161,7 @@ def build_config(
         "settings": {k: str(getattr(s, k)) for k in SETTINGS_KEYS},
         "system_prompt_sha256": sha256_text(system_prompt(s.answer_prompt)),
         "judge_prompt_sha256": judge_prompt_sha(),
+        "verify_prompt_sha256": verify_prompt_sha() if s.answer_verify else "",
         "judge_version": jg.JUDGE_VERSION,
         "judge_family_check": jg.check_judge_family(s),
         "resumes": [],
@@ -151,11 +169,16 @@ def build_config(
 
 
 def _valid_answer(text: str) -> bool:
-    try:
-        LLMAnswer.model_validate_json(text)
-    except ValueError:
-        return False
-    return True
+    """A cacheable output of the answer LLM: an answer, or an answer check (G3)."""
+    from app.rag.verify import _Out
+
+    for model in (LLMAnswer, _Out):
+        try:
+            model.model_validate_json(text)
+        except ValueError:
+            continue
+        return True
+    return False
 
 
 def batch_llm(provider, *, tpm: int, rpm: int, cache_dir: Path | None, validator):
@@ -229,6 +252,8 @@ class Runner:
                 "warnings": resp.warnings,
                 "latency_ms": resp.latency_ms.model_dump(),
                 "llm_usage": resp.llm_usage.model_dump() if resp.llm_usage else None,
+                "verify_usage": resp.verify_usage.model_dump() if resp.verify_usage else None,
+                "verification": resp.verification,
                 "judge": None,
             }
             if self.judge is not None and item.answerable and not resp.refused:
@@ -373,6 +398,12 @@ def main(argv: list[str] | None = None) -> int:
         cache_dir=cache and cache / "llm",
         validator=_valid_answer,
     )
+    if pipeline.verifier is not None:
+        # same paced, cached client as the answers (the check is an answer-LLM call)
+        pipeline.verifier.llm = pipeline.llm
+        if not args.no_judge and s.llm_model == s.judge_model:
+            print("The answer check model must not be the judge model.")
+            return 1
     judge = None
     if not args.no_judge:
         js = jg.judge_settings(s)

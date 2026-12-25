@@ -13,6 +13,7 @@ RefusalReason = Literal[
     "no_valid_citation",  # the LLM answered but cited nothing that was in the context
     "no_context",  # every retrieved chunk was dropped by the version rules
     "llm_refusal",  # the model's safety layer declined
+    "not_specified",  # the answer check kept no idea that answers the question (G3)
 ]
 
 
@@ -51,6 +52,7 @@ class Latency(BaseModel):
     retrieve_ms: float = 0.0
     filter_ms: float = 0.0  # version rules + context building
     llm_ms: float = 0.0  # model calls only; batch-run pacing waits are excluded
+    verify_ms: float = 0.0  # answer check call (G3), pacing excluded; 0 when off
     pacing_wait_ms: float = 0.0  # smoke/eval client-side pacing (always 0 on /ask)
     total_ms: float = 0.0  # wall clock, pacing included
 
@@ -75,6 +77,8 @@ class AskResponse(BaseModel):
     retrieval: list[RetrievedHit] = []
     latency_ms: Latency
     llm_usage: LLMUsage | None = None
+    verify_usage: LLMUsage | None = None  # answer check call (G3)
+    verification: dict | None = None  # ideas of the draft and what was kept (G3)
 
 
 class LLMAnswer(BaseModel):

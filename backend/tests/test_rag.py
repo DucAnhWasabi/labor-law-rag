@@ -334,6 +334,7 @@ def test_ask_endpoint(corpus) -> None:
         "retrieve_ms",
         "filter_ms",
         "llm_ms",
+        "verify_ms",
         "pacing_wait_ms",
         "total_ms",
     }
