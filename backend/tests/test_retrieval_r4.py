@@ -86,3 +86,57 @@ def test_test_split_refused() -> None:
 def test_reranker_quantize_value_checked() -> None:
     with pytest.raises(ValueError, match="int8"):
         BgeReranker(model="m", revision="abc", quantize="int4")
+
+
+def test_one_config_alone_same_rule() -> None:
+    assert r4.parse("R4-10-int8") == (10, "int8") and r4.parse("R4-20") == (20, "")
+    with pytest.raises(ValueError, match="unknown config"):
+        r4.parse("R4-30")
+    items, rows = _rows(10, r4_first=True, rerank_ms=500.0)
+    for row in rows.values():  # only R4-10-int8 was measured
+        row["rankings"] = {k: v for k, v in row["rankings"].items() if k in ("R0", "R4-10-int8")}
+        row["timing"] = {
+            k: v for k, v in row["timing"].items() if "rerank" not in k or "R4-10-int8" in k
+        }
+    res = r4.compute(items, rows, ("R4-10-int8",))
+    assert res["configs"] == ["R0", "R4-10-int8"]
+    assert set(res["rule"]["reasons"]) == {"R4-10-int8"} and res["rule"]["choice"] == "R4-10-int8"
+    seen = []
+
+    def rerank(q, ids):
+        seen.append(len(ids))
+        return ids
+
+    rankings, timing = r4.rank_one(
+        "q",
+        embed=lambda q: [0.0],
+        dense=lambda v, k: [f"d{n}" for n in range(k)],
+        rerankers={"int8": rerank},
+        r4=("R4-10-int8",),
+    )
+    assert seen == [10] and set(rankings) == {"R0", "R4-10-int8"}
+    assert set(timing) == {"embed_ms", "dense_ms", "rerank_R4-10-int8_ms"}
+
+
+def test_memory_monitor_reads_swap(tmp_path) -> None:
+    def write(avail_kb: int, swap_free_kb: int, pswpin: int, pswpout: int) -> None:
+        (tmp_path / "meminfo").write_text(
+            f"MemTotal: 8000000 kB\nMemAvailable: {avail_kb} kB\n"
+            f"SwapTotal: 2048000 kB\nSwapFree: {swap_free_kb} kB\n"
+        )
+        (tmp_path / "vmstat").write_text(f"nr_free_pages 1\npswpin {pswpin}\npswpout {pswpout}\n")
+
+    write(4096000, 2048000, 10, 20)
+    mon = r4.MemoryMonitor(interval_s=60, root=tmp_path)
+    mon.mark("start")
+    write(1024000, 1024000, 110, 520)
+    mon.mark("loaded")
+    write(2048000, 1536000, 130, 520)
+    mon.sample()
+    mon._thread.start()
+    out = mon.stop()
+    assert out["available_start_mb"] == 4000 and out["available_min_mb"] == 1000
+    assert out["swap_used_start_mb"] == 0 and out["swap_used_max_mb"] == 1000
+    assert out["load"] == {"pswpin": 100, "pswpout": 500}
+    assert out["timed"] == {"pswpin": 20, "pswpout": 0}
+    assert r4.MemoryMonitor(root=tmp_path / "none").sample() is None
