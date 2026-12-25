@@ -1,0 +1,1392 @@
+{
+ "split": "dev",
+ "counts": {
+  "verified_in_split": 47,
+  "scored": 46,
+  "errors_excluded": [
+   "par-16"
+  ],
+  "pending": [],
+  "records_for_unknown_ids": []
+ },
+ "overall": {
+  "hit@1": {
+   "mean": 0.7435897435897436,
+   "ci95": [
+    0.6153846153846154,
+    0.8717948717948718
+   ],
+   "n": 39
+  },
+  "hit@3": {
+   "mean": 0.8717948717948718,
+   "ci95": [
+    0.7692307692307693,
+    0.9743589743589743
+   ],
+   "n": 39
+  },
+  "hit@5": {
+   "mean": 0.8974358974358975,
+   "ci95": [
+    0.7948717948717948,
+    0.9743589743589743
+   ],
+   "n": 39
+  },
+  "hit@8": {
+   "mean": 0.9487179487179487,
+   "ci95": [
+    0.8717948717948718,
+    1.0
+   ],
+   "n": 39
+  },
+  "recall@5": {
+   "mean": 0.8846153846153846,
+   "ci95": [
+    0.782051282051282,
+    0.9743589743589743
+   ],
+   "n": 39
+  },
+  "recall@8": {
+   "mean": 0.9487179487179487,
+   "ci95": [
+    0.8717948717948718,
+    1.0
+   ],
+   "n": 39
+  },
+  "mrr": {
+   "mean": 0.822039072039072,
+   "ci95": [
+    0.7161172161172161,
+    0.9145299145299145
+   ],
+   "n": 39
+  },
+  "citation_precision": {
+   "mean": 0.9145299145299145,
+   "ci95": [
+    0.8290598290598291,
+    0.9786324786324786
+   ],
+   "n": 39
+  },
+  "citation_recall": {
+   "mean": 0.9487179487179487,
+   "ci95": [
+    0.8717948717948718,
+    1.0
+   ],
+   "n": 39
+  },
+  "correctness": {
+   "mean": 0.7948717948717948,
+   "ci95": [
+    0.7051282051282052,
+    0.8846153846153846
+   ],
+   "n": 39
+  },
+  "correct": {
+   "mean": 0.6153846153846154,
+   "ci95": [
+    0.46153846153846156,
+    0.7692307692307693
+   ],
+   "n": 39
+  },
+  "required_coverage": {
+   "mean": 0.8034188034188033,
+   "ci95": [
+    0.7094017094017094,
+    0.8867521367521368
+   ],
+   "n": 39
+  },
+  "faithful": {
+   "mean": 0.9487179487179487,
+   "ci95": [
+    0.8717948717948718,
+    1.0
+   ],
+   "n": 39
+  },
+  "citation_support": {
+   "mean": 0.9487179487179487,
+   "ci95": [
+    0.8717948717948718,
+    1.0
+   ],
+   "n": 39
+  },
+  "references_match": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 22
+  },
+  "ref_grounded": {
+   "mean": 0.9621212121212122,
+   "ci95": [
+    0.9015151515151515,
+    1.0
+   ],
+   "n": 22
+  },
+  "false_refusal": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 39
+  },
+  "correct_refusal_near_scope": {
+   "mean": 0.25,
+   "ci95": [
+    0.0,
+    0.75
+   ],
+   "n": 4
+  },
+  "correct_refusal_off_topic": {
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n": 3
+  }
+ },
+ "by_type": {
+  "direct": {
+   "n": 15,
+   "hit@1": {
+    "mean": 0.9333333333333333,
+    "ci95": [
+     0.8,
+     1.0
+    ],
+    "n": 15
+   },
+   "hit@3": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "hit@5": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "hit@8": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "recall@5": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "recall@8": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "mrr": {
+    "mean": 0.9666666666666667,
+    "ci95": [
+     0.9,
+     1.0
+    ],
+    "n": 15
+   },
+   "citation_precision": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "citation_recall": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "correctness": {
+    "mean": 0.9,
+    "ci95": [
+     0.8,
+     1.0
+    ],
+    "n": 15
+   },
+   "correct": {
+    "mean": 0.8,
+    "ci95": [
+     0.6,
+     1.0
+    ],
+    "n": 15
+   },
+   "required_coverage": {
+    "mean": 0.888888888888889,
+    "ci95": [
+     0.7666666666666667,
+     1.0
+    ],
+    "n": 15
+   },
+   "faithful": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "citation_support": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 15
+   },
+   "references_match": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 4
+   },
+   "ref_grounded": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 4
+   },
+   "false_refusal": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 15
+   }
+  },
+  "paraphrase": {
+   "n": 14,
+   "hit@1": {
+    "mean": 0.6428571428571429,
+    "ci95": [
+     0.35714285714285715,
+     0.8571428571428571
+    ],
+    "n": 14
+   },
+   "hit@3": {
+    "mean": 0.7857142857142857,
+    "ci95": [
+     0.5714285714285714,
+     1.0
+    ],
+    "n": 14
+   },
+   "hit@5": {
+    "mean": 0.7857142857142857,
+    "ci95": [
+     0.5714285714285714,
+     1.0
+    ],
+    "n": 14
+   },
+   "hit@8": {
+    "mean": 0.9285714285714286,
+    "ci95": [
+     0.7857142857142857,
+     1.0
+    ],
+    "n": 14
+   },
+   "recall@5": {
+    "mean": 0.7857142857142857,
+    "ci95": [
+     0.5714285714285714,
+     1.0
+    ],
+    "n": 14
+   },
+   "recall@8": {
+    "mean": 0.9285714285714286,
+    "ci95": [
+     0.7857142857142857,
+     1.0
+    ],
+    "n": 14
+   },
+   "mrr": {
+    "mean": 0.7363945578231293,
+    "ci95": [
+     0.532312925170068,
+     0.9285714285714286
+    ],
+    "n": 14
+   },
+   "citation_precision": {
+    "mean": 0.8571428571428571,
+    "ci95": [
+     0.6785714285714286,
+     1.0
+    ],
+    "n": 14
+   },
+   "citation_recall": {
+    "mean": 0.9285714285714286,
+    "ci95": [
+     0.7857142857142857,
+     1.0
+    ],
+    "n": 14
+   },
+   "correctness": {
+    "mean": 0.7857142857142857,
+    "ci95": [
+     0.6428571428571429,
+     0.8928571428571429
+    ],
+    "n": 14
+   },
+   "correct": {
+    "mean": 0.5714285714285714,
+    "ci95": [
+     0.2857142857142857,
+     0.7857142857142857
+    ],
+    "n": 14
+   },
+   "required_coverage": {
+    "mean": 0.75,
+    "ci95": [
+     0.5714285714285714,
+     0.9047619047619048
+    ],
+    "n": 14
+   },
+   "faithful": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 14
+   },
+   "citation_support": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 14
+   },
+   "references_match": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 9
+   },
+   "ref_grounded": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 9
+   },
+   "false_refusal": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 14
+   }
+  },
+  "multi_chunk": {
+   "n": 10,
+   "hit@1": {
+    "mean": 0.6,
+    "ci95": [
+     0.3,
+     0.9
+    ],
+    "n": 10
+   },
+   "hit@3": {
+    "mean": 0.8,
+    "ci95": [
+     0.5,
+     1.0
+    ],
+    "n": 10
+   },
+   "hit@5": {
+    "mean": 0.9,
+    "ci95": [
+     0.7,
+     1.0
+    ],
+    "n": 10
+   },
+   "hit@8": {
+    "mean": 0.9,
+    "ci95": [
+     0.7,
+     1.0
+    ],
+    "n": 10
+   },
+   "recall@5": {
+    "mean": 0.85,
+    "ci95": [
+     0.65,
+     1.0
+    ],
+    "n": 10
+   },
+   "recall@8": {
+    "mean": 0.9,
+    "ci95": [
+     0.7,
+     1.0
+    ],
+    "n": 10
+   },
+   "mrr": {
+    "mean": 0.725,
+    "ci95": [
+     0.5,
+     0.95
+    ],
+    "n": 10
+   },
+   "citation_precision": {
+    "mean": 0.8666666666666666,
+    "ci95": [
+     0.6666666666666667,
+     1.0
+    ],
+    "n": 10
+   },
+   "citation_recall": {
+    "mean": 0.9,
+    "ci95": [
+     0.7,
+     1.0
+    ],
+    "n": 10
+   },
+   "correctness": {
+    "mean": 0.65,
+    "ci95": [
+     0.45,
+     0.85
+    ],
+    "n": 10
+   },
+   "correct": {
+    "mean": 0.4,
+    "ci95": [
+     0.1,
+     0.7
+    ],
+    "n": 10
+   },
+   "required_coverage": {
+    "mean": 0.75,
+    "ci95": [
+     0.5916666666666666,
+     0.8916666666666666
+    ],
+    "n": 10
+   },
+   "faithful": {
+    "mean": 0.8,
+    "ci95": [
+     0.5,
+     1.0
+    ],
+    "n": 10
+   },
+   "citation_support": {
+    "mean": 0.8,
+    "ci95": [
+     0.5,
+     1.0
+    ],
+    "n": 10
+   },
+   "references_match": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 9
+   },
+   "ref_grounded": {
+    "mean": 0.9074074074074073,
+    "ci95": [
+     0.7777777777777778,
+     1.0
+    ],
+    "n": 9
+   },
+   "false_refusal": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 10
+   }
+  },
+  "near_scope": {
+   "n": 4,
+   "correct_refusal_near_scope": {
+    "mean": 0.25,
+    "ci95": [
+     0.0,
+     0.75
+    ],
+    "n": 4
+   }
+  },
+  "off_topic": {
+   "n": 3,
+   "correct_refusal_off_topic": {
+    "mean": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "n": 3
+   }
+  }
+ },
+ "latency": {
+  "excluded_cached": 46,
+  "total_ms_excl_pacing": {
+   "median": null,
+   "p95": null,
+   "n": 0
+  },
+  "llm_ms": {
+   "median": null,
+   "p95": null,
+   "n": 0
+  },
+  "embed_ms": {
+   "median": null,
+   "p95": null,
+   "n": 0
+  },
+  "retrieve_ms": {
+   "median": null,
+   "p95": null,
+   "n": 0
+  },
+  "pacing_wait_ms_sum": 0
+ },
+ "tokens": {
+  "answer_input": 102523,
+  "answer_output": 15949,
+  "judge_input": 88541,
+  "judge_output": 38355,
+  "mean_per_question": {
+   "n_answers": 46,
+   "answer_input": 2228.8,
+   "answer_output": 346.7,
+   "n_judged": 39,
+   "judge_input": 2270.3,
+   "judge_output": 983.5
+  }
+ },
+ "per_question": {
+  "dir-01": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.5
+  },
+  "dir-04": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-05": {
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 0.5,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-07": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-09": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.3333333333333333
+  },
+  "dir-10": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-12": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-14": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-16": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-17": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-20": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-24": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-26": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-28": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "dir-29": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 0.5
+  },
+  "par-01": {
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 0.5,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-02": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-03": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-04": {
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 0.0,
+   "hit@8": 1.0,
+   "recall@5": 0.0,
+   "recall@8": 1.0,
+   "mrr": 0.14285714285714285,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-10": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.6666666666666666
+  },
+  "par-11": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.3333333333333333
+  },
+  "par-12": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.3333333333333333
+  },
+  "par-17": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 0.6666666666666666
+  },
+  "par-19": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-21": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-23": {
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 0.5,
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 1.0
+  },
+  "par-24": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.5
+  },
+  "par-25": {
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 0.0,
+   "hit@8": 0.0,
+   "recall@5": 0.0,
+   "recall@8": 0.0,
+   "mrr": 0.0,
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 0.0
+  },
+  "par-26": {
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 0.0,
+   "hit@8": 1.0,
+   "recall@5": 0.0,
+   "recall@8": 1.0,
+   "mrr": 0.16666666666666666,
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "mul-01": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 0.0,
+   "references_match": 1.0,
+   "required_coverage": 0.6666666666666666
+  },
+  "mul-02": {
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 0.0,
+   "hit@8": 0.0,
+   "recall@5": 0.0,
+   "recall@8": 0.0,
+   "mrr": 0.0,
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.0,
+   "correct": 0.0,
+   "faithful": 0.0,
+   "citation_support": 0.0,
+   "references_match": 1.0,
+   "required_coverage": 0.25
+  },
+  "mul-04": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 0.6666666666666666,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.75
+  },
+  "mul-05": {
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 0.5,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.6666666666666666
+  },
+  "mul-06": {
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 0.5,
+   "recall@8": 1.0,
+   "mrr": 0.25,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "mul-13": {
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 0.5,
+   "citation_precision": 0.6666666666666666,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 0.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "mul-14": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": null,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "required_coverage": 0.6666666666666666
+  },
+  "mul-15": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "mul-16": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 0.5,
+   "correctness": 0.5,
+   "correct": 0.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 0.5
+  },
+  "mul-18": {
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "hit@8": 1.0,
+   "recall@5": 1.0,
+   "recall@8": 1.0,
+   "mrr": 1.0,
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "false_refusal": 0.0,
+   "ref_grounded": 1.0,
+   "correctness": 1.0,
+   "correct": 1.0,
+   "faithful": 1.0,
+   "citation_support": 1.0,
+   "references_match": 1.0,
+   "required_coverage": 1.0
+  },
+  "nsc-05": {
+   "correct_refusal_near_scope": 0.0
+  },
+  "nsc-12": {
+   "correct_refusal_near_scope": 0.0
+  },
+  "nsc-13": {
+   "correct_refusal_near_scope": 0.0
+  },
+  "nsc-14": {
+   "correct_refusal_near_scope": 1.0
+  },
+  "off-01": {
+   "correct_refusal_off_topic": 1.0
+  },
+  "off-02": {
+   "correct_refusal_off_topic": 1.0
+  },
+  "off-04": {
+   "correct_refusal_off_topic": 1.0
+  }
+ }
+}

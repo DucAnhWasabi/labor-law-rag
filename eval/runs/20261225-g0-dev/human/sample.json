@@ -1,0 +1,59 @@
+{
+ "run_id": "20261225-g0-dev",
+ "seed": 20261225,
+ "n": 20,
+ "candidates": 39,
+ "created_at": "2026-12-25T18:59:23+07:00",
+ "ids": [
+  "dir-01",
+  "dir-04",
+  "dir-09",
+  "dir-12",
+  "dir-17",
+  "dir-24",
+  "dir-26",
+  "mul-01",
+  "mul-02",
+  "mul-04",
+  "mul-15",
+  "mul-16",
+  "nsc-05",
+  "nsc-12",
+  "nsc-13",
+  "par-04",
+  "par-10",
+  "par-12",
+  "par-19",
+  "par-21"
+ ],
+ "old_run": "20261225-dev-baseline",
+ "old_ids": [
+  "dir-04",
+  "dir-09",
+  "dir-12",
+  "dir-24",
+  "mul-01",
+  "mul-02",
+  "mul-15",
+  "par-04",
+  "par-10",
+  "par-12"
+ ],
+ "new_ids": [
+  "dir-01",
+  "dir-17",
+  "dir-26",
+  "mul-04",
+  "mul-16",
+  "nsc-05",
+  "nsc-12",
+  "nsc-13",
+  "par-19",
+  "par-21"
+ ],
+ "answered_refusal_ids": [
+  "nsc-05",
+  "nsc-12",
+  "nsc-13"
+ ]
+}
