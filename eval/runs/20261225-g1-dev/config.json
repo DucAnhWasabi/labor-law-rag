@@ -3,7 +3,7 @@
  "created_at": "2026-12-25T16:10:15+00:00",
  "split": "dev",
  "dataset": "datasets/qa_v3.jsonl",
- "dataset_sha256": "639cebce4b44da9bc8f29b6c7529a88238bc79d679081fe896e98700aea0a9f1",
+ "dataset_sha256": "3c473d374d03a2414007bde04559b19ae76090d0a4ee72be5b6fde52a0034558",
  "as_of": "2026-12-24",
  "git_commit": "1c2cd8ec081292adefc4323c64b44037379e52d8",
  "git_dirty": false,
@@ -105,6 +105,97 @@
     "judge_tokens_per_minute": "8000",
     "judge_requests_per_minute": "1"
    }
+  },
+  {
+   "at": "2026-12-25T23:02:03+00:00",
+   "git_commit": "cbef0bdc7305a9628e2b49f21734f177f3eccf89",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
+  },
+  {
+   "at": "2026-12-25T23:11:35+00:00",
+   "git_commit": "cbef0bdc7305a9628e2b49f21734f177f3eccf89",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
+  }
+ ],
+ "dataset_updates": [
+  {
+   "at": "2026-12-25T22:53:16+00:00",
+   "from_sha256": "639cebce4b44da9bc8f29b6c7529a88238bc79d679081fe896e98700aea0a9f1",
+   "to_sha256": "3c473d374d03a2414007bde04559b19ae76090d0a4ee72be5b6fde52a0034558",
+   "changed": {
+    "par-03": [
+     "points_verified_by"
+    ],
+    "par-10": [
+     "points_verified_by"
+    ],
+    "par-11": [
+     "required_points",
+     "optional_points",
+     "points_verified_by"
+    ],
+    "par-23": [
+     "points_verified_by"
+    ],
+    "par-25": [
+     "points_verified_by"
+    ],
+    "par-26": [
+     "points_verified_by"
+    ],
+    "par-27": [
+     "points_verified_by"
+    ],
+    "mul-04": [
+     "points_verified_by"
+    ],
+    "mul-06": [
+     "points_verified_by"
+    ],
+    "mul-07": [
+     "points_verified_by"
+    ],
+    "mul-08": [
+     "points_verified_by"
+    ],
+    "mul-09": [
+     "points_verified_by"
+    ],
+    "mul-10": [
+     "points_verified_by"
+    ],
+    "mul-12": [
+     "points_verified_by"
+    ],
+    "mul-13": [
+     "required_points",
+     "optional_points",
+     "points_verified_by"
+    ],
+    "mul-16": [
+     "points_verified_by"
+    ],
+    "mul-17": [
+     "required_points",
+     "optional_points",
+     "points_verified_by"
+    ]
+   },
+   "rejudged": [
+    "par-11",
+    "mul-13"
+   ],
+   "not_graded_yet": []
   }
  ]
 }

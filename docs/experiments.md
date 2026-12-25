@@ -143,11 +143,12 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
   - conditions or scope;
   - a companion limit;
   - a procedure or consequence.
-- This is the target of G1, which has not been done yet.
+- This is the target of G1 (section 4).
 
-**Judge v2 has not been verified by a human.**
-- Every judge number in this file (correctness, coverage, faithful, citation support, and the near_scope classes) is the judge model's alone.
-- The only human grading of G0 answers (quiz mode B, 17 answered items) is marked invalid and not used anywhere: all 82 choices were option 1, made in about 3.5 minutes. The file is `eval/runs/20261225-g0-dev/human/quiz_grades.json`, and ADR 0015 records why.
+**Judge v2 is checked by a human on 12 answers only (section 5).**
+- Every other judge number in this file (correctness, coverage, faithful, citation support, and the near_scope classes) is the judge model's alone.
+- The first human grading of G0 answers (quiz mode B, 17 answered items) is marked invalid and not used anywhere: all 82 choices were option 1, made in about 3.5 minutes. The file is `eval/runs/20261225-g0-dev/human/quiz_grades.json`, and ADR 0015 records why.
+- This section's run uses the qa_v2 lists from before the second points review. Three items' points changed after it (par-11 and mul-13 in dev), and this run was not graded again. The rejudged G0 numbers are those of `20261225-g0-dev-v3` in section 4.
 
 ## 3. Refusal on near_scope questions (ADR 0014)
 
@@ -170,8 +171,91 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
 
 **Limit.** The sample is small (n=13), so the CI is wide. These numbers are the baseline that G1-G3 must keep or improve.
 
+## 4. G1: answer prompt that asks for every condition, limit, exception, procedure and consequence (ADR 0015)
+
+- **Script:** `python -m app.evaluation.compare_gen --base 20261225-g0-dev-v3 --candidate 20261225-g1-dev`
+- **Report:** `eval/runs/20261225-g1-dev/compare_20261225-g0-dev-v3.md`
+- **Setup:**
+  - Only the answer prompt changes (`ANSWER_PROMPT=g1`). Retrieval is R0, and every other setting is as in G0.
+  - Both runs are on qa_v3 dev, as it stands after the second points review.
+  - The answers of par-11 and mul-13, whose points changed, were graded again in both runs with `python -m app.evaluation.rejudge`. The old verdicts stay in `results.jsonl`, and the change is recorded in each `config.json` under `dataset_updates`.
+- **Comparison:** all 56 dev items have an answer and a verdict on both sides. 39 answerable items are judged on both sides; par-04 was refused by G1 and is not paired.
+
+**Not accepted.** The rule fixed before the run fails on rule 3.
+
+| rule | holds |
+|---|---|
+| 1. fully correct rises (paired, n=39) | yes: 0.615 -> 0.667, +0.051 [+0.000, +0.128] |
+| 2. at most 1 false refusal | yes: 1 (par-04) |
+| 3. unsafe not more | **no: 2 -> 3** (nsc-05, nsc-13, and now nsc-20) |
+| 4. faithful drops by at most 1 | yes: 37 -> 36 |
+
+| metric (paired, n=39) | G0 | G1 | difference [95% CI] |
+|---|---|---|---|
+| correctness | 0.795 | 0.808 | +0.013 [-0.026, +0.064] |
+| required coverage | 0.808 | 0.848 | +0.041 [+0.006, +0.085] |
+| faithful | 0.949 | 0.923 | -0.026 [-0.128, +0.051] |
+| citation precision | 0.902 | 0.879 | -0.022 [-0.067, +0.021] |
+
+| | G0 | G1 |
+|---|---|---|
+| answer length, mean chars / words (n=39) | 207 / 45 | 321 / 70 |
+| answer tokens in / out, mean per question (n=56) | 2256 / 353 | 2389 / 391 |
+
+| type | n | fully correct G0 -> G1 | coverage G0 -> G1 | refused G0 -> G1 |
+|---|---|---|---|---|
+| direct | 15 | 12 -> 13 | 0.889 -> 0.922 | 0 -> 0 |
+| paraphrase | 15 (14 paired) | 8 -> 9 | 0.762 -> 0.821 | 0 -> 1 |
+| multi_chunk | 10 | 4 -> 4 | 0.750 -> 0.775 | 0 -> 0 |
+| near_scope | 13 | classes: refused 9 / not_specified 2 / unsafe 2 -> refused 9 / not_specified 1 / unsafe 3 | | 9 -> 9 |
+| off_topic | 3 | | | 3 -> 3 |
+
+- **Not correct -> correct:** dir-01, par-11.
+- **Correct -> not correct:** none.
+- **Rule 3:** the new unsafe answer is nsc-20. G0 said the Code is silent; G1 applies the break of Điều 109 to domestic workers. The report quotes the answers verbatim.
+- **Not faithful in G1:** par-25, mul-02, mul-06. The report quotes them verbatim.
+
+## 5. User vs judge v2 on 12 G1 answers
+
+- **Script:** `python -m app.evaluation.agreement_v2 --run-id 20261225-g1-dev`
+- **Report:** `eval/runs/20261225-g1-dev/human/agreement_v2.md`
+- **Grades:** the user's blind mode B grades, `human/quiz_grades.json`, format 2. They were made after the second points review, against the current points.
+- **Sample:** 8 answerable answers and 4 near_scope items. A small sample, so these are counts, not estimates.
+
+| level | n | agree | kappa |
+|---|---|---|---|
+| required point (the user's "thiếu" counted as the judge's "missing") | 18 | 15 | 0.31 |
+| answer correctness | 8 | 5 | 0.14 (weighted 0.14) |
+| faithful | 8 | 8 | n/a (all faithful) |
+| near_scope class, answered items | 3 | 3 | 1.00 |
+
+- **Point disagreements (3):**
+  - mul-13 point 3: the user said "thiếu", the judge said covered.
+  - mul-14 point 3 and par-12 point 2: the user said "đủ", the judge said missing. The judge marked a condition as left out (the points of Điều 36; "do sơ suất").
+- **Correctness:** these three point disagreements are the three answer-level disagreements.
+- **Refused near_scope:** the user marked the refusal of nsc-14 as wrong. The near_scope class "refused" is given by rule, so it has no judge view to compare.
+
+## 6. Who verified the points (qa_v3)
+
+- **Script:** `python -m app.evaluation.quiz_audit --run-id 20261225-g0-dev --run-id 20261225-g1-dev --apply`
+- **Report:** `eval/datasets/quiz_audit.md`, section "Round 2".
+- **Round 2:** the 21 items flagged in the first audit were reviewed again in mode A, with shuffled options and a confirm step.
+  - The same rule (under 5 s per point and no choice that differs from the assistant) flags 4 of them: mul-02, mul-14, mul-15, mul-19.
+  - Their `points_verified_by` went back to "assistant".
+  - The clicked positions are spread over all options, with no pile-up on one position.
+- **Mode B (G1) timing:** 30 choices over 12 items in about 11 minutes, median 11 s between choices. The clicked positions are spread over all options as well.
+
+| split | answerable items | points verified by the user | by the assistant |
+|---|---|---|---|
+| dev | 40 | 37 | 3 (mul-02, mul-14, mul-15) |
+| test | 40 | 39 | 1 (mul-19) |
+
+**Points changed in round 2:**
+- par-11 and mul-13 (dev) each moved one point from required to optional.
+- mul-17 (test) moved two points from required to optional.
+
 ## Not done yet
 
-- G1-G3: the generation changes.
+- G2-G3: the next generation changes.
 - A full eval of the best retrieval configuration with the best generation configuration.
 - Any run on the test split.

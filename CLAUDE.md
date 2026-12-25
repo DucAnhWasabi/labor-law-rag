@@ -76,6 +76,8 @@ python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval comparis
 python -m app.evaluation.retrieval_r4 --split dev     # R4: fewer candidates reranked, fp32 and int8 (ADR 0013)
 python -m app.evaluation.near_judge --run-id ID       # near_scope classes refused / not_specified / unsafe (ADR 0015)
 python -m app.evaluation.compare_gen --base G0 --candidate G1   # G1 acceptance rule, fixed before the run (ADR 0015)
+python -m app.evaluation.rejudge --run-id ID --old-dataset PATH   # re-grade answers whose points changed after a run
+python -m app.evaluation.agreement_v2 --run-id ID                 # user (mode B) vs judge v2: per point, per answer, near_scope
 python -m app.evaluation.quiz_audit [--run-id ID] [--apply] [--reopen]   # timing audit of quiz modes A/B/C (ADR 0015)
 python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark unusable mode B grades
 

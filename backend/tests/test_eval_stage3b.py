@@ -239,6 +239,21 @@ def test_g1_accepted_when_all_four_rules_hold(tmp_path) -> None:
     assert "**Accepted: yes**" in md and "not correct -> correct: a0" in md
 
 
+def test_compare_lists_incomplete_items_and_results_by_type(tmp_path) -> None:
+    r = _compare(
+        tmp_path,
+        _recs(["partial", "partial", "correct", "correct"]),
+        _recs(["correct", "partial", "correct", "correct"], refused=("a3",)),
+        NEAR_OK,
+        NEAR_OK,
+    )
+    assert r["incomplete"] == ["n1", "n2"]  # no answer records for the near items
+    d = r["by_type"]["direct"]
+    assert (d["n"], d["n_paired"], d["correct_base"], d["correct_candidate"]) == (4, 3, 1, 2)
+    assert (d["refused_base"], d["refused_candidate"]) == (0, 1)
+    assert "| direct | 4 | 3 |" in cg.to_markdown(r)
+
+
 def test_g1_rejected_when_correct_does_not_rise(tmp_path) -> None:
     same = _recs(["correct", "partial", "correct", "correct"])
     r = _compare(tmp_path, same, same, NEAR_OK, NEAR_OK)

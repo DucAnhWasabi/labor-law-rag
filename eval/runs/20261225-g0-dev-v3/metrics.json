@@ -97,10 +97,10 @@
    "n": 40
   },
   "required_coverage": {
-   "mean": 0.8083333333333333,
+   "mean": 0.8125,
    "ci95": [
-    0.71875,
-    0.8895833333333334
+    0.725,
+    0.8916666666666666
    ],
    "n": 40
   },
@@ -416,9 +416,9 @@
     "n": 15
    },
    "required_coverage": {
-    "mean": 0.7666666666666667,
+    "mean": 0.7777777777777778,
     "ci95": [
-     0.5888888888888889,
+     0.611111111111111,
      0.9222222222222223
     ],
     "n": 15
@@ -677,15 +677,15 @@
  "tokens": {
   "answer_input": 126339,
   "answer_output": 19744,
-  "judge_input": 92000,
-  "judge_output": 39526,
+  "judge_input": 91986,
+  "judge_output": 39155,
   "mean_per_question": {
    "n_answers": 56,
    "answer_input": 2256.1,
    "answer_output": 352.6,
    "n_judged": 40,
-   "judge_input": 2300.0,
-   "judge_output": 988.1
+   "judge_input": 2299.7,
+   "judge_output": 978.9
   }
  },
  "per_question": {
@@ -1074,7 +1074,7 @@
    "faithful": 1.0,
    "citation_support": 1.0,
    "references_match": 1.0,
-   "required_coverage": 0.3333333333333333
+   "required_coverage": 0.5
   },
   "par-12": {
    "hit@1": 1.0,

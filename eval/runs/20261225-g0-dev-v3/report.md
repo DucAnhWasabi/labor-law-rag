@@ -1,6 +1,6 @@
 # Eval run 20261225-g0-dev-v3
 
-- split: dev; dataset: datasets/qa_v3.jsonl (sha256 a8598d4dafc5)
+- split: dev; dataset: datasets/qa_v3.jsonl (sha256 3c473d374d03)
 - git commit: ae5a9b1257caafc3b231cabaf0710500c363065b; as_of: 2026-12-24
 - answer model: openai/gpt-oss-120b; judge: qwen/qwen3.8-27b
 - scored 56 of 56 verified questions; API errors excluded: 0; pending: 0
@@ -25,7 +25,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=40) |
 | latency p50 / p95 (ms, live answers, pacing excluded) | 1094 / 2166 (n=9) |
 | answer tokens per question, mean in / out | 2256.1 / 352.6 (n=56) |
-| judge tokens per graded question, mean in / out | 2300.0 / 988.1 (n=40) |
+| judge tokens per graded question, mean in / out | 2299.7 / 978.9 (n=40) |
 
 ## Overall
 
@@ -42,7 +42,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | citation_recall | 0.950 [0.875, 1.000] (n=40) |
 | correctness | 0.800 [0.713, 0.875] (n=40) |
 | correct | 0.625 [0.475, 0.775] (n=40) |
-| required_coverage | 0.808 [0.719, 0.890] (n=40) |
+| required_coverage | 0.812 [0.725, 0.892] (n=40) |
 | faithful | 0.950 [0.875, 1.000] (n=40) |
 | citation_support | 0.925 [0.850, 1.000] (n=40) |
 | references_match | 1.000 [1.000, 1.000] (n=23) |
@@ -93,7 +93,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | citation_recall | 0.933 [0.800, 1.000] (n=15) |
 | correctness | 0.800 [0.667, 0.933] (n=15) |
 | correct | 0.600 [0.333, 0.867] (n=15) |
-| required_coverage | 0.767 [0.589, 0.922] (n=15) |
+| required_coverage | 0.778 [0.611, 0.922] (n=15) |
 | faithful | 1.000 [1.000, 1.000] (n=15) |
 | citation_support | 0.933 [0.800, 1.000] (n=15) |
 | references_match | 1.000 [1.000, 1.000] (n=10) |
@@ -148,4 +148,4 @@ Cached answers excluded: 47. Total pacing wait: 117482 ms.
 | embed_ms | 215 | 286 | 9 |
 | retrieve_ms | 12 | 14 | 9 |
 
-Tokens: answer 126339 in / 19744 out; judge 92000 in / 39526 out.
+Tokens: answer 126339 in / 19744 out; judge 91986 in / 39155 out.

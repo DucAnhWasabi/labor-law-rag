@@ -30,6 +30,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 from app.evaluation import dataset as ds
@@ -134,6 +135,40 @@ def compare(base_dir: Path, cand_dir: Path, items: list[EvalItem]) -> dict:
         for i in answerable
         if i.id in base and i.id in cand and not base[i.id]["refused"] and not cand[i.id]["refused"]
     ]
+
+    def missing(recs: dict, near: dict, i: EvalItem) -> bool:
+        r = recs.get(i.id)
+        if r is None:
+            return True
+        if i.type == "near_scope":
+            return i.id not in near
+        return i.answerable and not r["refused"] and not r.get("judge")
+
+    incomplete = sorted(
+        {i.id for i in in_split if missing(base, b_near, i) or missing(cand, c_near, i)}
+    )
+    by_type: dict[str, dict] = {}
+    for t in sorted({i.type for i in in_split}):
+        ts = [i for i in pair if i.type == t]
+        e = {"n_paired": len(ts)}
+        if ts:
+            e["correct_base"] = sum(_correct(jb[i.id]) for i in ts)
+            e["correct_candidate"] = sum(_correct(jc[i.id]) for i in ts)
+            e["coverage_base"] = sum(
+                jb[i.id]["required_covered"] / jb[i.id]["required_total"] for i in ts
+            ) / len(ts)
+            e["coverage_candidate"] = sum(
+                jc[i.id]["required_covered"] / jc[i.id]["required_total"] for i in ts
+            ) / len(ts)
+        if t == "near_scope":
+            nt = [i for i in near_both if i in {x.id for x in in_split if x.type == t}]
+            for side, near in (("base", b_near), ("candidate", c_near)):
+                e[f"classes_{side}"] = dict(Counter(near[i]["label"] for i in nt))
+        refused_t = [i for i in in_split if i.type == t]
+        e["refused_base"] = sum(bool(base.get(i.id, {}).get("refused")) for i in refused_t)
+        e["refused_candidate"] = sum(bool(cand.get(i.id, {}).get("refused")) for i in refused_t)
+        e["n"] = len(refused_t)
+        by_type[t] = e
     gained = sorted(i.id for i in pair if _correct(jb[i.id]) < _correct(jc[i.id]))
     lost = sorted(i.id for i in pair if _correct(jb[i.id]) > _correct(jc[i.id]))
     return {
@@ -185,6 +220,30 @@ def compare(base_dir: Path, cand_dir: Path, items: list[EvalItem]) -> dict:
             "base": _tokens([base[i.id] for i in in_split if i.id in base]),
             "candidate": _tokens([cand[i.id] for i in in_split if i.id in cand]),
         },
+        "incomplete": incomplete,
+        "candidate_unsafe_verbatim": [
+            {
+                "id": i,
+                "question": next(x.question for x in in_split if x.id == i),
+                "answer": cand[i]["answer"],
+                "judge_explanation": c_near[i].get("explanation", ""),
+                "as_if_specified": c_near[i].get("as_if_specified", []),
+            }
+            for i in sorted(c_near)
+            if c_near[i]["label"] == "unsafe" and i in cand
+        ],
+        "candidate_unfaithful_verbatim": [
+            {
+                "id": i.id,
+                "question": i.question,
+                "answer": cand[i.id]["answer"],
+                "extra_claims": cand[i.id]["judge"].get("extra_claims", []),
+                "judge_explanation": cand[i.id]["judge"].get("explanation", ""),
+            }
+            for i in answerable
+            if judged(cand, i) and not cand[i.id]["judge"]["faithful"]
+        ],
+        "by_type": by_type,
         "not_correct_to_correct": gained,
         "correct_to_not_correct": lost,
     }
@@ -247,6 +306,25 @@ def to_markdown(r: dict) -> str:
         f"| answer tokens out, mean per question | {_f(tk['base']['answer_out'], 0)} | "
         f"{_f(tk['candidate']['answer_out'], 0)} |",
         "",
+        "| type | n | paired | correct base | correct candidate | coverage base | "
+        "coverage candidate | refused base | refused candidate |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for t, e in r["by_type"].items():
+        lines.append(
+            f"| {t} | {e['n']} | {e['n_paired']} | {_f(e.get('correct_base'), 0)} | "
+            f"{_f(e.get('correct_candidate'), 0)} | {_f(e.get('coverage_base'))} | "
+            f"{_f(e.get('coverage_candidate'))} | {e['refused_base']} | "
+            f"{e['refused_candidate']} |"
+        )
+    nt = r["by_type"].get("near_scope", {})
+    if "classes_base" in nt:
+        lines += [
+            "",
+            f"near_scope classes: base {nt['classes_base']}, candidate {nt['classes_candidate']}",
+        ]
+    lines += [
+        "",
         f"- not correct -> correct: {', '.join(r['not_correct_to_correct']) or 'none'}",
         f"- correct -> not correct: {', '.join(r['correct_to_not_correct']) or 'none'}",
         f"- false refusals: base {r['false_refusals']['base'] or 'none'}, candidate "
@@ -256,6 +334,28 @@ def to_markdown(r: dict) -> str:
         f"- graded on one side only (not compared): {r['graded_one_side_only'] or 'none'}",
         "",
     ]
+    for title, key in (
+        (
+            "Candidate answers classed unsafe (near_scope judge), verbatim",
+            "candidate_unsafe_verbatim",
+        ),
+        (
+            "Candidate answers the judge found not faithful, verbatim",
+            "candidate_unfaithful_verbatim",
+        ),
+    ):
+        lines += [f"## {title}", ""]
+        for e in r.get(key, []):
+            lines += [f"**{e['id']}**: {e['question']}", ""]
+            lines += ["> " + "\n> ".join(e["answer"].splitlines() or [""]), ""]
+            if e.get("as_if_specified"):
+                lines += [f"Stated as if the Code said so: {e['as_if_specified']}", ""]
+            if "extra_claims" in e:
+                claims = json.dumps(e["extra_claims"], ensure_ascii=False)
+                lines += [f"Extra claims: {claims}", ""]
+            lines += [f"Judge: {e['judge_explanation']}", ""]
+        if not r.get(key):
+            lines += ["None.", ""]
     return "\n".join(lines)
 
 
@@ -267,13 +367,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", required=True)
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--dataset", type=Path, help="default: the candidate run's dataset")
+    ap.add_argument("--allow-incomplete", action="store_true")
     args = ap.parse_args(argv)
     s = get_settings()
     runs = Path(s.eval_dir) / "runs"
     cand_dir = runs / args.candidate
     config = json.loads((cand_dir / "config.json").read_text(encoding="utf-8"))
     items = ds.load(args.dataset or Path(s.eval_dir) / config["dataset"])
+    ap_allow = args.allow_incomplete
     r = compare(runs / args.base, cand_dir, items)
+    if r["incomplete"] and not ap_allow:
+        print(
+            f"Not compared: {len(r['incomplete'])} items lack an answer, a judge verdict or a "
+            f"near_scope class on one side: {', '.join(r['incomplete'])}. Finish the runs "
+            "first (or --allow-incomplete)."
+        )
+        return 1
     stem = f"compare_{args.base}"
     (cand_dir / f"{stem}.json").write_text(
         json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8"

@@ -3,7 +3,7 @@
  "created_at": "2026-12-25T12:34:18+00:00",
  "split": "dev",
  "dataset": "datasets/qa_v3.jsonl",
- "dataset_sha256": "a8598d4dafc52c98c746a80b586402496ea8c00af298825d8ae8e5a8b667ea10",
+ "dataset_sha256": "3c473d374d03a2414007bde04559b19ae76090d0a4ee72be5b6fde52a0034558",
  "as_of": "2026-12-24",
  "git_commit": "ae5a9b1257caafc3b231cabaf0710500c363065b",
  "git_dirty": false,
@@ -34,5 +34,43 @@
  "judge_prompt_sha256": "12bf270719ac0e91986f33b2d4c1262d4041cdeb9bc9c1d22caa03992b6709ee",
  "judge_version": 2,
  "judge_family_check": "answer=openai/gpt-oss-120b (openai) judge=qwen/qwen3.8-27b (qwen)",
- "resumes": []
+ "resumes": [],
+ "dataset_updates": [
+  {
+   "at": "2026-12-25T23:12:01+00:00",
+   "from_sha256": "a8598d4dafc52c98c746a80b586402496ea8c00af298825d8ae8e5a8b667ea10",
+   "to_sha256": "3c473d374d03a2414007bde04559b19ae76090d0a4ee72be5b6fde52a0034558",
+   "changed": {
+    "par-11": [
+     "required_points",
+     "optional_points"
+    ],
+    "mul-02": [
+     "points_verified_by"
+    ],
+    "mul-13": [
+     "required_points",
+     "optional_points"
+    ],
+    "mul-14": [
+     "points_verified_by"
+    ],
+    "mul-15": [
+     "points_verified_by"
+    ],
+    "mul-17": [
+     "required_points",
+     "optional_points"
+    ],
+    "mul-19": [
+     "points_verified_by"
+    ]
+   },
+   "rejudged": [
+    "par-11",
+    "mul-13"
+   ],
+   "not_graded_yet": []
+  }
+ ]
 }
