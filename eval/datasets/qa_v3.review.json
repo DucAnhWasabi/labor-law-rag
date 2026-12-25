@@ -1,0 +1,794 @@
+{
+ "version": 1,
+ "items": {
+  "dir-01": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-02": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-03": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-04": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-05": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-06": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-07": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-08": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-09": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-10": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-11": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-12": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-13": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-14": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-15": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-16": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-17": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-18": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-19": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-20": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-21": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-22": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-23": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-24": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-25": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-26": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-27": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-28": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-29": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "dir-30": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-01": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-02": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-03": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-04": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-05": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-06": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-07": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-08": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-09": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-10": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-11": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-12": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-13": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-14": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-15": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-16": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-17": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-18": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-19": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "mul-20": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-05": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-06": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-07": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-08": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-09": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-10": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-11": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-12": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-13": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-14": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-15": {
+   "status": "pending",
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 1,
+      "at": "2026-12-25T18:25:13+07:00"
+     }
+    ]
+   },
+   "edited": false,
+   "changed_fields": []
+  },
+  "nsc-16": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 2,
+      "at": "2026-12-25T18:27:05+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-17": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 3,
+      "at": "2026-12-25T18:27:19+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-18": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 4,
+      "at": "2026-12-25T18:27:48+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-19": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 5,
+      "at": "2026-12-25T18:28:07+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-20": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 6,
+      "at": "2026-12-25T18:36:09+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-21": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 7,
+      "at": "2026-12-25T18:36:13+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-22": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 8,
+      "at": "2026-12-25T18:36:21+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-23": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 9,
+      "at": "2026-12-25T18:38:09+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-24": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "partial",
+      "chunks": [
+       "d98-k1",
+       "d102-k3"
+      ],
+      "seq": 10,
+      "at": "2026-12-25T18:45:26+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-25": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 11,
+      "at": "2026-12-25T18:47:26+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-26": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "partial",
+      "chunks": [
+       "d68-k1"
+      ],
+      "seq": 12,
+      "at": "2026-12-25T18:56:23+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-27": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "partial",
+      "chunks": [
+       "d130-k2"
+      ],
+      "seq": 13,
+      "at": "2026-12-25T19:01:36+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-28": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 14,
+      "at": "2026-12-25T19:02:51+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-29": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "partial",
+      "chunks": [
+       "d158"
+      ],
+      "seq": 15,
+      "at": "2026-12-25T19:03:14+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-30": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 16,
+      "at": "2026-12-25T19:09:06+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-31": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 17,
+      "at": "2026-12-25T19:09:11+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-32": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 18,
+      "at": "2026-12-25T19:15:53+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-33": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 19,
+      "at": "2026-12-25T19:18:37+07:00"
+     }
+    ]
+   }
+  },
+  "nsc-34": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": [],
+   "near_review": {
+    "log": [
+     {
+      "value": "no",
+      "chunks": [],
+      "seq": 20,
+      "at": "2026-12-25T19:19:01+07:00"
+     }
+    ]
+   }
+  },
+  "off-01": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "off-02": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "off-03": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "off-04": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "off-05": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "off-06": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-01": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-02": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-03": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-04": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-05": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-06": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-07": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-08": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-09": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-10": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-11": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-12": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-13": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-14": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-15": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-16": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-17": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-18": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-19": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-20": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-21": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-22": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-23": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-24": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-25": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-26": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-27": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-28": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-29": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  },
+  "par-30": {
+   "status": "pending",
+   "edited": false,
+   "changed_fields": []
+  }
+ }
+}
