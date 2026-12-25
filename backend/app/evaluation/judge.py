@@ -253,6 +253,8 @@ class Verdict:
     output_tokens: int
     cached: bool
     judge_version: int = JUDGE_VERSION
+    # What reconcile_points changed in the judge's per-point list (empty: nothing).
+    point_fixes: tuple[str, ...] = ()
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -308,12 +310,43 @@ def build_judge_message(
     )
 
 
-def _check_points(out: JudgeOutput, n_required: int) -> str | None:
-    """Why the per-point verdicts do not match the required points (None if they do)."""
-    got = [p.index for p in out.points]
-    if sorted(got) != list(range(1, n_required + 1)):
-        return f"points {got} do not match the {n_required} required points"
-    return None
+# Lowest first: when the judge gives one point several verdicts, the lowest one counts.
+_POINT_ORDER = {"wrong": 0, "missing": 1, "covered": 2}
+
+
+def reconcile_points(
+    points: list[PointOutput], n_required: int
+) -> tuple[list[PointOutput], list[str]]:
+    """Matches the judge's per-point verdicts to the required points by their index (a
+    general rule, not tied to any question):
+
+    - an index given more than once keeps its lowest verdict (wrong < missing < covered);
+    - an index outside 1..n_required is dropped and logged;
+    - a required index with no verdict is an error (LLMSchemaError, the output retried).
+
+    Returns the verdicts in index order and a note per change made."""
+    fixes: list[str] = []
+    by_index: dict[int, PointOutput] = {}
+    for p in points:
+        if not 1 <= p.index <= n_required:
+            fixes.append(f"dropped point {p.index} (only {n_required} required points)")
+            log.warning("judge gave unknown point %d of %d; dropped", p.index, n_required)
+            continue
+        old = by_index.get(p.index)
+        if old is None:
+            by_index[p.index] = p
+            continue
+        keep = p if _POINT_ORDER[p.status] < _POINT_ORDER[old.status] else old
+        fixes.append(f"point {p.index} given twice ({old.status}, {p.status}); kept {keep.status}")
+        log.warning("judge gave point %d twice; kept the lower verdict", p.index)
+        by_index[p.index] = keep
+    missing = [i for i in range(1, n_required + 1) if i not in by_index]
+    if missing:
+        got = [p.index for p in points]
+        raise LLMSchemaError(
+            f"points {got} do not match the {n_required} required points (missing {missing})"
+        )
+    return [by_index[i] for i in range(1, n_required + 1)], fixes
 
 
 class Judge:
@@ -348,12 +381,12 @@ class Judge:
                 last_error = f"{e.error_count()} validation error(s)"
                 log.warning("judge output fails the schema (attempt %d)", attempt + 1)
                 continue
-            mismatch = _check_points(out, n_required)
-            if mismatch:
-                last_error = mismatch
-                log.warning("judge %s (attempt %d)", mismatch, attempt + 1)
+            try:
+                points, fixes = reconcile_points(out.points, n_required)
+            except LLMSchemaError as e:
+                last_error = str(e)
+                log.warning("judge %s (attempt %d)", e, attempt + 1)
                 continue
-            points = sorted(out.points, key=lambda p: p.index)
             statuses = [p.status for p in points]
             wrong = [e.claim for e in out.extra_claims if e.kind == "wrong"]
             return Verdict(
@@ -373,6 +406,7 @@ class Judge:
                 input_tokens=tokens_in,
                 output_tokens=tokens_out,
                 cached=resp.cached,
+                point_fixes=tuple(fixes),
             )
         raise LLMSchemaError(f"judge output did not match its schema ({last_error})")
 

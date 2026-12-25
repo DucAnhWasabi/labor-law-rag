@@ -206,3 +206,46 @@ def test_quiz_agreement_leaves_answered_refusal_items_out(run_dir) -> None:
     assert set(human.quiz_grades(run_dir)) == {"a"}
     result = human.agreement(run_dir, source="quiz")
     assert result["n_graded"] == 1 and result["correctness"]["agree"] == 1
+
+
+def test_groups_of_a_mixed_sample_leave_answered_refusals_out(tmp_path) -> None:
+    (tmp_path / "human").mkdir()
+    human.sample_path(tmp_path).write_text(
+        json.dumps(
+            {
+                "ids": ["a", "b", "c", "n"],
+                "old_ids": ["a"],
+                "new_ids": ["b", "c", "n"],
+                "answered_refusal_ids": ["n"],
+            }
+        ),
+        "utf-8",
+    )
+    assert human.groups(tmp_path) == {
+        "all": ["a", "b", "c"],
+        "graded before": ["a"],
+        "never graded": ["b", "c"],
+    }
+
+
+def test_agreement_on_a_subset_with_details(run_dir) -> None:
+    (run_dir / "human").mkdir()
+    human.sample_path(run_dir).write_text(json.dumps({"ids": ["a", "b"]}), "utf-8")
+    res = {"refused": False, "faithful": True, "references_match": "yes", "points": ["covered"]}
+    (run_dir / "human" / "quiz_grades.json").write_text(
+        json.dumps(
+            {
+                "items": {
+                    "a": {"result": {**res, "correctness": "correct"}},
+                    "b": {"result": {**res, "correctness": "correct", "extra": "no"}},
+                }
+            }
+        ),
+        "utf-8",
+    )
+    only_b = human.agreement(run_dir, "quiz", ["b"])
+    assert only_b["n_graded"] == 1 and only_b["ids"] == ["b"]
+    d = only_b["disagreements"][0]  # judge said partial for b
+    assert d["id"] == "b" and d["human_detail"]["points"] == ["covered"]
+    md = human.to_markdown(only_b, "r", {"b": "Câu hỏi b?"}, "never graded")
+    assert "question: Câu hỏi b?" in md and "(never graded)" in md

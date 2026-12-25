@@ -171,3 +171,49 @@ def test_judge_message_marks_references_that_do_not_exist() -> None:
     assert "khoản 9 Điều 25: KHÔNG TỒN TẠI" in msg
     assert "(không trích dẫn khoản nào)" in msg
     assert "<khoan_dua_cho_he_thong>\n(không có khoản nào)" in msg
+
+
+def _pt(index: int, status: str) -> jg.PointOutput:
+    return jg.PointOutput(index=index, status=status, note="-")
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        (["covered", "missing"], "missing"),
+        (["missing", "covered"], "missing"),
+        (["covered", "wrong"], "wrong"),
+        (["missing", "wrong"], "wrong"),
+        (["covered", "covered"], "covered"),
+    ],
+)
+def test_duplicate_point_keeps_the_lowest_verdict(given, kept) -> None:
+    points, fixes = jg.reconcile_points([_pt(1, s) for s in given], 1)
+    assert [p.status for p in points] == [kept] and len(fixes) == 1
+
+
+def test_unknown_point_is_dropped_and_logged(caplog) -> None:
+    points, fixes = jg.reconcile_points([_pt(1, "covered"), _pt(2, "missing")], 1)
+    assert [(p.index, p.status) for p in points] == [(1, "covered")]
+    assert fixes == ["dropped point 2 (only 1 required points)"]
+    assert "unknown point 2" in caplog.text
+    points, _ = jg.reconcile_points([_pt(0, "wrong"), _pt(1, "covered")], 1)
+    assert [p.index for p in points] == [1]
+
+
+def test_missing_point_is_still_an_error() -> None:
+    with pytest.raises(LLMSchemaError, match=r"missing \[2\]"):
+        jg.reconcile_points([_pt(1, "covered"), _pt(3, "covered")], 2)
+
+
+def test_exact_points_are_unchanged_and_ordered() -> None:
+    points, fixes = jg.reconcile_points([_pt(2, "missing"), _pt(1, "covered")], 2)
+    assert [(p.index, p.status) for p in points] == [(1, "covered"), (2, "missing")]
+    assert fixes == []
+
+
+def test_grade_uses_the_reconciled_points() -> None:
+    v = jg.Judge(Scripted([json.dumps(_out(["covered", "missing"]))])).grade("msg", 1)
+    assert v.correctness == "correct" and v.required_total == 1
+    assert v.point_fixes == ("dropped point 2 (only 1 required points)",)
+    assert v.as_dict()["point_fixes"] == v.point_fixes

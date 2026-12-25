@@ -256,15 +256,18 @@ def quiz_grades(run_dir: Path) -> dict[str, dict]:
     }
 
 
-def agreement(run_dir: Path, source: str = "grades") -> dict:
+def agreement(run_dir: Path, source: str = "grades", ids: Sequence[str] | None = None) -> dict:
+    """`ids`: compare only these sampled items (default: the whole sample)."""
     sample = load_sample(run_dir)
+    ids = list(sample["ids"] if ids is None else ids)
     grades = load_grades(run_dir) if source == "grades" else quiz_grades(run_dir)
     recs = judged(report.load_records(Path(run_dir) / "results.jsonl"))
-    graded = [i for i in sample["ids"] if i in grades and i in recs]
-    missing = [i for i in sample["ids"] if i not in grades]
+    graded = [i for i in ids if i in grades and i in recs]
+    missing = [i for i in ids if i not in grades]
     out: dict = {
         "source": source,
-        "n_sample": len(sample["ids"]),
+        "ids": ids,
+        "n_sample": len(ids),
         "n_graded": len(graded),
         "missing": missing,
     }
@@ -298,6 +301,13 @@ def agreement(run_dir: Path, source: str = "grades") -> dict:
             },
             "human_note": grades[i].get("note", ""),
             "judge_explanation": recs[i]["judge"].get("explanation", ""),
+            "human_detail": {
+                k: grades[i][k] for k in ("points", "extra", "extra_sentences") if k in grades[i]
+            },
+            "judge_detail": {
+                "points": [p.get("status") for p in recs[i]["judge"].get("points", [])],
+                "extra_claims": recs[i]["judge"].get("extra_claims", []),
+            },
         }
         for i in graded
         if any(differs(i, k) for k in CRITERIA)
@@ -311,11 +321,26 @@ def _num(x: float | None, pct: bool = False) -> str:
     return f"{x:.0%}" if pct else f"{x:.2f}"
 
 
-def to_markdown(result: dict, run_id: str) -> str:
+def groups(run_dir: Path) -> dict[str, list[str]]:
+    """Answered items of a mixed sample, by group; answered refusal items (no judge
+    verdict) are left out. A plain sample has one group, "all"."""
+    sample = load_sample(run_dir)
+    out_ = set(sample.get("answered_refusal_ids", []))
+    g = {"all": [i for i in sample["ids"] if i not in out_]}
+    if "old_ids" in sample:
+        g["graded before"] = [i for i in sample["old_ids"] if i not in out_]
+        g["never graded"] = [i for i in sample["new_ids"] if i not in out_]
+    return g
+
+
+def to_markdown(
+    result: dict, run_id: str, questions: dict[str, str] | None = None, title: str = ""
+) -> str:
     quiz = result.get("source") == "quiz"
     src = "quiz_grades.json" if quiz else "grades.json"
+    questions = questions or {}
     lines = [
-        f"# Human vs judge agreement: {run_id}",
+        f"# Human vs judge agreement: {run_id}" + (f" ({title})" if title else ""),
         "",
         "Produced by `python -m app.evaluation.human agreement --run-id "
         f"{run_id}{' --source quiz' if quiz else ''}` from `human/{src}` (blind human "
@@ -343,13 +368,21 @@ def to_markdown(result: dict, run_id: str) -> str:
     lines += ["", "## Disagreements", ""]
     for d in result["disagreements"]:
         diffs = ", ".join(
-            f"{k}: human={v['human']} judge={v['judge']}"
-            for k, v in d.items()
-            if isinstance(v, dict)
+            f"{k}: human={v['human']} judge={v['judge']}" for k, v in d.items() if k in CRITERIA
         )
         lines.append(f"- **{d['id']}**: {diffs}")
+        if d["id"] in questions:
+            lines.append(f"  - question: {questions[d['id']]}")
         if d["human_note"]:
             lines.append(f"  - human note: {d['human_note']}")
+        hd, jd = d.get("human_detail", {}), d.get("judge_detail", {})
+        if hd.get("points") is not None:
+            lines.append(f"  - points, human: {hd['points']}; judge: {jd.get('points')}")
+        if hd.get("extra") is not None:
+            sents = " / ".join(hd.get("extra_sentences") or []) or "-"
+            lines.append(f"  - extra, human: {hd['extra']} ({sents})")
+        for c in jd.get("extra_claims") or []:
+            lines.append(f"  - judge extra claim ({c.get('kind')}): {c.get('claim')}")
         lines.append(f"  - judge: {d['judge_explanation']}")
     return "\n".join(lines) + "\n"
 
@@ -382,10 +415,26 @@ def main(argv: list[str] | None = None) -> int:
         data = export(run_dir, args.n, args.seed, args.refusals)
         print(f"{data['n']} of {data['candidates']} judged answers -> {sample_path(run_dir)}")
         return 0
-    result = agreement(run_dir, args.source)
     stem = "agreement" if args.source == "grades" else "agreement_quiz"
+    config_path = run_dir / "config.json"
+    questions: dict[str, str] = {}
+    if config_path.exists():
+        dataset = get_settings().eval_dir / json.loads(config_path.read_text("utf-8"))["dataset"]
+        if dataset.exists():
+            questions = {i.id: i.question for i in ds.load(dataset)}
+    if args.source == "quiz" and "old_ids" in load_sample(run_dir):
+        result = {name: agreement(run_dir, "quiz", ids) for name, ids in groups(run_dir).items()}
+        _write_json(human_dir(run_dir) / f"{stem}.json", result)
+        md = "\n".join(
+            to_markdown(r, args.run_id, questions, f"{name}, {len(r['ids'])} answers")
+            for name, r in result.items()
+        )
+        ds.write_atomic(human_dir(run_dir) / f"{stem}.md", md)
+        print(md)
+        return 0
+    result = agreement(run_dir, args.source)
     _write_json(human_dir(run_dir) / f"{stem}.json", result)
-    md = to_markdown(result, args.run_id)
+    md = to_markdown(result, args.run_id, questions)
     ds.write_atomic(human_dir(run_dir) / f"{stem}.md", md)
     print(md)
     return 0
