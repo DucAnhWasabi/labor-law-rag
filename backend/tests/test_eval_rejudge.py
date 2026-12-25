@@ -107,3 +107,38 @@ def test_refuses_a_wrong_old_file_or_other_changes(run, tmp_path) -> None:
     ds.save(new, [replace(a, question="Khác?"), b])
     with pytest.raises(rj.RejudgeError, match="other than the points"):
         rj.rejudge_run(run_dir, old, new, _Runner(), log=lambda *_: None)
+
+
+def test_judge_upgrade_regrades_only_answers_not_fully_correct(run) -> None:
+    run_dir, old, _new = run
+    # a was graded partial, b correct (v2)
+    lines = (run_dir / "results.jsonl").read_text("utf-8").splitlines()
+    recs = [json.loads(x) for x in lines]
+    recs[1]["judge"] = {"correctness": "correct", "judge_version": 2}
+    (run_dir / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), "utf-8")
+    config = json.loads((run_dir / "config.json").read_text("utf-8"))
+    config.update(judge_prompt_sha256="v2sha", judge_version=2)
+    (run_dir / "config.json").write_text(json.dumps(config), "utf-8")
+    runner = _Runner()
+    out = rj.upgrade_judge(run_dir, ds.load(old), runner, "v3sha", 3, log=lambda *_: None)
+    assert out == "done" and [c[0] for c in runner.calls] == ["a"]
+    last = report.last_records(report.load_records(run_dir / "results.jsonl"))
+    assert "v2 -> v3" in last["a"]["rejudged"]["reason"]
+    assert last["b"]["judge"]["correctness"] == "correct" and "rejudged" not in last["b"]
+    config = json.loads((run_dir / "config.json").read_text("utf-8"))
+    assert (config["judge_prompt_sha256"], config["judge_version"]) == ("v3sha", 3)
+    upd = config["judge_updates"][0]
+    assert (upd["rejudged"], upd["kept_fully_correct"]) == (["a"], ["b"])
+    again = _Runner()
+    rj.upgrade_judge(run_dir, ds.load(old), again, "v3sha", 3, log=lambda *_: None)
+    assert again.calls == []
+
+
+def test_judge_upgrade_quota_keeps_the_old_prompt(run) -> None:
+    run_dir, old, _new = run
+    config = json.loads((run_dir / "config.json").read_text("utf-8"))
+    config.update(judge_prompt_sha256="v2sha", judge_version=2)
+    (run_dir / "config.json").write_text(json.dumps(config), "utf-8")
+    out = rj.upgrade_judge(run_dir, ds.load(old), _Runner(quota=True), "v3sha", 3, log=print)
+    assert out == "quota"
+    assert json.loads((run_dir / "config.json").read_text("utf-8"))["judge_version"] == 2

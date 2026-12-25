@@ -91,7 +91,7 @@ def test_grade_retries_one_bad_output_and_sums_tokens() -> None:
     llm = Scripted(["not json", json.dumps(GOOD)])
     v = jg.Judge(llm).grade("msg", 1)
     assert v.correctness == "correct" and v.faithful and v.references_match == "yes"
-    assert (v.required_covered, v.required_total, v.judge_version) == (1, 1, 2)
+    assert (v.required_covered, v.required_total, v.judge_version) == (1, 1, 3)
     assert (v.input_tokens, v.output_tokens, llm.calls) == (60, 14, 2)
 
 
@@ -217,3 +217,10 @@ def test_grade_uses_the_reconciled_points() -> None:
     assert v.correctness == "correct" and v.required_total == 1
     assert v.point_fixes == ("dropped point 2 (only 1 required points)",)
     assert v.as_dict()["point_fixes"] == v.point_fixes
+
+
+def test_judge_v3_is_v2_plus_one_rule_only() -> None:
+    assert jg.JUDGE_VERSION == 3
+    assert jg.JUDGE_SYSTEM_PROMPT.startswith(jg.JUDGE_SYSTEM_PROMPT_V2)
+    added = jg.JUDGE_SYSTEM_PROMPT[len(jg.JUDGE_SYSTEM_PROMPT_V2) :]
+    assert added == jg.JUDGE_RULE_V3 and "câu hỏi đã nêu" in added

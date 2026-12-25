@@ -61,7 +61,7 @@ def test_step_two_extra_information(extra, points, faithful, expected) -> None:
 def test_no_references_question_and_refusal() -> None:
     r = qg.compute(False, 2, _answers(["covered", "missing"]))
     assert "references_match" not in r  # checked by code, not asked
-    assert r["point_sentences"] == [0, None]
+    assert r["point_sentences"] == [[0], []]
     assert qg.compute(True, 0, [{"step": "refusal", "value": "no"}]) == {
         "refused": True,
         "refusal_correct": "no",
@@ -86,7 +86,7 @@ def test_saved_at_once_back_and_restart(tmp_path) -> None:
     saved = json.loads(qg.path_of(tmp_path).read_text(encoding="utf-8"))
     assert saved["version"] == 2
     assert saved["items"]["x"]["answers"][0]["value"] == "covered"  # on disk already
-    assert saved["items"]["x"]["answers"][0]["sentence"] == 2
+    assert saved["items"]["x"]["answers"][0]["sentences"] == [2]
     result = g.answer("x", False, 1, "extra", "no")
     assert result["correctness"] == "correct"
     g.answer("r", True, 0, "refusal", "yes")
@@ -145,16 +145,16 @@ def test_answered_refusal_item_has_one_question(tmp_path, value) -> None:
 
 def test_a_point_is_a_clicked_sentence_or_not_mentioned(tmp_path) -> None:
     g = qg.QuizGrades(tmp_path, clock=lambda: T0)
-    with pytest.raises(qg.QuizError, match="Bấm vào câu văn"):
+    with pytest.raises(qg.QuizError, match="Chọn câu văn"):
         g.answer("x", False, 2, "point", "covered", idx=0)  # no sentence clicked
-    with pytest.raises(qg.QuizError, match="Bấm vào câu văn"):
+    with pytest.raises(qg.QuizError, match="Chọn câu văn"):
         g.answer("x", False, 2, "point", "wrong", idx=0, sentence=True)
     with pytest.raises(qg.QuizError, match="Không nhắc"):
         g.answer("x", False, 2, "point", "missing", idx=0, sentence=1)
     g.answer("x", False, 2, "point", "incomplete", idx=0, sentence=1)
     g.answer("x", False, 2, "point", "missing", idx=1)
     r = g.answer("x", False, 2, "extra", "no")
-    assert r["points"] == ["incomplete", "missing"] and r["point_sentences"] == [1, None]
+    assert r["points"] == ["incomplete", "missing"] and r["point_sentences"] == [[1], []]
     assert r["correctness"] == "partial"
 
 
@@ -187,3 +187,15 @@ def test_format_1_files_are_read_only(tmp_path) -> None:
     p.write_text('{"version": 1, "items": {}}', encoding="utf-8")
     with pytest.raises(qg.QuizError, match="định dạng 1"):
         qg.QuizGrades(tmp_path).answer("r", True, 0, "refusal", "yes")
+
+
+def test_a_point_may_name_several_sentences(tmp_path) -> None:
+    g = qg.QuizGrades(tmp_path)
+    g.answer("x", False, 1, "point", "covered", idx=0, sentences=[2, 0, 2])
+    assert g.answers("x")[0]["sentences"] == [0, 2]
+    with pytest.raises(qg.QuizError):
+        qg.QuizGrades(tmp_path).answer("y", False, 1, "point", "covered", idx=0, sentences=[])
+    r = g.answer("x", False, 1, "extra", "no")
+    assert r["point_sentences"] == [[0, 2]]
+    old = {"step": "point", "idx": 0, "value": "covered", "sentence": 1}
+    assert qg.sentences_of(old) == [1]  # answers saved with one sentence still read

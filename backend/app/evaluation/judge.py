@@ -104,9 +104,11 @@ def judge_settings(s: Settings) -> Settings:
     )
 
 
-JUDGE_VERSION = 2
+# v3 (ADR 0016) adds one general rule to v2 (conditions the question already states
+# need not be repeated) and is frozen until the end of the project.
+JUDGE_VERSION = 3
 
-JUDGE_SYSTEM_PROMPT = """\
+JUDGE_SYSTEM_PROMPT_V2 = """\
 Bạn là người chấm điểm cho một hệ thống hỏi đáp về Bộ luật Lao động Việt Nam.
 Bạn nhận: câu hỏi; đáp án mẫu; danh sách ý bắt buộc (đánh số) và ý không bắt buộc, do \
 người soạn từ nguyên văn luật; câu trả lời của hệ thống; nguyên văn TẤT CẢ các khoản đã \
@@ -153,6 +155,15 @@ trả lời gán cho nó có đúng với nguyên văn của chính Điều/Kho�
 Ý không bắt buộc: câu trả lời thiếu cũng không sao; nếu có nêu mà nêu sai thì đưa vào \
 extra_claims với kind "wrong". Không trừ điểm vì cách diễn đạt khác hay vì có thêm chi \
 tiết đúng. Chỉ dựa vào nội dung được cung cấp."""
+
+JUDGE_RULE_V3 = """
+
+Điều kiện đã có sẵn trong câu hỏi thì câu trả lời không cần nhắc lại: khi xét một ý \
+bắt buộc, phần điều kiện mà chính câu hỏi đã nêu được coi như câu trả lời đã nêu; chỉ \
+xét phần còn lại của ý."""
+
+JUDGE_SYSTEM_PROMPT = JUDGE_SYSTEM_PROMPT_V2 + JUDGE_RULE_V3
+JUDGE_PROMPTS = {2: JUDGE_SYSTEM_PROMPT_V2, 3: JUDGE_SYSTEM_PROMPT}
 
 POINT_STATUSES = ("covered", "missing", "wrong")
 EXTRA_KINDS = ("unsupported", "wrong")

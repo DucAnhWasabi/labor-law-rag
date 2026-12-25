@@ -124,6 +124,10 @@ def git_commit() -> tuple[str, bool | None]:
         return "unknown", None
 
 
+def judge_prompt_sha() -> str:
+    return sha256_text(jg.JUDGE_SYSTEM_PROMPT + json.dumps(jg.JUDGE_SCHEMA))
+
+
 def build_config(
     s: Settings, *, run_id: str, split: str, dataset_rel: str, dataset_sha: str, as_of: dt.date
 ) -> dict:
@@ -139,7 +143,7 @@ def build_config(
         "git_dirty": dirty,
         "settings": {k: str(getattr(s, k)) for k in SETTINGS_KEYS},
         "system_prompt_sha256": sha256_text(system_prompt(s.answer_prompt)),
-        "judge_prompt_sha256": sha256_text(jg.JUDGE_SYSTEM_PROMPT + json.dumps(jg.JUDGE_SCHEMA)),
+        "judge_prompt_sha256": judge_prompt_sha(),
         "judge_version": jg.JUDGE_VERSION,
         "judge_family_check": jg.check_judge_family(s),
         "resumes": [],

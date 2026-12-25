@@ -109,6 +109,7 @@ def compute(run_dir: Path, items: dict) -> dict:
         sents = qg.split_sentences(rec["answer"])
         for n, (hv, jp) in enumerate(zip(g["points"], j["points"], strict=True)):
             s = g["point_sentences"][n]
+            chosen = s if isinstance(s, list) else ([] if s is None else [s])
             points_rows.append(
                 {
                     "id": item_id,
@@ -116,7 +117,7 @@ def compute(run_dir: Path, items: dict) -> dict:
                     "question": item.question,
                     "point": item.required_points[n],
                     "human": hv,
-                    "human_sentence": sents[s] if s is not None and s < len(sents) else None,
+                    "human_sentence": " ".join(sents[x] for x in chosen if x < len(sents)) or None,
                     "judge": jp["status"],
                     "judge_note": jp.get("note", ""),
                 }

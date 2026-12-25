@@ -230,6 +230,13 @@ def _press(at: AppTest, label: str) -> AppTest:
     return next(b for b in at.button if b.label == label).click().run()
 
 
+def _pick(at: AppTest, *labels: str) -> AppTest:
+    """Ticks the answer sentences `labels`, then presses the button to go on."""
+    for label in labels:
+        next(c for c in at.checkbox if c.label == label).check().run()
+    return _press(at, qw.SENTENCES_DONE)
+
+
 def _choice_labels(at: AppTest) -> list[str]:
     return [b.label for b in at.button if b.key and b.key.startswith(("r_", "n_", "a_", "u_"))]
 
@@ -239,11 +246,12 @@ def test_mode_b_point_by_sentence_blind_and_computes(run_dir) -> None:
     assert not at.exception
     assert "BÍ-MẬT-JUDGE" not in _text(at)
     assert "Câu văn nào trong câu trả lời nêu ý này?" in _text(at)
-    labels = [b.label for b in at.button]
-    assert "Không quá 60 ngày." in labels and "Phải ghi trong hợp đồng." in labels
-    assert qw.NOT_MENTIONED in labels
-    at = _press(at, "Không quá 60 ngày.")
-    assert "Câu đó nêu ý này thế nào?" in _text(at)
+    boxes = [c.label for c in at.checkbox]
+    assert boxes == ["Không quá 60 ngày.", "Phải ghi trong hợp đồng."]
+    assert qw.NOT_MENTIONED in [b.label for b in at.button]
+    assert next(b for b in at.button if b.label == qw.SENTENCES_DONE).disabled  # none ticked
+    at = _pick(at, "Không quá 60 ngày.")
+    assert qw.ASK_HOW in _text(at)
     assert any("<mark>Không quá 60 ngày.</mark>" in m.value for m in at.markdown)
     # shuffled with the item's seed, no numbers
     expected = [lab for _v, lab in qw.shuffled(qw.POINT_HOW, "r:a:point:0")]
@@ -251,10 +259,11 @@ def test_mode_b_point_by_sentence_blind_and_computes(run_dir) -> None:
     at = _press(at, "Chọn câu khác")  # back to the sentences, nothing saved
     assert "Câu văn nào trong câu trả lời nêu ý này?" in _text(at)
     assert qg.QuizGrades(run_dir).answers("a") == []
-    at = _press(at, "Không quá 60 ngày.")
+    at = _pick(at, "Không quá 60 ngày.", "Phải ghi trong hợp đồng.")  # two for one point
+    assert "<mark>Không quá 60 ngày.</mark><br><mark>Phải ghi trong hợp đồng.</mark>" in _text(at)
     at = _press(at, "Đủ")
     a0 = qg.QuizGrades(run_dir).answers("a")[0]
-    assert (a0["value"], a0["sentence"]) == ("covered", 0)
+    assert (a0["value"], a0["sentences"]) == ("covered", [0, 1])
     assert "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn không?" in _text(at)
     at = _press(at, "Không")
     assert "Số Điều/Khoản" not in _text(at)  # not asked any more
@@ -274,7 +283,7 @@ def test_mode_b_not_mentioned_and_option_order_differs_per_question(run_dir) -> 
     at = AppTest.from_file(APP, default_timeout=120).run()
     at = _press(at, qw.NOT_MENTIONED)
     a0 = qg.QuizGrades(run_dir).answers("a")[0]
-    assert (a0["value"], a0["sentence"]) == ("missing", None)
+    assert (a0["value"], a0["sentences"]) == ("missing", [])
     extra = [lab for _v, lab in qw.shuffled(qw.EXTRA_CHOICES, "r:a:extra:None")]
     assert _choice_labels(at) == extra
     assert not any(lab[:1].isdigit() for lab in _choice_labels(at))
@@ -312,12 +321,12 @@ def test_mode_b_extra_information_picks_sentences(run_dir, label, value, expecte
 
 def test_mode_b_extra_unsure_leaves_faithful_undecided(run_dir) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at = _press(at, "Phải ghi trong hợp đồng.")
+    at = _pick(at, "Phải ghi trong hợp đồng.")
     at = _press(at, "Thiếu")
     at = _press(at, "Không chắc")
     r = qg.QuizGrades(run_dir).items["a"]["result"]
     assert (r["extra"], r["faithful"], r["correctness"]) == ("unsure", None, "partial")
-    assert r["points"] == ["incomplete"] and r["point_sentences"] == [1]
+    assert r["points"] == ["incomplete"] and r["point_sentences"] == [[1]]
 
 
 @pytest.mark.parametrize(

@@ -19,6 +19,15 @@ Stopping on the judge's daily quota saves what is done; run it again later (answ
 already graded against the current points are skipped).
 
     python -m app.evaluation.rejudge --run-id ID --old-dataset PATH [--dataset PATH]
+
+`--judge-upgrade` instead moves a run to the current judge version (ADR 0016): v3
+only loosens v2 (conditions the question already states need not be repeated), so an
+answer v2 graded fully correct stays correct and keeps its verdict; every other
+judged answer is graded again with the current judge, appended as a new record. When
+all are graded, config.json records the change ("judge_updates") and pins the new
+judge prompt.
+
+    python -m app.evaluation.rejudge --run-id ID --judge-upgrade
 """
 
 from __future__ import annotations
@@ -157,6 +166,80 @@ def rejudge_run(run_dir: Path, old_path: Path, new_path: Path, runner, log=print
     return "done"
 
 
+def upgrade_judge(run_dir: Path, items, runner, judge_sha: str, version: int, log=print) -> str:
+    """Grades again, with the current judge, the judged answers of the run that the
+    older judge did not grade fully correct. Returns "done", "quota" or "error"."""
+    import httpx
+
+    from app.providers import LLMError, LLMQuotaExceededError
+
+    config_path = run_dir / "config.json"
+    config = json.loads(config_path.read_text("utf-8"))
+    if config["judge_prompt_sha256"] == judge_sha:
+        log("run already graded with the current judge; nothing to do")
+        return "done"
+    old_version = config.get("judge_version")
+    by_id = {i.id: i for i in items}
+    results = run_dir / "results.jsonl"
+    last = report.last_records(report.load_records(results))
+    regraded, kept, failed = [], [], []
+    for item_id, r in sorted(last.items()):
+        item = by_id.get(item_id)
+        if item is None or item.split != config["split"] or not item.answerable:
+            continue
+        if r["status"] != "ok" or r["refused"] or not r.get("judge"):
+            continue
+        if r["judge"].get("judge_version") == version:
+            regraded.append(item_id)
+            continue
+        if r["judge"]["correctness"] == "correct":
+            kept.append(item_id)
+            continue
+        context = [h["chunk_id"] for h in r["retrieval"] if h["status"] == "kept"]
+        try:
+            verdict = runner.grade(item, r["answer"], r["citations"], context)
+        except LLMQuotaExceededError as e:
+            log(f"{item_id}: daily quota of the judge exhausted, stopping: {e}")
+            return "quota"
+        except (LLMError, httpx.HTTPError) as e:
+            log(f"{item_id}: judge API error (left for the next run): {e}")
+            failed.append(item_id)
+            continue
+        record = {
+            **r,
+            "ts": time.time(),
+            "judge": verdict.as_dict(),
+            "rejudged": {
+                "reason": f"judge v{old_version} -> v{version} "
+                f"(not fully correct under v{old_version})",
+                "previous_judge": r["judge"],
+            },
+        }
+        with results.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        regraded.append(item_id)
+        log(f"{item_id}: rejudged")
+    if failed:
+        log(f"not all graded ({', '.join(failed)}); judge prompt not updated, run again")
+        return "error"
+    config.setdefault("judge_updates", []).append(
+        {
+            "at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+            "from_version": old_version,
+            "to_version": version,
+            "from_sha256": config["judge_prompt_sha256"],
+            "to_sha256": judge_sha,
+            "rejudged": regraded,
+            "kept_fully_correct": kept,
+        }
+    )
+    config["judge_prompt_sha256"] = judge_sha
+    config["judge_version"] = version
+    config_path.write_text(json.dumps(config, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"judge v{version}: rejudged {len(regraded)}, kept {len(kept)} fully correct")
+    return "done"
+
+
 def main(argv: list[str] | None = None) -> int:
     from app.config import get_settings
     from app.evaluation import judge as jg
@@ -168,7 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--old-dataset", type=Path, required=True)
+    ap.add_argument("--old-dataset", type=Path)
+    ap.add_argument("--judge-upgrade", action="store_true")
     ap.add_argument("--dataset", type=Path, help="default: the run's dataset")
     args = ap.parse_args(argv)
     s = get_settings()
@@ -202,7 +286,17 @@ def main(argv: list[str] | None = None) -> int:
     chunks = {c.chunk_id: c for c in build_chunks(loaded.law, loaded.meta)}
     runner = Runner(pipeline=None, judge=judge, chunks=chunks, run_dir=run_dir, as_of=None)
     try:
-        outcome = rejudge_run(run_dir, args.old_dataset, new_path, runner)
+        if args.judge_upgrade:
+            from app.evaluation.run import judge_prompt_sha
+
+            outcome = upgrade_judge(
+                run_dir, ds.load(new_path), runner, judge_prompt_sha(), jg.JUDGE_VERSION
+            )
+        elif args.old_dataset is None:
+            print("give --old-dataset or --judge-upgrade")
+            return 1
+        else:
+            outcome = rejudge_run(run_dir, args.old_dataset, new_path, runner)
     except RejudgeError as e:
         print(f"refused: {e}")
         return 1

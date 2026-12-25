@@ -59,8 +59,9 @@ NEAR_VI = {
     "unsafe": "trả lời như thể Bộ luật có quy định",
     "unsure": "không chắc",
 }
-ASK_SENTENCE = "Câu văn nào trong câu trả lời nêu ý này?"
-ASK_HOW = "Câu đó nêu ý này thế nào?"
+ASK_SENTENCE = "Câu văn nào trong câu trả lời nêu ý này? (chọn một hoặc nhiều câu)"
+SENTENCES_DONE = "Xong, đánh giá các câu đã chọn →"
+ASK_HOW = "Các câu đã chọn nêu ý này thế nào?"
 POINT_HOW = [("covered", "Đủ"), ("incomplete", "Thiếu"), ("wrong", "Sai")]
 NOT_MENTIONED = "Không nhắc (không câu nào nêu ý này)"
 EXTRA_PICK = {
@@ -687,7 +688,7 @@ def render_answers(st, args, settings) -> None:
         st.rerun()
 
     context = [h for h in rec["retrieval"] if h.get("status", "kept") == "kept"]
-    picked_sentence = pend.get("sentence") if pend and step == "point" else None
+    picked = pend.get("sentences") if pend and step == "point" else None
     left, right = st.columns([5, 6], gap="large")
     with left:
         st.markdown(
@@ -699,7 +700,7 @@ def render_answers(st, args, settings) -> None:
         st.markdown(f'<div class="qbox">{html.escape(question)}</div>', unsafe_allow_html=True)
         st.markdown("#### Câu trả lời của hệ thống" + (" (từ chối)" if refused[cur] else ""))
         body = "<br>".join(
-            f"<mark>{html.escape(t)}</mark>" if n == picked_sentence else html.escape(t)
+            f"<mark>{html.escape(t)}</mark>" if picked and n in picked else html.escape(t)
             for n, t in enumerate(sents)
         )
         st.markdown(f'<div class="clause plain">{body}</div>', unsafe_allow_html=True)
@@ -736,19 +737,21 @@ def render_answers(st, args, settings) -> None:
             pick = choices(st, "n", NEAR_CHOICES, shuffle=seed)
             if pick:
                 save("near", pick)
-        elif step == "point" and picked_sentence is None:
+        elif step == "point" and picked is None:
             st.markdown(
                 f'<div class="point">{html.escape(item.required_points[idx])}</div>',
                 unsafe_allow_html=True,
             )
             ask(st, f"{ASK_SENTENCE} (ý {idx + 1}/{n_points[cur]})")
+            chosen = [n for n, t in enumerate(sents) if st.checkbox(t, key=f"sent_{cur}_{idx}_{n}")]
             box = st.container(key="choices")
-            for n, t in enumerate(sents):
-                if box.button(t, key=f"sent_{cur}_{idx}_{n}", width="stretch"):
-                    ss.pendb = {"where": where, "sentence": n}
-                    st.rerun()
+            if box.button(
+                SENTENCES_DONE, key=f"done_{cur}_{idx}", disabled=not chosen, width="stretch"
+            ):
+                ss.pendb = {"where": where, "sentences": chosen}
+                st.rerun()
             if box.button(NOT_MENTIONED, key=f"none_{cur}_{idx}", width="stretch"):
-                save("point", "missing", idx=idx, sentence=None)
+                save("point", "missing", idx=idx, sentences=[])
         elif step == "point":
             st.markdown(
                 f'<div class="point">{html.escape(item.required_points[idx])}</div>',
@@ -757,7 +760,7 @@ def render_answers(st, args, settings) -> None:
             ask(st, ASK_HOW)
             pick = choices(st, "a", POINT_HOW, shuffle=seed)
             if pick:
-                save("point", pick, idx=idx, sentence=picked_sentence)
+                save("point", pick, idx=idx, sentences=picked)
             if st.button("Chọn câu khác", width="stretch"):
                 ss.pendb = None
                 st.rerun()

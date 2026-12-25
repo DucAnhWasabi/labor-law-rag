@@ -119,7 +119,7 @@ def compute(refused: bool, n_points: int, answers: list[dict], near: bool = Fals
     return {
         "refused": False,
         "points": points,
-        "point_sentences": [got[("point", i)].get("sentence") for i in range(n_points)],
+        "point_sentences": [sentences_of(got[("point", i)]) for i in range(n_points)],
         "correctness": correctness_of([_AS_STATUS[p] for p in points], wrong),
         "required_covered": points.count("covered"),
         "required_total": n_points,
@@ -137,16 +137,31 @@ _ALLOWED = {
 }
 
 
+def sentences_of(entry: dict) -> list[int]:
+    """The sentences a point answer names: "sentences" (one or more), or the single
+    "sentence" of answers saved before several could be chosen."""
+    if entry.get("sentences") is not None:
+        return list(entry["sentences"])
+    return [] if entry.get("sentence") is None else [entry["sentence"]]
+
+
 def _check_point(value: str, extra: dict) -> None:
-    """A point is either a clicked sentence with covered / incomplete / wrong, or
-    "Không nhắc" (missing, no sentence)."""
-    sentence = extra.get("sentence")
+    """A point is either one or more chosen sentences with covered / incomplete /
+    wrong, or "Không nhắc" (missing, no sentence). Normalizes `extra` to "sentences"."""
+    if "sentence" in extra and "sentences" not in extra:
+        s = extra.pop("sentence")
+        extra["sentences"] = None if s is None else [s]
+    chosen = extra.get("sentences")
     if value == "missing":
-        if sentence is not None:
+        if chosen:
             raise QuizError("“Không nhắc” không đi kèm câu văn nào.")
+        extra["sentences"] = []
         return
-    if not isinstance(sentence, int) or isinstance(sentence, bool) or sentence < 0:
-        raise QuizError("Bấm vào câu văn nêu ý này trước, rồi chọn đủ / thiếu / sai.")
+    ok = isinstance(chosen, list) and chosen
+    ok = ok and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in chosen)
+    if not ok:
+        raise QuizError("Chọn câu văn nêu ý này trước, rồi chọn đủ / thiếu / sai.")
+    extra["sentences"] = sorted(set(chosen))
 
 
 # ----- the file -----------------------------------------------------------------------
@@ -227,7 +242,6 @@ class QuizGrades:
             raise QuizError(f"{step}: giá trị phải là một trong {_ALLOWED[step]}")
         if step == "point":
             _check_point(value, extra)
-            extra.setdefault("sentence", None)
         if step == "extra" and value in _NEEDS_SENTENCES and not extra.get("sentences"):
             raise QuizError("Chọn ít nhất một câu có vấn đề.")
         entry = {"step": step, "value": value, "seq": self._seq(), "at": self.clock(), **extra}
