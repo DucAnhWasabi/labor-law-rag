@@ -1,13 +1,16 @@
 """Question-by-question review pages (Streamlit, local only): one short question per
-screen, big buttons, each answer saved at once, a "back" button. Modes A and C number
-the options and take keys 1-4; mode B shuffles the options per question and has no
-keyboard shortcuts, so a run of identical key presses does not grade anything.
+screen, big buttons, each answer saved at once, a "back" button. Mode C numbers the
+options and takes keys 1-4; modes A and B shuffle the options per question and have no
+keyboard shortcuts, so a run of identical key presses does not review anything.
 
-    python -m app.evaluation.quiz_web points [--dataset PATH]       # mode A, port 8503
+    python -m app.evaluation.quiz_web points [--dataset PATH] [--reopened]   # mode A, 8503
     python -m app.evaluation.quiz_web answers --run-id ID [--dataset PATH]   # mode B, 8504
     python -m app.evaluation.quiz_web near [--dataset PATH]         # mode C, port 8505
 
-Mode A reviews the required / optional points of qa_v2 (logic in points_review.py).
+Mode A reviews the required / optional points of a v2 dataset (logic in
+points_review.py); after each item it shows the whole lists once to confirm.
+`--reopened` reviews only the items whose review was started again (quiz_audit
+--reopen).
 Mode B grades a run's sampled answers blind, never showing the judge (logic in
 quiz_grade.py); it needs a v2 dataset for the points (default: the run's dataset).
 Mode C asks, for each drafted near_scope question, whether the Code can answer it
@@ -86,17 +89,17 @@ Ví dụ **giả định** (không phải luật, không lấy từ bộ câu h�
 nghỉ mấy ngày?"*, quy định giả định: *"Người lao động chuyển nhà được nghỉ 02 ngày hưởng
 lương, phải báo trước 03 ngày; việc báo trước làm bằng văn bản hoặc tin nhắn."*
 
-1. **Có → bắt buộc**: "phải báo trước 03 ngày". Thiếu ý này, người hỏi có thể nghỉ mà
-   không báo và bị coi là vi phạm.
-2. **Không, chỉ là thông tin thêm**: "báo bằng văn bản hoặc tin nhắn". Thiếu cũng không
-   làm người hỏi hiểu sai quyền hay nghĩa vụ chính.
-3. **Ý này sai so với luật**: ý ghi "nghỉ 03 ngày" trong khi quy định nói 02 ngày → sửa
-   lại hoặc xóa.
-4. **Không chắc**: chưa rõ việc báo trước có áp dụng cho mọi trường hợp không → để sau.
+- **Có → bắt buộc**: "phải báo trước 03 ngày". Thiếu ý này, người hỏi có thể nghỉ mà
+  không báo và bị coi là vi phạm.
+- **Không, chỉ là thông tin thêm**: "báo bằng văn bản hoặc tin nhắn". Thiếu cũng không
+  làm người hỏi hiểu sai quyền hay nghĩa vụ chính.
+- **Ý này sai so với luật**: ý ghi "nghỉ 03 ngày" trong khi quy định nói 02 ngày → sửa
+  lại hoặc xóa.
+- **Không chắc**: chưa rõ việc báo trước có áp dụng cho mọi trường hợp không → để sau.
 """
 MISSING_HINTS = """
 Ví dụ **giả định**: danh sách chỉ có "được nghỉ 02 ngày", nhưng quy định còn "phải báo
-trước 03 ngày" → chọn **2. Có** rồi thêm ý đó. Nếu các ý đã đủ thì chọn **1. Không**.
+trước 03 ngày" → chọn **Có → thêm ý** rồi thêm ý đó. Nếu các ý đã đủ thì chọn **Không**.
 """
 CODE_HINTS = """
 Ví dụ **giả định** (không phải luật). Câu hỏi: *"Phụ cấp chuyển nhà là bao nhiêu tiền?"*
@@ -159,8 +162,9 @@ Ví dụ **giả định**:
 def _parse(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Duyệt / chấm theo kiểu trắc nghiệm")
     sub = ap.add_subparsers(dest="mode", required=True)
-    a = sub.add_parser("points", help="chế độ A: duyệt ý bắt buộc / không bắt buộc (qa_v2)")
+    a = sub.add_parser("points", help="chế độ A: duyệt ý bắt buộc / không bắt buộc")
     a.add_argument("--dataset", type=Path)
+    a.add_argument("--reopened", action="store_true", help="chỉ các câu đã được mở lại")
     a.add_argument("--port", type=int)
     b = sub.add_parser("answers", help="chế độ B: chấm câu trả lời của một lần chạy")
     b.add_argument("--run-id", required=True)
@@ -177,6 +181,8 @@ def launch() -> int:
     app_args = [args.mode]
     if args.mode == "answers":
         app_args += ["--run-id", args.run_id]
+    if args.mode == "points" and args.reopened:
+        app_args.append("--reopened")
     if args.dataset:
         app_args += ["--dataset", str(args.dataset.resolve())]
     return run_streamlit(Path(__file__), args.port or DEFAULT_PORTS[args.mode], app_args)
@@ -270,12 +276,13 @@ def render_points(st, args, settings) -> None:
             flash(ss, "success", ok)
         return True
 
-    prog = pr.progress(store)
+    prog = pr.progress(store, args.reopened)
     st.progress(
         prog["done"] / max(prog["total"], 1),
         text=f"Đã duyệt {prog['done']}/{prog['total']} câu · còn {prog['remaining']} câu"
         + (f" (để sau: {prog['deferred']})" if prog["deferred"] else ""),
     )
+    st.caption("Vị trí các lựa chọn đổi theo từng câu hỏi; không có phím tắt.")
     show_flash(st, ss)
 
     def go_back() -> None:
@@ -285,7 +292,7 @@ def render_points(st, args, settings) -> None:
         if run(lambda: setattr(ss, "_back", pr.back(store))) and ss._back is None:
             flash(ss, "info", "Chưa có câu trả lời nào để quay lại.")
 
-    item = pr.current(store)
+    item = pr.current(store, args.reopened)
     if item is None:
         st.success("Đã duyệt xong ý của mọi câu. points_verified_by = human.")
         st.button("← Quay lại", key="back", on_click=go_back)
@@ -293,6 +300,8 @@ def render_points(st, args, settings) -> None:
     stt = pr.state(item, pr.review_of(store, item.id))
     step, idx = pr.next_step(stt)
     where = (item.id, step, idx)
+    review = pr.review_of(store, item.id) or {}
+    seed_of = f"A:{item.id}:{len(review.get('history', []))}:{step}:{idx}"
     pend = ss.get("pend")
     if pend and pend.get("where") != where:
         pend = ss.pend = None
@@ -350,7 +359,8 @@ def render_points(st, args, settings) -> None:
                 pick = choices(
                     st,
                     "p",
-                    [
+                    shuffle=f"{seed_of}:p",
+                    options=[
                         (pr.REQUIRED, "Có → bắt buộc"),
                         (pr.OPTIONAL, "Không, chỉ là thông tin thêm → không bắt buộc"),
                         (pr.WRONG, "Ý này sai so với luật → sửa hoặc xóa"),
@@ -389,7 +399,12 @@ def render_points(st, args, settings) -> None:
                     unsafe_allow_html=True,
                 )
                 ask(st, "Hai lựa chọn khác nhau. Giữ lựa chọn nào?")
-                pick = choices(st, "c", [("mine", f"Của tôi: {mine}"), ("ai", f"Của AI: {ai_txt}")])
+                pick = choices(
+                    st,
+                    "c",
+                    [("mine", f"Của tôi: {mine}"), ("ai", f"Của AI: {ai_txt}")],
+                    shuffle=f"{seed_of}:c",
+                )
                 if pick:
                     final = pend["choice"] if pick == "mine" else ai
                     save(
@@ -433,6 +448,7 @@ def render_points(st, args, settings) -> None:
                     st,
                     "e",
                     [(pr.REQUIRED, "Có → bắt buộc"), (pr.OPTIONAL, "Không → không bắt buộc")],
+                    shuffle=f"{seed_of}:e",
                 )
                 if pick == ai:
                     save(
@@ -467,7 +483,9 @@ def render_points(st, args, settings) -> None:
             )
             if pend is None:
                 ask(st, "Còn thiếu ý quan trọng nào không?")
-                pick = choices(st, "m", [("no", "Không"), ("yes", "Có → thêm ý")])
+                pick = choices(
+                    st, "m", [("no", "Không"), ("yes", "Có → thêm ý")], shuffle=f"{seed_of}:m"
+                )
                 if pick == "no":
                     save({"kind": "missing_done"}, f"Xong câu {item.id}.")
                 elif pick == "yes":
@@ -490,7 +508,38 @@ def render_points(st, args, settings) -> None:
                 if c3.button("Hủy", width="stretch"):
                     ss.pend = None
                     st.rerun()
+        elif step == "confirm":
+            final = pr.derived(item, stt)
+            st.markdown(points_lists_html(final), unsafe_allow_html=True)
+            ask(st, ASK_CONFIRM)
+            pick = choices(st, "k", CONFIRM_CHOICES, shuffle=f"{seed_of}:k")
+            if pick == "ok":
+                save({"kind": "confirm"}, f"Đã xác nhận danh sách ý của câu {item.id}.")
+            elif pick == "redo":
+                if run(
+                    lambda: pr.reopen(store, item.id, "làm lại khi xác nhận danh sách ý"),
+                    f"Mở lại câu {item.id}; các lựa chọn vừa rồi vẫn giữ trong lịch sử.",
+                ):
+                    ss.pend = None
+                st.rerun()
         st.button("← Quay lại", key="back", on_click=go_back)
+
+
+ASK_CONFIRM = "Đây là toàn bộ ý của câu này sau khi duyệt. Xác nhận danh sách này?"
+CONFIRM_CHOICES = [
+    ("ok", "Đúng, xác nhận"),
+    ("redo", "Chưa đúng → duyệt lại câu này từ đầu"),
+]
+
+
+def points_lists_html(item) -> str:
+    req = "".join(f"<li>{html.escape(p)}</li>" for p in item.required_points)
+    opt = "".join(f"<li>{html.escape(p)}</li>" for p in item.optional_points)
+    return (
+        f"<b>Ý bắt buộc ({len(item.required_points)}):</b><ol>{req or '<li>(chưa có)</li>'}</ol>"
+        f"<b>Ý không bắt buộc ({len(item.optional_points)}):</b>"
+        f"<ol>{opt or '<li>(không có)</li>'}</ol>"
+    )
 
 
 # ----- mode B ---------------------------------------------------------------------------
@@ -549,6 +598,22 @@ def render_answers(st, args, settings) -> None:
             "--dataset trỏ tới tập v2 (eval/datasets/qa_v2.jsonl)."
         )
         st.stop()
+    from app.evaluation import points_review as pr
+
+    waiting = pr.open_reviews(path, [i for i in ids if not refused[i] and not near[i]])
+    if waiting:
+        st.error(
+            f"Danh sách ý của {len(waiting)} câu trong mẫu đang được duyệt lại ở chế độ A "
+            "(chưa xác nhận). Duyệt xong chế độ A trước, rồi mở lại trang này."
+        )
+        st.stop()
+    points_of = {i: list(items[i].required_points) for i in ids if not refused[i] and not near[i]}
+    changed = [i for i in points_of if grades.points(i) not in (None, points_of[i])]
+    if changed:
+        st.error(
+            f"Danh sách ý của {', '.join(changed)} đã đổi sau khi bạn chấm câu đó. "
+            "Bấm “← Quay lại” tới trước câu đó để chấm lại theo danh sách mới."
+        )
     n_points = {i: (0 if refused[i] or near[i] else len(items[i].required_points)) for i in ids}
     by_id = {c.chunk_id: c for c in _chunks(st, settings)}
 
@@ -591,7 +656,14 @@ def render_answers(st, args, settings) -> None:
     def save(step_: str, value: str, **extra) -> None:
         try:
             result = grades.answer(
-                cur, refused[cur], n_points[cur], step_, value, near=near[cur], **extra
+                cur,
+                refused[cur],
+                n_points[cur],
+                step_,
+                value,
+                near=near[cur],
+                points=points_of.get(cur),
+                **extra,
             )
         except qg.QuizError as e:
             flash(ss, "error", str(e))

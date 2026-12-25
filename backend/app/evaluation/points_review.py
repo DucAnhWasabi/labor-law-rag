@@ -10,9 +10,17 @@ left this out, could the asker misunderstand a right or an obligation?":
 Only after the choice is the assistant's proposal shown; when the two differ, the
 reviewer picks which one to keep. After the last point: "is an important point
 missing?" (then add it). When every point has a decision other than "unsure" and that
-last question is answered, the item's lists are rebuilt from the decisions and
-`points_verified_by` becomes "human". "Unsure" points keep the assistant's proposal
-and the item comes back after the others.
+last question is answered, the item's lists are rebuilt from the decisions. A review
+started with this version then shows the whole required / optional lists once more and
+asks the reviewer to confirm them (a "confirm" entry); only then does
+`points_verified_by` become "human". "Unsure" points keep the assistant's proposal and
+the item comes back after the others.
+
+`reopen` starts an item's review again from its snapshot (the assistant's proposal):
+the old log moves to the review's `history`, nothing is deleted. `reopen_from` does
+that into another dataset (qa_v2 -> qa_v3): the source review is kept and marked
+`moved_to`, and from then on every change to the item is copied back to the source
+dataset line, so the two files hold the same points.
 
 Every answer is saved at once: it is an entry in the item's log in the review progress
 file (`qa_v2.review.json`, key `points_review`), written through `ReviewStore`. The
@@ -38,18 +46,25 @@ KEY = "points_review"
 
 
 # ----- state ------------------------------------------------------------------------
+def _order(item_id: str, n: int, round_: int) -> list[int]:
+    order = list(range(n))
+    seed = f"points:{item_id}" if round_ == 0 else f"points:{item_id}:{round_}"
+    random.Random(seed).shuffle(order)
+    return order
+
+
 def snapshot_of(item: EvalItem) -> dict:
     """The item's points before the review, and a presentation order fixed per item
-    (seeded by its id) so required points do not all come first."""
+    (seeded by its id) so required points do not all come first. `confirm`: the lists
+    must be confirmed once at the end."""
     points = [{"text": p, "ai": REQUIRED} for p in item.required_points]
     points += [{"text": p, "ai": OPTIONAL} for p in item.optional_points]
-    order = list(range(len(points)))
-    random.Random(f"points:{item.id}").shuffle(order)
     return {
         "points": points,
-        "order": order,
+        "order": _order(item.id, len(points), 0),
         "points_verified_by": item.points_verified_by,
         "verified": item.verified,
+        "confirm": True,
     }
 
 
@@ -62,6 +77,7 @@ class State:
     # Reason of the latest "demote" entry: the human review is not counted (e.g. the
     # answers came faster than the points can be read), so the item stays "assistant".
     demoted: str | None = None
+    confirmed: bool = False
 
     @property
     def points(self) -> list[dict]:
@@ -85,8 +101,12 @@ class State:
         return self.all_decided and self.missing_done
 
     @property
+    def needs_confirm(self) -> bool:
+        return bool(self.snapshot.get("confirm")) and not self.confirmed
+
+    @property
     def human_verified(self) -> bool:
-        return self.finished and not self.unsure
+        return self.finished and not self.unsure and not self.needs_confirm
 
     @property
     def deferred(self) -> bool:
@@ -103,6 +123,7 @@ def state(item: EvalItem, review: dict | None) -> State:
     added: list[dict] = []
     missing_done = False
     demoted = None
+    confirmed = False
     for e in review["log"]:
         if e["kind"] == "point":
             decisions[e["idx"]] = e
@@ -112,14 +133,17 @@ def state(item: EvalItem, review: dict | None) -> State:
             missing_done = True
         elif e["kind"] == "demote":
             demoted = e["reason"]
-    return State(review["snapshot"], decisions, added, missing_done, demoted)
+        elif e["kind"] == "confirm":
+            confirmed = True
+    return State(review["snapshot"], decisions, added, missing_done, demoted, confirmed)
 
 
 def next_step(st: State) -> tuple[str, int | None]:
-    """("point", index) | ("missing", None) | ("done", None).
+    """("point", index) | ("missing", None) | ("confirm", None) | ("done", None).
 
     First pass: points without a decision, in presentation order, then the missing
-    question. Second pass (item deferred): its "unsure" points again."""
+    question. Second pass (item deferred): its "unsure" points again. Last: confirm
+    the whole lists once (reviews that ask for it)."""
     for i in st.order:
         if i not in st.decisions:
             return "point", i
@@ -127,6 +151,8 @@ def next_step(st: State) -> tuple[str, int | None]:
         return "missing", None
     if st.unsure:
         return "point", st.unsure[0]
+    if st.needs_confirm:
+        return "confirm", None
     return "done", None
 
 
@@ -151,7 +177,7 @@ def derived(item: EvalItem, st: State) -> EvalItem:
             lists[d["final"]].append(d["text"])
     for a in st.added:
         lists[a["final"]].append(a["text"])
-    human = not st.unsure
+    human = st.human_verified
     by = "assistant" if st.demoted else "human" if human else snap["points_verified_by"]
     return replace(
         item,
@@ -164,8 +190,12 @@ def derived(item: EvalItem, st: State) -> EvalItem:
 
 # ----- store operations ---------------------------------------------------------------
 def _next_seq(meta: dict) -> int:
-    seqs = [e["seq"] for m in meta.values() for e in m.get(KEY, {}).get("log", [])]
-    return max(seqs, default=0) + 1
+    seqs = [0]
+    for m in meta.values():
+        r = m.get(KEY, {})
+        seqs += [e["seq"] for e in r.get("log", [])]
+        seqs += [e["seq"] for h in r.get("history", []) for e in h["log"]]
+    return max(seqs) + 1
 
 
 def _apply(store: ReviewStore, items: list[EvalItem], meta: dict, item_id: str) -> None:
@@ -174,7 +204,7 @@ def _apply(store: ReviewStore, items: list[EvalItem], meta: dict, item_id: str) 
     new = derived(items[n], state(items[n], review))
     store._check(new)
     items[n] = new
-    if review is not None and not review["log"]:
+    if review is not None and not review["log"] and not review.get("history"):
         del meta[item_id][KEY]
 
 
@@ -187,6 +217,11 @@ def record(store: ReviewStore, item_id: str, entry: dict) -> None:
         raise ReviewError("Ý không được để trống.")
     if entry["kind"] == "add" and not entry["text"].strip():
         raise ReviewError("Nhập nội dung ý cần thêm.")
+    review = review_of(store, item_id)
+    if review and review.get("moved_to"):
+        raise ReviewError(f"{item_id}: ý của câu này đang được duyệt trong {review['moved_to']}.")
+    if entry["kind"] == "confirm" and next_step(state(item, review))[0] != "confirm":
+        raise ReviewError(f"{item_id}: chưa tới bước xác nhận danh sách ý.")
 
     def mutate(items, _dropped, meta):
         m = meta.setdefault(item_id, {"status": "pending"})
@@ -202,6 +237,84 @@ def record(store: ReviewStore, item_id: str, entry: dict) -> None:
         _apply(store, items, meta, item_id)
 
     store._commit(f"Duyệt ý {item_id}", mutate)
+    mirror(store, item_id)
+
+
+def mirror(store: ReviewStore, item_id: str) -> list[str]:
+    """Copies the item's dataset line to the dataset its review was moved from, if any
+    (`reopen_from`); returns the ids copied."""
+    review = review_of(store, item_id) or {}
+    src = next((h["from"] for h in reversed(review.get("history", [])) if h.get("from")), None)
+    if src is None:
+        return []
+    from app.evaluation import dataset as ds
+
+    return ds.sync_lines(store.path, store.path.parent / src, {item_id})
+
+
+def _reopened(old: dict, item_id: str, reason: str, at: str, source: str | None) -> dict:
+    history = list(old.get("history", []))
+    closed = {"snapshot": old["snapshot"], "log": old["log"], "reason": reason, "closed_at": at}
+    if source:
+        closed["from"] = source
+    history.append(closed)
+    snap = dict(old["snapshot"])
+    snap["order"] = _order(item_id, len(snap["points"]), len(history))
+    snap["confirm"] = True
+    return {"snapshot": snap, "log": [], "history": history}
+
+
+def reopen(store: ReviewStore, item_id: str, reason: str) -> None:
+    """Starts the item's review again from its snapshot. The old answers are kept in
+    the review's history; the lists go back to the snapshot's until the new review is
+    finished."""
+    if not reason.strip():
+        raise ReviewError("Ghi lý do.")
+    review = review_of(store, item_id)
+    if review is None:
+        raise ReviewError(f"{item_id}: chưa có lần duyệt ý nào để mở lại.")
+    if review.get("moved_to"):
+        raise ReviewError(f"{item_id}: ý của câu này đang được duyệt trong {review['moved_to']}.")
+
+    def mutate(items, _dropped, meta):
+        old = meta[item_id][KEY]
+        meta[item_id][KEY] = _reopened(old, item_id, reason.strip(), store.clock(), None)
+        _apply(store, items, meta, item_id)
+
+    store._commit(f"Mở lại {item_id}", mutate)
+    mirror(store, item_id)
+
+
+def reopen_from(src: ReviewStore, dst: ReviewStore, item_id: str, reason: str) -> None:
+    """Moves the item's points review from `src` (e.g. qa_v2) to `dst` (qa_v3) and
+    starts it again there. The item must be the same in both datasets. The source
+    review keeps its log and is marked `moved_to`; later changes are mirrored back."""
+    from app.evaluation import dataset as ds
+
+    if not reason.strip():
+        raise ReviewError("Ghi lý do.")
+    old = review_of(src, item_id)
+    if old is None or old.get("moved_to"):
+        raise ReviewError(f"{item_id}: không có lần duyệt ý nào trong {src.path.name} để mở lại.")
+    if ds.dumps([src.get(item_id)]) != ds.dumps([dst.get(item_id)]):
+        raise ReviewError(f"{item_id}: {src.path.name} và {dst.path.name} đang khác nhau.")
+    if review_of(dst, item_id) is not None:
+        raise ReviewError(f"{item_id}: {dst.path.name} đã có lần duyệt ý của câu này.")
+    at = dst.clock()
+
+    def into(items, _dropped, meta):
+        m = meta.setdefault(item_id, {"status": "pending"})
+        m[KEY] = _reopened(old, item_id, reason.strip(), at, src.path.name)
+        _apply(dst, items, meta, item_id)
+
+    def mark(_items, _dropped, meta):
+        meta[item_id][KEY]["moved_to"] = dst.path.name
+        meta[item_id][KEY]["moved_at"] = at
+
+    dst._commit(f"Mở lại {item_id} (từ {src.path.name})", into)
+    src._commit(f"Chuyển {item_id} sang {dst.path.name}", mark)
+    mirror(dst, item_id)
+    src.reload()
 
 
 def demote(store: ReviewStore, item_id: str, reason: str) -> None:
@@ -230,26 +343,60 @@ def back(store: ReviewStore) -> str | None:
         _apply(store, items, meta, item_id)
 
     store._commit(f"Quay lại {item_id}", mutate)
+    mirror(store, item_id)
     return item_id
 
 
-def queue(store: ReviewStore) -> list[EvalItem]:
-    """Answerable v2 items in dataset order."""
-    return [i for i in store.items if i.answerable and i.schema == 2]
+def queue(store: ReviewStore, reopened: bool = False) -> list[EvalItem]:
+    """Answerable v2 items in dataset order, without those whose review moved to
+    another dataset. `reopened`: only the items whose review was started again."""
+    out = []
+    for i in store.items:
+        r = review_of(store, i.id) or {}
+        if not i.answerable or i.schema != 2 or r.get("moved_to"):
+            continue
+        if reopened and not r.get("history"):
+            continue
+        out.append(i)
+    return out
 
 
-def current(store: ReviewStore) -> EvalItem | None:
+def current(store: ReviewStore, reopened: bool = False) -> EvalItem | None:
     """The first item still to review; deferred items ("unsure" points) come after
     all others. None when every item is human-verified."""
-    items = queue(store)
-    states = {i.id: state(i, review_of(store, i.id)) for i in items}
-    first = [i for i in items if not states[i.id].finished]
-    later = [i for i in items if states[i.id].deferred]
+    items = queue(store, reopened)
+    steps = {i.id: next_step(state(i, review_of(store, i.id))) for i in items}
+    deferred = {i.id for i in items if state(i, review_of(store, i.id)).deferred}
+    first = [i for i in items if steps[i.id][0] != "done" and i.id not in deferred]
+    later = [i for i in items if i.id in deferred]
     return (first or later or [None])[0]
 
 
-def progress(store: ReviewStore) -> dict[str, int]:
-    items = queue(store)
+def open_reviews(dataset_path, ids) -> list[str]:
+    """The ids among `ids` whose points review in this dataset's review file has
+    started but is not finished: their lists may still change."""
+    import json
+    from pathlib import Path
+
+    from app.evaluation import dataset as ds
+
+    meta_path = ds.review_meta_path(Path(dataset_path))
+    if not meta_path.exists():
+        return []
+    meta = json.loads(meta_path.read_text("utf-8"))["items"]
+    items = {i.id: i for i in ds.load(Path(dataset_path))}
+    out = []
+    for item_id in ids:
+        r = meta.get(item_id, {}).get(KEY)
+        if r is None or r.get("moved_to") or item_id not in items:
+            continue
+        if next_step(state(items[item_id], r))[0] != "done":
+            out.append(item_id)
+    return out
+
+
+def progress(store: ReviewStore, reopened: bool = False) -> dict[str, int]:
+    items = queue(store, reopened)
     states = [state(i, review_of(store, i.id)) for i in items]
     done = sum(st.human_verified for st in states)
     return {

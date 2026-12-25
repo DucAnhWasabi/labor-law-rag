@@ -1,5 +1,6 @@
-"""quiz_web (Streamlit AppTest): mode A reviews points with numbered buttons, shows the
-AI proposal only after the choice, saves at once and goes back; mode B grades answers
+"""quiz_web (Streamlit AppTest): mode A reviews points with shuffled unnumbered buttons,
+shows the AI proposal only after the choice, confirms the whole lists at the end, saves
+at once and goes back; mode B grades answers
 without showing the judge, by clicking the sentence that states each point, with
 shuffled unnumbered options, and computes the verdict. Skipped without Streamlit."""
 
@@ -71,41 +72,101 @@ def points_dataset(tmp_path, local):
     return path
 
 
-def test_mode_a_agree_finish_and_back(points_dataset) -> None:
+A_POINT = "Có → bắt buộc"
+
+
+def _a_choice_labels(at: AppTest, prefix: str) -> list[str]:
+    return [b.label for b in at.button if b.key and b.key.startswith(prefix + "_")]
+
+
+def test_mode_a_agree_finish_confirm_and_back(points_dataset) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    labels = [b.label for b in at.button]
-    assert labels[:4] == [
-        "1 · Có → bắt buộc",
-        "2 · Không, chỉ là thông tin thêm → không bắt buộc",
-        "3 · Ý này sai so với luật → sửa hoặc xóa",
-        "4 · Không chắc → để sau",
-    ]
+    labels = _a_choice_labels(at, "p")
+    assert sorted(labels) == sorted(
+        [
+            "Có → bắt buộc",
+            "Không, chỉ là thông tin thêm → không bắt buộc",
+            "Ý này sai so với luật → sửa hoặc xóa",
+            "Không chắc → để sau",
+        ]
+    )
+    assert not any(lab[:1].isdigit() for lab in labels)  # no numbers, no shortcuts
     assert "Đề xuất của AI" not in _text(at)  # not before the choice
     assert "<mark>" in _text(at)  # the matching clause text is highlighted
-    at = _click(at, "1 · Có")
+    at = _press(at, A_POINT)
     assert any("Đề xuất của AI cũng là: bắt buộc" in s.value for s in at.success)
     assert "Còn thiếu ý quan trọng nào không?" in _text(at)
-    at = _click(at, "1 · Không")
+    at = _press(at, "Không")
+    assert qw.ASK_CONFIRM in _text(at)  # the whole lists once more
+    assert "Ý bắt buộc (1):" in _text(at) and "Không quá 60 ngày" in _text(at)
+    assert {i.id: i for i in ds.load(points_dataset)}["a"].points_verified_by == "assistant"
+    at = _press(at, "Đúng, xác nhận")
     a = {i.id: i for i in ds.load(points_dataset)}["a"]
     assert a.points_verified_by == "human"
     assert "Lương thử việc?" in _text(at)  # moved on to b
-    at = _click(at, "← Quay lại")
+    at = _press(at, "← Quay lại")
     assert {i.id: i for i in ds.load(points_dataset)}["a"].points_verified_by == "assistant"
-    assert "Còn thiếu ý quan trọng nào không?" in _text(at)
+    assert qw.ASK_CONFIRM in _text(at)
+
+
+def test_mode_a_option_order_is_shuffled_per_question() -> None:
+    opts = [("required", "a"), ("optional", "b"), ("wrong", "c"), ("unsure", "d")]
+    orders = {tuple(qw.shuffled(opts, f"A:{i}:0:point:0:p")) for i in "abcdefgh"}
+    assert len(orders) > 1
+
+
+def test_mode_a_redo_at_confirm_keeps_history(points_dataset) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _press(at, A_POINT)
+    at = _press(at, "Không")
+    at = _press(at, "Chưa đúng → duyệt lại câu này từ đầu")
+    meta = json.loads(ds.review_meta_path(points_dataset).read_text(encoding="utf-8"))
+    review = meta["items"]["a"]["points_review"]
+    assert review["log"] == [] and len(review["history"][0]["log"]) == 2
+    assert "Ý 1/1" in _text(at)
 
 
 def test_mode_a_disagreement_asks_which_to_keep(points_dataset) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at = _click(at, "2 · Không")
+    at = _press(at, "Không, chỉ là thông tin thêm → không bắt buộc")
     assert "Bạn chọn: <b>không bắt buộc</b>. Đề xuất của AI: <b>bắt buộc</b>" in _text(at)
     before = points_dataset.read_bytes()
-    at = _click(at, "2 · Của AI")
+    at = _press(at, "Của AI: bắt buộc")
     assert any("Đã lưu: bắt buộc" in s.value for s in at.success)
     meta = json.loads(ds.review_meta_path(points_dataset).read_text(encoding="utf-8"))
     entry = meta["items"]["a"]["points_review"]["log"][0]
     assert (entry["choice"], entry["final"], entry["kept"]) == ("optional", "required", "ai")
     assert points_dataset.read_bytes() == before  # lists change only when the item is done
+
+
+def test_mode_a_reopened_only(points_dataset, local) -> None:
+    from app.evaluation import points_review as pr
+    from app.evaluation.review_store import ReviewStore
+    from app.law.chunks import build_chunks
+    from app.law.loader import load_law
+
+    loaded = load_law(get_settings().law_raw_dir)
+    store = ReviewStore(points_dataset, build_chunks(loaded.law, loaded.meta))
+    pr.record(
+        store,
+        "b",
+        {
+            "kind": "point",
+            "idx": 0,
+            "ai": "required",
+            "choice": "required",
+            "final": "required",
+            "text": "Ít nhất 85%",
+        },
+    )
+    pr.reopen(store, "b", "test")
+    local.setattr(
+        sys, "argv", ["quiz_web", "points", "--dataset", str(points_dataset), "--reopened"]
+    )
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    assert "Lương thử việc?" in _text(at) and "Thử việc mấy ngày?" not in _text(at)
 
 
 # ----- mode B ---------------------------------------------------------------------------
@@ -373,3 +434,40 @@ def test_mode_c_yes_needs_a_clause(near_dataset) -> None:
     entry = meta["items"]["n1"]["near_review"]["log"][0]
     assert (entry["value"], entry["chunks"]) == ("yes", ["d68-k1"])
     assert not {i.id: i for i in ds.load(near_dataset)}["n1"].verified
+
+
+def test_mode_b_waits_for_an_open_points_review(run_dir) -> None:
+    from app.evaluation import points_review as pr
+
+    path = run_dir.parents[1] / "datasets" / "qa_v2.jsonl"
+    item = ds.load(path)[0]
+    meta = {
+        "version": 1,
+        "items": {
+            "a": {
+                "status": "pending",
+                "points_review": {
+                    "snapshot": pr.snapshot_of(item),
+                    "log": [],
+                    "history": [{"log": []}],
+                },
+            }
+        },
+    }
+    ds.review_meta_path(path).write_text(json.dumps(meta), "utf-8")
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert any("đang được duyệt lại ở chế độ A" in e.value for e in at.error)
+    assert "Câu văn nào" not in _text(at)
+
+
+def test_mode_b_saves_and_checks_the_points_graded_against(run_dir) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _press(at, qw.NOT_MENTIONED)
+    assert qg.QuizGrades(run_dir).points("a") == ["Không quá 60 ngày"]
+    with pytest.raises(qg.QuizError, match="đã đổi"):
+        qg.QuizGrades(run_dir).answer("a", False, 1, "extra", "no", points=["Khác"])
+    path = run_dir.parents[1] / "datasets" / "qa_v2.jsonl"
+    item = ds.load(path)[0]
+    ds.save(path, [EvalItem(**{**item.__dict__, "required_points": ["Khác"]}), ds.load(path)[1]])
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert any("đã đổi sau khi bạn chấm" in e.value for e in at.error)

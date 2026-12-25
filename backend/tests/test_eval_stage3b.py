@@ -371,6 +371,7 @@ def test_demote_keeps_lists_and_sets_assistant(tmp_path) -> None:
         },
     )
     pr.record(store, "a", {"kind": "missing_done"})
+    pr.record(store, "a", {"kind": "confirm"})
     assert ds.load(path)[0].points_verified_by == "human"
     pr.demote(store, "a", "too fast")
     got = ds.load(path)[0]

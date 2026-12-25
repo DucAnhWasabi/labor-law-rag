@@ -159,7 +159,129 @@
   "mul-02": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Khiển trách",
+       "ai": "required"
+      },
+      {
+       "text": "Kéo dài thời hạn nâng lương không quá 06 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Cách chức",
+       "ai": "required"
+      },
+      {
+       "text": "Sa thải",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      1,
+      3,
+      0,
+      2
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Khiển trách",
+         "ai": "required"
+        },
+        {
+         "text": "Kéo dài thời hạn nâng lương không quá 06 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Cách chức",
+         "ai": "required"
+        },
+        {
+         "text": "Sa thải",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        1,
+        0,
+        3,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Kéo dài thời hạn nâng lương không quá 06 tháng",
+        "seq": 180,
+        "at": "2026-12-25T17:33:13+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Khiển trách",
+        "seq": 181,
+        "at": "2026-12-25T17:33:14+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Sa thải",
+        "seq": 182,
+        "at": "2026-12-25T17:33:14+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Cách chức",
+        "seq": 183,
+        "at": "2026-12-25T17:33:15+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 184,
+        "at": "2026-12-25T17:33:16+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 272,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-03": {
    "status": "pending",
@@ -169,7 +291,129 @@
   "mul-04": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Tiền lương, bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày không được làm việc",
+       "ai": "required"
+      },
+      {
+       "text": "Thêm ít nhất 02 tháng tiền lương theo hợp đồng",
+       "ai": "required"
+      },
+      {
+       "text": "Tiền lương những ngày không báo trước nếu vi phạm thời hạn báo trước",
+       "ai": "required"
+      },
+      {
+       "text": "Trợ cấp thôi việc theo Điều 46",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0,
+      2,
+      1,
+      3
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Tiền lương, bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày không được làm việc",
+         "ai": "required"
+        },
+        {
+         "text": "Thêm ít nhất 02 tháng tiền lương theo hợp đồng",
+         "ai": "required"
+        },
+        {
+         "text": "Tiền lương những ngày không báo trước nếu vi phạm thời hạn báo trước",
+         "ai": "required"
+        },
+        {
+         "text": "Trợ cấp thôi việc theo Điều 46",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        2,
+        1,
+        0,
+        3
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Tiền lương những ngày không báo trước nếu vi phạm thời hạn báo trước",
+        "seq": 189,
+        "at": "2026-12-25T17:41:25+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Thêm ít nhất 02 tháng tiền lương theo hợp đồng",
+        "seq": 190,
+        "at": "2026-12-25T17:41:25+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Tiền lương, bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp trong những ngày không được làm việc",
+        "seq": 191,
+        "at": "2026-12-25T17:41:26+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trợ cấp thôi việc theo Điều 46",
+        "seq": 192,
+        "at": "2026-12-25T17:41:27+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 193,
+        "at": "2026-12-25T17:41:28+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 273,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-05": {
    "status": "pending",
@@ -179,27 +423,617 @@
   "mul-06": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Trợ cấp thôi việc: mỗi năm làm việc một nửa tháng tiền lương",
+       "ai": "required"
+      },
+      {
+       "text": "Trợ cấp mất việc làm: mỗi năm làm việc 01 tháng tiền lương",
+       "ai": "required"
+      },
+      {
+       "text": "Trợ cấp mất việc làm ít nhất bằng 02 tháng tiền lương",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      1,
+      2,
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Trợ cấp thôi việc: mỗi năm làm việc một nửa tháng tiền lương",
+         "ai": "required"
+        },
+        {
+         "text": "Trợ cấp mất việc làm: mỗi năm làm việc 01 tháng tiền lương",
+         "ai": "required"
+        },
+        {
+         "text": "Trợ cấp mất việc làm ít nhất bằng 02 tháng tiền lương",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        1,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trợ cấp thôi việc: mỗi năm làm việc một nửa tháng tiền lương",
+        "seq": 198,
+        "at": "2026-12-25T17:41:57+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trợ cấp mất việc làm: mỗi năm làm việc 01 tháng tiền lương",
+        "seq": 199,
+        "at": "2026-12-25T17:41:58+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trợ cấp mất việc làm ít nhất bằng 02 tháng tiền lương",
+        "seq": 200,
+        "at": "2026-12-25T17:42:02+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 201,
+        "at": "2026-12-25T17:42:02+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.7 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 274,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-07": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Tiền lương làm thêm giờ ngày thường ít nhất 150%",
+       "ai": "required"
+      },
+      {
+       "text": "Trả thêm ít nhất 30% cho làm việc vào ban đêm",
+       "ai": "required"
+      },
+      {
+       "text": "Trả thêm 20% tiền lương tính theo công việc làm vào ban ngày của ngày làm việc bình thường",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0,
+      1,
+      2
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Tiền lương làm thêm giờ ngày thường ít nhất 150%",
+         "ai": "required"
+        },
+        {
+         "text": "Trả thêm ít nhất 30% cho làm việc vào ban đêm",
+         "ai": "required"
+        },
+        {
+         "text": "Trả thêm 20% tiền lương tính theo công việc làm vào ban ngày của ngày làm việc bình thường",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        1,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Tiền lương làm thêm giờ ngày thường ít nhất 150%",
+        "seq": 202,
+        "at": "2026-12-25T17:42:10+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trả thêm ít nhất 30% cho làm việc vào ban đêm",
+        "seq": 203,
+        "at": "2026-12-25T17:42:13+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trả thêm 20% tiền lương tính theo công việc làm vào ban ngày của ngày làm việc bình thường",
+        "seq": 204,
+        "at": "2026-12-25T17:42:14+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 205,
+        "at": "2026-12-25T17:42:15+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 4.3 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 275,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-08": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không quá 50% số giờ làm việc bình thường trong 01 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Nếu áp dụng theo tuần thì tổng giờ làm bình thường và làm thêm không quá 12 giờ trong 01 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Không quá 40 giờ trong 01 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Không quá 200 giờ trong 01 năm",
+       "ai": "required"
+      },
+      {
+       "text": "Một số ngành, nghề, trường hợp được làm thêm không quá 300 giờ trong 01 năm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      3,
+      1,
+      4,
+      2,
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không quá 50% số giờ làm việc bình thường trong 01 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Nếu áp dụng theo tuần thì tổng giờ làm bình thường và làm thêm không quá 12 giờ trong 01 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Không quá 40 giờ trong 01 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Không quá 200 giờ trong 01 năm",
+         "ai": "required"
+        },
+        {
+         "text": "Một số ngành, nghề, trường hợp được làm thêm không quá 300 giờ trong 01 năm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        4,
+        3,
+        2,
+        1
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không quá 50% số giờ làm việc bình thường trong 01 ngày",
+        "seq": 206,
+        "at": "2026-12-25T17:42:28+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 4,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Một số ngành, nghề, trường hợp được làm thêm không quá 300 giờ trong 01 năm",
+        "seq": 207,
+        "at": "2026-12-25T17:42:30+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không quá 200 giờ trong 01 năm",
+        "seq": 208,
+        "at": "2026-12-25T17:42:32+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không quá 40 giờ trong 01 tháng",
+        "seq": 209,
+        "at": "2026-12-25T17:42:32+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Nếu áp dụng theo tuần thì tổng giờ làm bình thường và làm thêm không quá 12 giờ trong 01 ngày",
+        "seq": 210,
+        "at": "2026-12-25T17:42:35+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 211,
+        "at": "2026-12-25T17:42:37+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 4.4 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 276,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-09": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Hòa giải viên lao động: 06 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Hội đồng trọng tài lao động: 09 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Tòa án: 01 năm",
+       "ai": "required"
+      },
+      {
+       "text": "Đều tính từ ngày phát hiện ra hành vi mà bên tranh chấp cho rằng quyền và lợi ích hợp pháp của mình bị vi phạm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      2,
+      3,
+      0,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Hòa giải viên lao động: 06 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Hội đồng trọng tài lao động: 09 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Tòa án: 01 năm",
+         "ai": "required"
+        },
+        {
+         "text": "Đều tính từ ngày phát hiện ra hành vi mà bên tranh chấp cho rằng quyền và lợi ích hợp pháp của mình bị vi phạm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Hòa giải viên lao động: 06 tháng",
+        "seq": 212,
+        "at": "2026-12-25T17:42:43+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Hội đồng trọng tài lao động: 09 tháng",
+        "seq": 213,
+        "at": "2026-12-25T17:42:44+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Tòa án: 01 năm",
+        "seq": 214,
+        "at": "2026-12-25T17:42:45+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Đều tính từ ngày phát hiện ra hành vi mà bên tranh chấp cho rằng quyền và lợi ích hợp pháp của mình bị vi phạm",
+        "seq": 215,
+        "at": "2026-12-25T17:42:47+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 216,
+        "at": "2026-12-25T17:42:48+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 277,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-10": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Khi nghỉ hằng năm mà chưa đến kỳ trả lương thì được tạm ứng tiền lương",
+       "ai": "required"
+      },
+      {
+       "text": "Tiền tạm ứng ít nhất bằng tiền lương của những ngày nghỉ",
+       "ai": "required"
+      },
+      {
+       "text": "Nếu đi bằng đường bộ, đường sắt, đường thủy mà số ngày đi đường cả đi và về trên 02 ngày thì từ ngày thứ 03 trở đi được tính thêm thời gian đi đường",
+       "ai": "required"
+      },
+      {
+       "text": "Ngày đi đường chỉ được tính cho 01 lần nghỉ trong năm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      2,
+      0,
+      3,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Khi nghỉ hằng năm mà chưa đến kỳ trả lương thì được tạm ứng tiền lương",
+         "ai": "required"
+        },
+        {
+         "text": "Tiền tạm ứng ít nhất bằng tiền lương của những ngày nghỉ",
+         "ai": "required"
+        },
+        {
+         "text": "Nếu đi bằng đường bộ, đường sắt, đường thủy mà số ngày đi đường cả đi và về trên 02 ngày thì từ ngày thứ 03 trở đi được tính thêm thời gian đi đường",
+         "ai": "required"
+        },
+        {
+         "text": "Ngày đi đường chỉ được tính cho 01 lần nghỉ trong năm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        2,
+        1,
+        3,
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Nếu đi bằng đường bộ, đường sắt, đường thủy mà số ngày đi đường cả đi và về trên 02 ngày thì từ ngày thứ 03 trở đi được tính thêm thời gian đi đường",
+        "seq": 217,
+        "at": "2026-12-25T17:42:59+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Tiền tạm ứng ít nhất bằng tiền lương của những ngày nghỉ",
+        "seq": 218,
+        "at": "2026-12-25T17:43:01+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Ngày đi đường chỉ được tính cho 01 lần nghỉ trong năm",
+        "seq": 219,
+        "at": "2026-12-25T17:43:02+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Khi nghỉ hằng năm mà chưa đến kỳ trả lương thì được tạm ứng tiền lương",
+        "seq": 220,
+        "at": "2026-12-25T17:43:02+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 221,
+        "at": "2026-12-25T17:43:03+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 278,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-11": {
    "status": "pending",
@@ -209,32 +1043,764 @@
   "mul-12": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Năm 2021: nam đủ 60 tuổi 03 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Năm 2021: nữ đủ 55 tuổi 04 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Người bị suy giảm khả năng lao động, làm nghề nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm, làm việc ở vùng kinh tế - xã hội đặc biệt khó khăn có thể nghỉ hưu ở tuổi thấp hơn",
+       "ai": "required"
+      },
+      {
+       "text": "Thấp hơn không quá 05 tuổi",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      1,
+      0,
+      3,
+      2
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Năm 2021: nam đủ 60 tuổi 03 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Năm 2021: nữ đủ 55 tuổi 04 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Người bị suy giảm khả năng lao động, làm nghề nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm, làm việc ở vùng kinh tế - xã hội đặc biệt khó khăn có thể nghỉ hưu ở tuổi thấp hơn",
+         "ai": "required"
+        },
+        {
+         "text": "Thấp hơn không quá 05 tuổi",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        1,
+        0,
+        3,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Năm 2021: nữ đủ 55 tuổi 04 tháng",
+        "seq": 226,
+        "at": "2026-12-25T17:48:20+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Năm 2021: nam đủ 60 tuổi 03 tháng",
+        "seq": 227,
+        "at": "2026-12-25T17:48:22+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Thấp hơn không quá 05 tuổi",
+        "seq": 228,
+        "at": "2026-12-25T17:48:23+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Người bị suy giảm khả năng lao động, làm nghề nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm, làm việc ở vùng kinh tế - xã hội đặc biệt khó khăn có thể nghỉ hưu ở tuổi thấp hơn",
+        "seq": 229,
+        "at": "2026-12-25T17:48:24+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 230,
+        "at": "2026-12-25T17:48:25+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.5 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 279,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:29+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-13": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không được xử lý kỷ luật khi người lao động đang nghỉ ốm đau, điều dưỡng, nghỉ việc được người sử dụng lao động đồng ý",
+       "ai": "required"
+      },
+      {
+       "text": "Khi người lao động đang bị tạm giữ, tạm giam",
+       "ai": "required"
+      },
+      {
+       "text": "Khi đang chờ kết quả điều tra, xác minh đối với hành vi tại khoản 1, 2 Điều 125",
+       "ai": "required"
+      },
+      {
+       "text": "Khi lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng tuổi",
+       "ai": "required"
+      },
+      {
+       "text": "Hết các thời gian đó, nếu hết thời hiệu hoặc còn thời hiệu nhưng không đủ 60 ngày thì được kéo dài thời hiệu nhưng không quá 60 ngày",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      4,
+      3,
+      2,
+      0,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không được xử lý kỷ luật khi người lao động đang nghỉ ốm đau, điều dưỡng, nghỉ việc được người sử dụng lao động đồng ý",
+         "ai": "required"
+        },
+        {
+         "text": "Khi người lao động đang bị tạm giữ, tạm giam",
+         "ai": "required"
+        },
+        {
+         "text": "Khi đang chờ kết quả điều tra, xác minh đối với hành vi tại khoản 1, 2 Điều 125",
+         "ai": "required"
+        },
+        {
+         "text": "Khi lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng tuổi",
+         "ai": "required"
+        },
+        {
+         "text": "Hết các thời gian đó, nếu hết thời hiệu hoặc còn thời hiệu nhưng không đủ 60 ngày thì được kéo dài thời hiệu nhưng không quá 60 ngày",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        2,
+        1,
+        3,
+        4,
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Khi đang chờ kết quả điều tra, xác minh đối với hành vi tại khoản 1, 2 Điều 125",
+        "seq": 231,
+        "at": "2026-12-25T17:48:31+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Khi người lao động đang bị tạm giữ, tạm giam",
+        "seq": 232,
+        "at": "2026-12-25T17:48:32+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Khi lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng tuổi",
+        "seq": 233,
+        "at": "2026-12-25T17:48:33+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 4,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Hết các thời gian đó, nếu hết thời hiệu hoặc còn thời hiệu nhưng không đủ 60 ngày thì được kéo dài thời hiệu nhưng không quá 60 ngày",
+        "seq": 234,
+        "at": "2026-12-25T17:48:34+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không được xử lý kỷ luật khi người lao động đang nghỉ ốm đau, điều dưỡng, nghỉ việc được người sử dụng lao động đồng ý",
+        "seq": 235,
+        "at": "2026-12-25T17:48:34+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 236,
+        "at": "2026-12-25T17:48:36+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 280,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-14": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Giống nhau: đều ít nhất 45 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Người lao động báo trước ít nhất 45 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Người sử dụng lao động báo trước ít nhất 45 ngày khi chấm dứt trong các trường hợp tại các điểm a, b, c, đ, g khoản 1 Điều 36",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      1,
+      2,
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Giống nhau: đều ít nhất 45 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Người lao động báo trước ít nhất 45 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Người sử dụng lao động báo trước ít nhất 45 ngày khi chấm dứt trong các trường hợp tại các điểm a, b, c, đ, g khoản 1 Điều 36",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        1,
+        0,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Người lao động báo trước ít nhất 45 ngày",
+        "seq": 237,
+        "at": "2026-12-25T17:48:42+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Giống nhau: đều ít nhất 45 ngày",
+        "seq": 238,
+        "at": "2026-12-25T17:48:43+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Người sử dụng lao động báo trước ít nhất 45 ngày khi chấm dứt trong các trường hợp tại các điểm a, b, c, đ, g khoản 1 Điều 36",
+        "seq": 239,
+        "at": "2026-12-25T17:48:44+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 240,
+        "at": "2026-12-25T17:48:45+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 281,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-15": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Nghỉ thai sản trước và sau khi sinh là 06 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Sinh con thứ hai là 07 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Thời gian nghỉ trước khi sinh không quá 02 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Có thể trở lại làm việc sớm khi đã nghỉ ít nhất 04 tháng",
+       "ai": "required"
+      },
+      {
+       "text": "Muốn đi làm sớm phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh về việc đi làm sớm không có hại cho sức khỏe",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0,
+      4,
+      2,
+      3,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Nghỉ thai sản trước và sau khi sinh là 06 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Sinh con thứ hai là 07 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Thời gian nghỉ trước khi sinh không quá 02 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Có thể trở lại làm việc sớm khi đã nghỉ ít nhất 04 tháng",
+         "ai": "required"
+        },
+        {
+         "text": "Muốn đi làm sớm phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh về việc đi làm sớm không có hại cho sức khỏe",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        1,
+        0,
+        3,
+        4,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Sinh con thứ hai là 07 tháng",
+        "seq": 241,
+        "at": "2026-12-25T17:48:54+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Nghỉ thai sản trước và sau khi sinh là 06 tháng",
+        "seq": 242,
+        "at": "2026-12-25T17:48:55+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Có thể trở lại làm việc sớm khi đã nghỉ ít nhất 04 tháng",
+        "seq": 243,
+        "at": "2026-12-25T17:48:57+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 4,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Muốn đi làm sớm phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh về việc đi làm sớm không có hại cho sức khỏe",
+        "seq": 244,
+        "at": "2026-12-25T17:48:58+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Thời gian nghỉ trước khi sinh không quá 02 tháng",
+        "seq": 245,
+        "at": "2026-12-25T17:49:00+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 246,
+        "at": "2026-12-25T17:49:01+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 282,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-16": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Được bảo đảm việc làm cũ",
+       "ai": "required"
+      },
+      {
+       "text": "Không bị cắt giảm tiền lương và quyền, lợi ích so với trước khi nghỉ thai sản",
+       "ai": "required"
+      },
+      {
+       "text": "Nếu việc làm cũ không còn thì phải được bố trí việc khác với mức lương không thấp hơn trước khi nghỉ thai sản",
+       "ai": "required"
+      },
+      {
+       "text": "Có thể nghỉ thêm một thời gian không hưởng lương sau khi thỏa thuận với người sử dụng lao động",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      2,
+      3,
+      0,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Được bảo đảm việc làm cũ",
+         "ai": "required"
+        },
+        {
+         "text": "Không bị cắt giảm tiền lương và quyền, lợi ích so với trước khi nghỉ thai sản",
+         "ai": "required"
+        },
+        {
+         "text": "Nếu việc làm cũ không còn thì phải được bố trí việc khác với mức lương không thấp hơn trước khi nghỉ thai sản",
+         "ai": "required"
+        },
+        {
+         "text": "Có thể nghỉ thêm một thời gian không hưởng lương sau khi thỏa thuận với người sử dụng lao động",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        2,
+        1,
+        0,
+        3
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Nếu việc làm cũ không còn thì phải được bố trí việc khác với mức lương không thấp hơn trước khi nghỉ thai sản",
+        "seq": 247,
+        "at": "2026-12-25T17:49:04+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không bị cắt giảm tiền lương và quyền, lợi ích so với trước khi nghỉ thai sản",
+        "seq": 248,
+        "at": "2026-12-25T17:49:06+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Được bảo đảm việc làm cũ",
+        "seq": 249,
+        "at": "2026-12-25T17:49:07+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Có thể nghỉ thêm một thời gian không hưởng lương sau khi thỏa thuận với người sử dụng lao động",
+        "seq": 250,
+        "at": "2026-12-25T17:49:09+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 251,
+        "at": "2026-12-25T17:49:10+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 283,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-17": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Thời hạn hợp đồng không được vượt quá thời hạn của giấy phép lao động",
+       "ai": "required"
+      },
+      {
+       "text": "Giấy phép lao động có thời hạn tối đa 02 năm",
+       "ai": "required"
+      },
+      {
+       "text": "Giấy phép được gia hạn một lần với thời hạn tối đa 02 năm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      2,
+      0,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Thời hạn hợp đồng không được vượt quá thời hạn của giấy phép lao động",
+         "ai": "required"
+        },
+        {
+         "text": "Giấy phép lao động có thời hạn tối đa 02 năm",
+         "ai": "required"
+        },
+        {
+         "text": "Giấy phép được gia hạn một lần với thời hạn tối đa 02 năm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        2,
+        1
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Thời hạn hợp đồng không được vượt quá thời hạn của giấy phép lao động",
+        "seq": 252,
+        "at": "2026-12-25T17:49:16+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Giấy phép được gia hạn một lần với thời hạn tối đa 02 năm",
+        "seq": 253,
+        "at": "2026-12-25T17:49:17+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Giấy phép lao động có thời hạn tối đa 02 năm",
+        "seq": 254,
+        "at": "2026-12-25T17:49:18+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 255,
+        "at": "2026-12-25T17:49:19+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 284,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-18": {
    "status": "pending",
@@ -244,7 +1810,149 @@
   "mul-19": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Trong 14 ngày làm việc kể từ ngày chấm dứt hợp đồng, hai bên thanh toán đầy đủ các khoản tiền",
+       "ai": "required"
+      },
+      {
+       "text": "Một số trường hợp có thể kéo dài nhưng không quá 30 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Người sử dụng lao động phải hoàn thành thủ tục xác nhận thời gian đóng bảo hiểm xã hội, bảo hiểm thất nghiệp",
+       "ai": "required"
+      },
+      {
+       "text": "Phải trả lại bản chính giấy tờ đã giữ của người lao động",
+       "ai": "required"
+      },
+      {
+       "text": "Phải cung cấp bản sao tài liệu liên quan đến quá trình làm việc nếu người lao động yêu cầu",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      3,
+      4,
+      0,
+      2,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Trong 14 ngày làm việc kể từ ngày chấm dứt hợp đồng, hai bên thanh toán đầy đủ các khoản tiền",
+         "ai": "required"
+        },
+        {
+         "text": "Một số trường hợp có thể kéo dài nhưng không quá 30 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Người sử dụng lao động phải hoàn thành thủ tục xác nhận thời gian đóng bảo hiểm xã hội, bảo hiểm thất nghiệp",
+         "ai": "required"
+        },
+        {
+         "text": "Phải trả lại bản chính giấy tờ đã giữ của người lao động",
+         "ai": "required"
+        },
+        {
+         "text": "Phải cung cấp bản sao tài liệu liên quan đến quá trình làm việc nếu người lao động yêu cầu",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        3,
+        4,
+        2,
+        1,
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 3,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Phải trả lại bản chính giấy tờ đã giữ của người lao động",
+        "seq": 260,
+        "at": "2026-12-25T17:49:42+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 4,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Phải cung cấp bản sao tài liệu liên quan đến quá trình làm việc nếu người lao động yêu cầu",
+        "seq": 261,
+        "at": "2026-12-25T17:49:46+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Người sử dụng lao động phải hoàn thành thủ tục xác nhận thời gian đóng bảo hiểm xã hội, bảo hiểm thất nghiệp",
+        "seq": 262,
+        "at": "2026-12-25T17:49:48+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Một số trường hợp có thể kéo dài nhưng không quá 30 ngày",
+        "seq": 263,
+        "at": "2026-12-25T17:49:50+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Trong 14 ngày làm việc kể từ ngày chấm dứt hợp đồng, hai bên thanh toán đầy đủ các khoản tiền",
+        "seq": 264,
+        "at": "2026-12-25T17:49:51+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 265,
+        "at": "2026-12-25T17:49:52+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 285,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "mul-20": {
    "status": "pending",
@@ -653,7 +2361,69 @@
   "par-03": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Báo trước ít nhất 45 ngày",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Báo trước ít nhất 45 ngày",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Báo trước ít nhất 45 ngày",
+        "seq": 91,
+        "at": "2026-12-25T16:27:24+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 92,
+        "at": "2026-12-25T16:27:25+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 286,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-04": {
    "status": "pending",
@@ -688,12 +2458,216 @@
   "par-10": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Được nghỉ 01 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Không hưởng lương",
+       "ai": "required"
+      },
+      {
+       "text": "Phải thông báo với người sử dụng lao động",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0,
+      2,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Được nghỉ 01 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Không hưởng lương",
+         "ai": "required"
+        },
+        {
+         "text": "Phải thông báo với người sử dụng lao động",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        1,
+        2
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Được nghỉ 01 ngày",
+        "seq": 111,
+        "at": "2026-12-25T16:35:38+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không hưởng lương",
+        "seq": 112,
+        "at": "2026-12-25T16:35:47+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Phải thông báo với người sử dụng lao động",
+        "seq": 113,
+        "at": "2026-12-25T16:35:49+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 114,
+        "at": "2026-12-25T16:35:50+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 4.7 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 287,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-11": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không được chậm quá 30 ngày",
+       "ai": "required"
+      },
+      {
+       "text": "Chỉ áp dụng khi vì lý do bất khả kháng đã tìm mọi biện pháp khắc phục mà không thể trả lương đúng hạn",
+       "ai": "required"
+      },
+      {
+       "text": "Nếu chậm từ 15 ngày trở lên phải đền bù ít nhất bằng số tiền lãi của số tiền trả chậm theo lãi suất huy động tiền gửi kỳ hạn 01 tháng",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0,
+      2,
+      1
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không được chậm quá 30 ngày",
+         "ai": "required"
+        },
+        {
+         "text": "Chỉ áp dụng khi vì lý do bất khả kháng đã tìm mọi biện pháp khắc phục mà không thể trả lương đúng hạn",
+         "ai": "required"
+        },
+        {
+         "text": "Nếu chậm từ 15 ngày trở lên phải đền bù ít nhất bằng số tiền lãi của số tiền trả chậm theo lãi suất huy động tiền gửi kỳ hạn 01 tháng",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0,
+        2,
+        1
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không được chậm quá 30 ngày",
+        "seq": 115,
+        "at": "2026-12-25T16:35:57+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 2,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Nếu chậm từ 15 ngày trở lên phải đền bù ít nhất bằng số tiền lãi của số tiền trả chậm theo lãi suất huy động tiền gửi kỳ hạn 01 tháng",
+        "seq": 116,
+        "at": "2026-12-25T16:35:59+07:00"
+       },
+       {
+        "kind": "point",
+        "idx": 1,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Chỉ áp dụng khi vì lý do bất khả kháng đã tìm mọi biện pháp khắc phục mà không thể trả lương đúng hạn",
+        "seq": 117,
+        "at": "2026-12-25T16:36:01+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 118,
+        "at": "2026-12-25T16:36:02+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 4.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 288,
+        "at": "2026-12-25T21:11:38+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-12": {
    "status": "pending",
@@ -753,7 +2727,69 @@
   "par-23": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc",
+        "seq": 153,
+        "at": "2026-12-25T17:27:20+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 154,
+        "at": "2026-12-25T17:27:20+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 289,
+        "at": "2026-12-25T21:11:39+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-24": {
    "status": "pending",
@@ -763,17 +2799,203 @@
   "par-25": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không: yêu cầu tham gia, không tham gia hoặc ra khỏi tổ chức đại diện người lao động để được giao kết hợp đồng là hành vi phân biệt đối xử bị nghiêm cấm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không: yêu cầu tham gia, không tham gia hoặc ra khỏi tổ chức đại diện người lao động để được giao kết hợp đồng là hành vi phân biệt đối xử bị nghiêm cấm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không: yêu cầu tham gia, không tham gia hoặc ra khỏi tổ chức đại diện người lao động để được giao kết hợp đồng là hành vi phân biệt đối xử bị nghiêm cấm",
+        "seq": 158,
+        "at": "2026-12-25T17:27:42+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 159,
+        "at": "2026-12-25T17:27:42+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 290,
+        "at": "2026-12-25T21:11:39+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-26": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không: giữ giấy tờ tùy thân của người giúp việc gia đình là hành vi bị nghiêm cấm",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không: giữ giấy tờ tùy thân của người giúp việc gia đình là hành vi bị nghiêm cấm",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không: giữ giấy tờ tùy thân của người giúp việc gia đình là hành vi bị nghiêm cấm",
+        "seq": 160,
+        "at": "2026-12-25T17:27:44+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 161,
+        "at": "2026-12-25T17:27:45+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 291,
+        "at": "2026-12-25T21:11:39+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:30+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-27": {
    "status": "pending",
    "edited": false,
-   "changed_fields": []
+   "changed_fields": [],
+   "points_review": {
+    "snapshot": {
+     "points": [
+      {
+       "text": "Không được đình công ở nơi mà đình công có thể đe dọa đến sức khỏe của con người (cùng quốc phòng, an ninh, trật tự công cộng)",
+       "ai": "required"
+      }
+     ],
+     "order": [
+      0
+     ],
+     "points_verified_by": "assistant",
+     "verified": true,
+     "confirm": true
+    },
+    "log": [],
+    "history": [
+     {
+      "snapshot": {
+       "points": [
+        {
+         "text": "Không được đình công ở nơi mà đình công có thể đe dọa đến sức khỏe của con người (cùng quốc phòng, an ninh, trật tự công cộng)",
+         "ai": "required"
+        }
+       ],
+       "order": [
+        0
+       ],
+       "points_verified_by": "assistant",
+       "verified": true
+      },
+      "log": [
+       {
+        "kind": "point",
+        "idx": 0,
+        "ai": "required",
+        "choice": "required",
+        "final": "required",
+        "text": "Không được đình công ở nơi mà đình công có thể đe dọa đến sức khỏe của con người (cùng quốc phòng, an ninh, trật tự công cộng)",
+        "seq": 162,
+        "at": "2026-12-25T17:27:46+07:00"
+       },
+       {
+        "kind": "missing_done",
+        "text": "",
+        "seq": 163,
+        "at": "2026-12-25T17:27:47+07:00"
+       },
+       {
+        "kind": "demote",
+        "reason": "quiz_audit: 2.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+        "text": "",
+        "seq": 292,
+        "at": "2026-12-25T21:11:39+07:00"
+       }
+      ],
+      "reason": "reopened for a new review: the answers of this review came faster than the points can be read and none differed from the assistant's proposal (see quiz_audit.md)",
+      "closed_at": "2026-12-26T02:55:31+07:00",
+      "from": "qa_v2.jsonl"
+     }
+    ]
+   }
   },
   "par-28": {
    "status": "pending",

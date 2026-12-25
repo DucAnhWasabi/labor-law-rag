@@ -169,6 +169,23 @@ def save(path: Path, items: Iterable[EvalItem]) -> None:
     write_atomic(path, dumps(items))
 
 
+def sync_lines(src: Path, dst: Path, ids: Iterable[str] | None = None) -> list[str]:
+    """Copies `src`'s lines into `dst` where the same id differs (only `ids`, if
+    given); ids missing from `dst` are not added. Returns the ids copied."""
+    want = None if ids is None else set(ids)
+    lines = {json.loads(x)["id"]: x for x in Path(src).read_text("utf-8").splitlines() if x}
+    out, changed = [], []
+    for line in Path(dst).read_text("utf-8").splitlines():
+        item_id = json.loads(line)["id"] if line.strip() else None
+        if item_id in lines and (want is None or item_id in want) and lines[item_id] != line:
+            changed.append(item_id)
+            line = lines[item_id]
+        out.append(line)
+    if changed:
+        write_atomic(dst, "\n".join(out) + "\n")
+    return changed
+
+
 def append(path: Path, item: EvalItem) -> None:
     with Path(path).open("a", encoding="utf-8", newline="\n") as f:
         f.write(item.to_json() + "\n")

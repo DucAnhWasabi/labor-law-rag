@@ -1,5 +1,7 @@
 """Mode A logic: points reviewed one at a time, saved at once, back across items and
-after a restart, points_verified_by = human only when nothing is left unsure."""
+after a restart, points_verified_by = human only when nothing is left unsure and the
+lists were confirmed; reopening keeps the old answers in the history and mirrors the
+item to the dataset it came from."""
 
 import pytest
 
@@ -92,6 +94,10 @@ def test_agree_with_ai_then_finish_sets_human(tmp_path, chunks) -> None:
         assert store.get("a").points_verified_by == "assistant"  # not finished yet
     assert pr.next_step(pr.state(store.get("a"), pr.review_of(store, "a")))[0] == "missing"
     pr.record(store, "a", {"kind": "missing_done"})
+    assert store.get("a").points_verified_by == "assistant"  # lists not confirmed yet
+    assert pr.next_step(pr.state(store.get("a"), pr.review_of(store, "a")))[0] == "confirm"
+    assert pr.current(store).id == "a"
+    pr.record(store, "a", {"kind": "confirm"})
     a = ReviewStore(store.path, chunks).get("a")  # saved to disk
     assert a.points_verified_by == "human" and a.verified
     assert a.required_points == ["Không quá 60 ngày", "Chỉ thử việc một lần"]
@@ -114,6 +120,7 @@ def test_human_choices_edit_delete_add(tmp_path, chunks) -> None:
         _answer(store, "a", final, text=text)
     pr.record(store, "a", {"kind": "add", "text": "Lương ít nhất 85%", "final": "required"})
     pr.record(store, "a", {"kind": "missing_done"})
+    pr.record(store, "a", {"kind": "confirm"})
     a = store.get("a")
     assert a.required_points == ["Chỉ được thử việc một lần cho một công việc", "Lương ít nhất 85%"]
     assert a.optional_points == ["Không quá 60 ngày"]
@@ -133,8 +140,12 @@ def test_unsure_keeps_proposal_and_comes_back_last(tmp_path, chunks) -> None:
         st = pr.state(store.get("a"), pr.review_of(store, "a"))
         _answer(store, "a", st.points[pr.next_step(st)[1]]["ai"])
     pr.record(store, "a", {"kind": "missing_done"})
+    pr.record(store, "a", {"kind": "confirm"})
     assert pr.current(store).id == "b"
     _answer(store, "b", "required")  # the second pass asks only the unsure point
+    with pytest.raises(ReviewError):  # confirm only at the confirm step
+        pr.record(store, "a", {"kind": "confirm"})
+    pr.record(store, "b", {"kind": "confirm"})
     assert store.get("b").points_verified_by == "human"
     assert pr.current(store) is None
 
@@ -183,3 +194,86 @@ def test_locate_highlights_only_a_clear_match(chunks) -> None:
     assert pr.locate("hoàn toàn không liên quan xyz", [c, other]) is None
     assert pr.locate(sentence, [c, c]) is None  # two equal candidates: not sure
     assert pr.locate(sentence.replace("60", "61"), [c]) is None  # a number differs
+
+
+def test_old_reviews_without_confirm_stay_finished(tmp_path, chunks) -> None:
+    store = _store(tmp_path, chunks)
+    _answer(store, "b", "required")
+    pr.record(store, "b", {"kind": "missing_done"})
+    review = dict(pr.review_of(store, "b"))
+    review["snapshot"] = {k: v for k, v in review["snapshot"].items() if k != "confirm"}
+    st = pr.state(store.get("b"), review)
+    assert pr.next_step(st)[0] == "done" and st.human_verified
+
+
+def _finish(store, item_id):
+    while True:
+        st = pr.state(store.get(item_id), pr.review_of(store, item_id))
+        step, idx = pr.next_step(st)
+        if step == "point":
+            _answer(store, item_id, st.points[idx]["ai"])
+        elif step == "missing":
+            pr.record(store, item_id, {"kind": "missing_done"})
+        elif step == "confirm":
+            pr.record(store, item_id, {"kind": "confirm"})
+        else:
+            return
+
+
+def test_reopen_from_moves_the_review_keeps_history_and_mirrors(tmp_path, chunks) -> None:
+    v2 = _store(tmp_path, chunks)
+    _finish(v2, "a")
+    pr.demote(v2, "a", "too fast")
+    old_log = list(pr.review_of(v2, "a")["log"])
+    assert v2.get("a").points_verified_by == "assistant"
+    v3_path = tmp_path / "qa_v3.jsonl"
+    v3_path.write_bytes(v2.path.read_bytes())
+    v3 = ReviewStore(v3_path, chunks, clock=lambda: T0)
+    pr.reopen_from(v2, v3, "a", "reopened")
+    r3 = pr.review_of(v3, "a")
+    assert r3["log"] == [] and r3["history"][0]["log"] == old_log
+    assert r3["history"][0]["from"] == "qa_v2.jsonl"
+    assert pr.review_of(v2, "a")["moved_to"] == "qa_v3.jsonl"  # source log kept
+    assert pr.review_of(v2, "a")["log"] == old_log
+    assert [i.id for i in pr.queue(v3, reopened=True)] == ["a"]
+    assert "a" not in [i.id for i in pr.queue(v2)]
+    with pytest.raises(ReviewError, match="qa_v3"):
+        pr.record(v2, "a", {"kind": "missing_done"})
+    assert pr.open_reviews(v3_path, ["a", "b"]) == ["a"]
+    # a new decision: "Hai bên thỏa thuận" becomes required, mirrored to qa_v2
+    while True:
+        st = pr.state(v3.get("a"), pr.review_of(v3, "a"))
+        step, _idx = pr.next_step(st)
+        if step != "point":
+            break
+        _answer(v3, "a", "required")
+    pr.record(v3, "a", {"kind": "missing_done"})
+    assert pr.next_step(pr.state(v3.get("a"), pr.review_of(v3, "a")))[0] == "confirm"
+    pr.record(v3, "a", {"kind": "confirm"})
+    a3 = v3.get("a")
+    assert a3.points_verified_by == "human" and a3.optional_points == []
+    assert ds.dumps([ds.load(v2.path)[0]]) == ds.dumps([ds.load(v3_path)[0]])
+    assert pr.open_reviews(v3_path, ["a"]) == []
+    pr.back(v3)  # undo the confirm: mirrored too
+    assert ds.load(v2.path)[0].points_verified_by == "assistant"
+
+
+def test_reopen_restarts_in_place_with_history(tmp_path, chunks) -> None:
+    store = _store(tmp_path, chunks)
+    _answer(store, "b", "optional")
+    pr.reopen(store, "b", "redo")
+    r = pr.review_of(store, "b")
+    assert r["log"] == [] and len(r["history"]) == 1 and r["history"][0]["reason"] == "redo"
+    assert pr.next_step(pr.state(store.get("b"), r)) == ("point", 0)
+    _finish(store, "b")
+    assert store.get("b").points_verified_by == "human"
+
+
+def test_reopen_from_refuses_items_that_differ(tmp_path, chunks) -> None:
+    v2 = _store(tmp_path, chunks)
+    _finish(v2, "a")
+    v3_path = tmp_path / "qa_v3.jsonl"
+    ds.save(v3_path, [EvalItem(**{**ds.load(v2.path)[0].__dict__, "question": "khác?"})])
+    v3 = ReviewStore(v3_path, chunks, clock=lambda: T0)
+    with pytest.raises(ReviewError, match="khác nhau"):
+        pr.reopen_from(v2, v3, "a", "x")

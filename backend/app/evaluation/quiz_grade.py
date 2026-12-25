@@ -152,7 +152,8 @@ def _check_point(value: str, extra: dict) -> None:
 # ----- the file -----------------------------------------------------------------------
 class QuizGrades:
     """quiz_grades.json of one run:
-    {"version", "items": {id: {"answers", "result"}}, "invalid"?: {"reason", "marked_at"}}."""
+    {"version", "items": {id: {"answers", "result", "points"}}, "invalid"?: {...}};
+    "points" is the required-points list the item was graded against."""
 
     def __init__(self, run_dir: Path, *, clock=None) -> None:
         self.path = path_of(run_dir)
@@ -187,6 +188,10 @@ class QuizGrades:
         if self.version != VERSION:
             raise QuizError(f"Tệp điểm định dạng {self.version} (cũ) chỉ để đọc.")
 
+    def points(self, item_id: str) -> list[str] | None:
+        """The required points the item was graded against (None before any answer)."""
+        return self.items.get(item_id, {}).get("points")
+
     def answers(self, item_id: str) -> list[dict]:
         return self.items.get(item_id, {}).get("answers", [])
 
@@ -202,12 +207,19 @@ class QuizGrades:
         value: str,
         *,
         near: bool = False,
+        points: list[str] | None = None,
         **extra,
     ) -> dict | None:
         """Saves one answer to the current step; returns the verdict if the item is now
-        finished."""
+        finished. `points`: the item's required points at grading time; they are saved
+        with the first answer, and an answer against a different list is refused."""
         self.reload()
         self._writable()
+        saved = self.points(item_id)
+        if points is not None and saved is not None and saved != list(points):
+            raise QuizError(
+                f"{item_id}: danh sách ý đã đổi sau khi chấm; quay lại để chấm lại câu này."
+            )
         expected, idx = next_step(refused, n_points, self.answers(item_id), near)
         if step != expected or (step == "point" and extra.get("idx") != idx):
             raise QuizError(f"{item_id}: đang chờ câu hỏi {expected}, không phải {step}")
@@ -220,6 +232,8 @@ class QuizGrades:
             raise QuizError("Chọn ít nhất một câu có vấn đề.")
         entry = {"step": step, "value": value, "seq": self._seq(), "at": self.clock(), **extra}
         m = self.items.setdefault(item_id, {"answers": []})
+        if points is not None and "points" not in m:
+            m["points"] = list(points)
         m["answers"].append(entry)
         m["result"] = compute(refused, n_points, m["answers"], near)
         self._save()

@@ -111,3 +111,14 @@ Four problems had to be settled before G1 (stage 3B) could run.
 - The sample for grading has 8 answerable items (judge correct and not correct mixed) and 4 near_scope items.
 - The demoted items keep their lists. Only who verified them changes, and the user can review them again in mode A.
 - The near_scope classes depend on the judge model. They are human-checked only through mode B on the sampled near_scope items.
+
+## Addendum (2026-12-26): mode A reopened on qa_v3
+
+- **Reopened:** the 21 flagged items (`quiz_audit --reopen`). Their review starts again in qa_v3 from the assistant's proposal, which was also their current lists.
+  - The old answers are not deleted. They stay in `qa_v2.review.json`, now marked `moved_to: qa_v3.jsonl`, and in the `history` of the item's review in `qa_v3.review.json`.
+  - Every later change to such an item (an answer, "back", a confirm) copies its dataset line back to qa_v2, so the two files keep the same points.
+- **Mode A options:** shuffled per question with a seed from (item, review round, step, point). They carry no numbers and no keyboard shortcuts, as in mode B.
+- **Confirm step:** reviews started from now on end with one more step that shows the whole required and optional lists. Only after "Xác nhận" does `points_verified_by` become "human". "Duyệt lại câu này từ đầu" reopens the item, and its answers stay in the history. Reviews finished before this change need no confirm.
+- **Mode B and the points:**
+  - The mode B page will not start while a sampled item still has an open points review.
+  - Each graded item saves the required points it was graded against. An answer against a different list is refused, so a grade never mixes old and new points.

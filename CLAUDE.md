@@ -68,7 +68,7 @@ python -m app.rag.ingest      # idempotent: embed changed chunks into pgvector
 python -m app.rag.smoke       # run the 6 smoke questions with the configured providers
 python -m app.evaluation.review_web      # web UI to verify eval questions, 127.0.0.1:8501 (dev extra)
 python -m app.evaluation.review          # same in the terminal (eval/datasets/qa_v2.jsonl)
-python -m app.evaluation.quiz_web points # question-by-question review of qa_v2 points (127.0.0.1:8503)
+python -m app.evaluation.quiz_web points [--dataset P] [--reopened]   # question-by-question review of points (127.0.0.1:8503)
 python -m app.evaluation.quiz_web answers --run-id ID   # blind question-by-question grading (8504)
 python -m app.evaluation.quiz_web near   # mode C: can the Code answer each drafted near_scope question (qa_v3, 8505)
 python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
@@ -76,7 +76,7 @@ python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval comparis
 python -m app.evaluation.retrieval_r4 --split dev     # R4: fewer candidates reranked, fp32 and int8 (ADR 0013)
 python -m app.evaluation.near_judge --run-id ID       # near_scope classes refused / not_specified / unsafe (ADR 0015)
 python -m app.evaluation.compare_gen --base G0 --candidate G1   # G1 acceptance rule, fixed before the run (ADR 0015)
-python -m app.evaluation.quiz_audit [--run-id ID] [--apply]     # timing audit of quiz modes A/B/C (ADR 0015)
+python -m app.evaluation.quiz_audit [--run-id ID] [--apply] [--reopen]   # timing audit of quiz modes A/B/C (ADR 0015)
 python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark unusable mode B grades
 
 # Law source (from repo root)

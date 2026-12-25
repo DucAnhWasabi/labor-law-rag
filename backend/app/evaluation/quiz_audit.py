@@ -207,21 +207,17 @@ def to_markdown(a: dict, b: dict | None, c: dict, b_run: str | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+REOPEN_REASON = (
+    "reopened for a new review: the answers of this review came faster than the points "
+    "can be read and none differed from the assistant's proposal (see quiz_audit.md)"
+)
+
+
 def sync_v3(v2_path: Path, v3_path: Path) -> list[str]:
     """Copies the qa_v2 lines into qa_v3.jsonl where the same id differs; returns the ids."""
-    v2 = {json.loads(line)["id"]: line for line in v2_path.read_text("utf-8").splitlines()}
-    out, changed = [], []
-    for line in v3_path.read_text("utf-8").splitlines():
-        item_id = json.loads(line)["id"]
-        if item_id in v2 and v2[item_id] != line:
-            changed.append(item_id)
-            line = v2[item_id]
-        out.append(line)
-    if changed:
-        from app.evaluation import dataset as ds
+    from app.evaluation import dataset as ds
 
-        ds.write_atomic(v3_path, "\n".join(out) + "\n")
-    return changed
+    return ds.sync_lines(v2_path, v3_path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -231,6 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--run-id", help="also audit the mode B grades of this run")
     ap.add_argument("--apply", action="store_true", help="demote the flagged mode A items")
+    ap.add_argument(
+        "--reopen",
+        action="store_true",
+        help="start the review of the flagged (demoted) items again in qa_v3; the old "
+        "answers stay in the review history",
+    )
     args = ap.parse_args(argv)
     s = get_settings()
     dsets = Path(s.eval_dir) / "datasets"
@@ -258,12 +260,36 @@ def main(argv: list[str] | None = None) -> int:
         changed = sync_v3(v2, v3) if v3.exists() else []
         print(f"qa_v3.jsonl: {len(changed)} lines copied from qa_v2")
         a = mode_a(review(v2))
+    if args.reopen:
+        from app.evaluation import points_review as pr
+        from app.evaluation.review_store import ReviewStore
+        from app.law.chunks import build_chunks
+        from app.law.loader import load_law
+
+        loaded = load_law(s.law_raw_dir)
+        chunks = build_chunks(loaded.law, loaded.meta)
+        src, dst = ReviewStore(v2, chunks), ReviewStore(v3, chunks)
+        todo = [
+            i
+            for i in a["flagged"]
+            if a["items"][i]["demoted"] and not (pr.review_of(src, i) or {}).get("moved_to")
+        ]
+        for i in todo:
+            pr.reopen_from(src, dst, i, REOPEN_REASON)
+        print(f"reopened in qa_v3: {len(todo)} items: {', '.join(todo)}")
     b = None
     if args.run_id:
         p = Path(s.eval_dir) / "runs" / args.run_id / "human" / "quiz_grades.json"
         b = mode_b(json.loads(p.read_text("utf-8")))
     c = mode_c(review(v3)) if v3.exists() else mode_c({})
     md = to_markdown(a, b, c, args.run_id)
+    moved = sorted(i for i, m in review(v2).items() if m.get("points_review", {}).get("moved_to"))
+    if moved:
+        md += (
+            f"\nReopened: the review of {len(moved)} flagged items ({', '.join(moved)}) was "
+            "started again in qa_v3 (`quiz_audit --reopen`); their earlier answers stay in "
+            "`qa_v2.review.json` and in the review history in `qa_v3.review.json`.\n"
+        )
     (dsets / "quiz_audit.md").write_text(md, encoding="utf-8", newline="\n")
     print(md)
     return 0

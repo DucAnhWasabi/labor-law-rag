@@ -100,3 +100,5 @@ Flagged: 21 of 80 items.
 | dir-04 | 2 | 610 | 305.0 | 0 |  |  |
 | dir-01 | 2 | 632 | 316.0 | 0 |  |  |
 | par-04 | 1 | 397 | 397.0 | 0 |  |  |
+
+Reopened: the review of 21 flagged items (mul-02, mul-04, mul-06, mul-07, mul-08, mul-09, mul-10, mul-12, mul-13, mul-14, mul-15, mul-16, mul-17, mul-19, par-03, par-10, par-11, par-23, par-25, par-26, par-27) was started again in qa_v3 (`quiz_audit --reopen`); their earlier answers stay in `qa_v2.review.json` and in the review history in `qa_v3.review.json`.
