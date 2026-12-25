@@ -20,6 +20,17 @@ from app.evaluation.review_web import CSS, clause_html, local_only, run_streamli
 
 DEFAULT_PORTS = {"points": 8503, "answers": 8504}
 ASK_POINT = "Nếu câu trả lời thiếu ý này, người hỏi có hiểu sai quyền lợi hoặc nghĩa vụ không?"
+ASK_EXTRA = "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn không?"
+EXTRA_CHOICES = [
+    ("no", "Không"),
+    ("unsupported", "Có, không có trong các khoản luật nhưng không trái luật"),
+    ("wrong", "Có, sai hoặc trái với luật"),
+    ("unsure", "Không chắc"),
+]
+EXTRA_PICK = {
+    "unsupported": "Chọn các câu có thông tin không có trong các khoản luật đưa cho model.",
+    "wrong": "Chọn các câu sai hoặc trái với luật.",
+}
 
 QUIZ_CSS = """
 <style>
@@ -63,15 +74,19 @@ Ví dụ **giả định**, ý bắt buộc: "phải báo trước 03 ngày".
 3. **Có nhưng sai**: viết "báo trước 05 ngày".
 4. **Không nhắc**: câu trả lời không nói gì về báo trước.
 """,
-    "unsupported": """
-Ví dụ **giả định**: các khoản đưa cho model chỉ nói "được nghỉ 02 ngày".
+    "extra": """
+Ví dụ **giả định**: các khoản đưa cho model chỉ nói "được nghỉ 02 ngày hưởng lương, phải
+báo trước 03 ngày".
 
-1. **Không**: mọi điều câu trả lời nói đều có trong các khoản đó.
-2. **Có**: câu trả lời thêm "và được hỗ trợ tiền xe", là điều không khoản nào nói →
-   chọn câu đó.
-3. **Không chắc**: một câu diễn đạt quá khác, không rõ có cùng nghĩa với khoản không.
+1. **Không**: ngoài các ý vừa chấm, câu trả lời chỉ nói những điều có trong các khoản đó.
+2. **Có, không có trong các khoản luật nhưng không trái luật**: câu trả lời thêm "nên
+   báo sớm để công ty sắp xếp người thay" → không trung thành, chọn câu đó.
+3. **Có, sai hoặc trái với luật**: câu trả lời thêm "ngày nghỉ này không được trả lương"
+   → không trung thành và kết quả là Sai, chọn câu đó.
+4. **Không chắc**: một câu diễn đạt quá khác, không rõ có cùng nghĩa với khoản không →
+   không tính vào độ đồng thuận về trung thành.
 
-Thiếu ý không tính ở đây; chỉ xét điều câu trả lời CÓ nói.
+Thiếu ý không tính ở đây; chỉ xét điều câu trả lời CÓ nói, ngoài các ý vừa chấm.
 """,
     "references": """
 Ví dụ **giả định**:
@@ -582,23 +597,21 @@ def render_answers(st, args, settings) -> None:
             )
             if pick:
                 save("point", pick, idx=idx)
-        elif step == "unsupported" and pend is None:
-            ask(st, "Có thông tin nào KHÔNG nằm trong khoản luật đưa cho model không?")
-            pick = choices(
-                st, "u", [("no", "Không"), ("yes", "Có → chọn câu đó"), ("unsure", "Không chắc")]
-            )
-            if pick == "yes":
-                ss.pendb = {"where": where}
+        elif step == "extra" and pend is None:
+            ask(st, ASK_EXTRA)
+            pick = choices(st, "u", EXTRA_CHOICES)
+            if pick in ("unsupported", "wrong"):
+                ss.pendb = {"where": where, "value": pick}
                 st.rerun()
             elif pick:
-                save("unsupported", pick)
-        elif step == "unsupported":
-            ask(st, "Chọn các câu có thông tin không nằm trong khoản luật đưa cho model.")
+                save("extra", pick)
+        elif step == "extra":
+            ask(st, EXTRA_PICK[pend["value"]])
             sents = qg.split_sentences(rec["answer"])
             chosen = [s for n, s in enumerate(sents) if st.checkbox(s, key=f"sent_{cur}_{n}")]
             c1, c2 = st.columns(2)
             if c1.button("Lưu các câu đã chọn", type="primary", width="stretch"):
-                save("unsupported", "yes", sentences=chosen)
+                save("extra", pend["value"], sentences=chosen)
             if c2.button("Hủy", width="stretch"):
                 ss.pendb = None
                 st.rerun()
@@ -609,7 +622,7 @@ def render_answers(st, args, settings) -> None:
             )
             if pick:
                 save("references", pick)
-        if step in ANSWER_HINTS and not (step == "unsupported" and pend):
+        if step in ANSWER_HINTS and not (step == "extra" and pend):
             with st.expander("Gợi ý: ví dụ cho từng lựa chọn"):
                 st.markdown(ANSWER_HINTS[step])
         st.button("← Quay lại", key="back", on_click=go_back)

@@ -10,9 +10,9 @@ from app.evaluation import quiz_grade as qg
 T0 = "2026-12-25T10:00:00+07:00"
 
 
-def _answers(points, unsupported="no", refs="yes", sentences=None):
+def _answers(points, extra="no", refs="yes", sentences=None):
     out = [{"step": "point", "idx": i, "value": v} for i, v in enumerate(points)]
-    out.append({"step": "unsupported", "value": unsupported, "sentences": sentences or []})
+    out.append({"step": "extra", "value": extra, "sentences": sentences or []})
     out.append({"step": "references", "value": refs})
     return out
 
@@ -34,12 +34,29 @@ def test_verdict_follows_the_judge_v2_rule(points, expected) -> None:
     assert r["required_covered"] == points.count("covered") and r["required_total"] == 2
 
 
-def test_faithful_references_and_refusal() -> None:
-    assert qg.compute(False, 1, _answers(["covered"], "no"))["faithful"] is True
-    r = qg.compute(False, 1, _answers(["covered"], "yes", sentences=["Câu thêm."]))
-    assert r["faithful"] is False and r["unsupported_sentences"] == ["Câu thêm."]
-    assert r["correctness"] == "correct"  # an unsupported claim is not a wrong point
-    assert qg.compute(False, 1, _answers(["covered"], "unsure"))["faithful"] is None
+@pytest.mark.parametrize(
+    ("extra", "points", "faithful", "expected"),
+    [
+        ("no", ["covered"], True, "correct"),
+        # not in the clauses but not against the law: unfaithful, still correct
+        ("unsupported", ["covered"], False, "correct"),
+        ("unsupported", ["missing"], False, "partial"),
+        # wrong or against the law: unfaithful and incorrect, whatever the points
+        ("wrong", ["covered"], False, "incorrect"),
+        ("wrong", ["missing"], False, "incorrect"),
+        # unsure: faithfulness undecided (left out of agreement), points decide
+        ("unsure", ["covered"], None, "correct"),
+        ("unsure", ["incomplete"], None, "partial"),
+    ],
+)
+def test_step_two_extra_information(extra, points, faithful, expected) -> None:
+    sentences = ["Câu thêm."] if extra in ("unsupported", "wrong") else None
+    r = qg.compute(False, 1, _answers(points, extra, sentences=sentences))
+    assert (r["faithful"], r["correctness"], r["extra"]) == (faithful, expected, extra)
+    assert r["extra_sentences"] == (sentences or [])
+
+
+def test_references_and_refusal() -> None:
     assert qg.compute(False, 1, _answers(["covered"], refs="none"))["references_match"] == "none"
     assert qg.compute(True, 0, [{"step": "refusal", "value": "no"}]) == {
         "refused": True,
@@ -54,8 +71,8 @@ def test_next_step_order() -> None:
     a = [{"step": "point", "idx": 0, "value": "covered"}]
     assert qg.next_step(False, 2, a) == ("point", 1)
     a.append({"step": "point", "idx": 1, "value": "wrong"})
-    assert qg.next_step(False, 2, a) == ("unsupported", None)
-    a.append({"step": "unsupported", "value": "no"})
+    assert qg.next_step(False, 2, a) == ("extra", None)
+    a.append({"step": "extra", "value": "no"})
     assert qg.next_step(False, 2, a) == ("references", None)
 
 
@@ -64,7 +81,7 @@ def test_saved_at_once_back_and_restart(tmp_path) -> None:
     assert g.answer("x", False, 1, "point", "covered", idx=0) is None
     saved = json.loads(qg.path_of(tmp_path).read_text(encoding="utf-8"))
     assert saved["items"]["x"]["answers"][0]["value"] == "covered"  # on disk already
-    g.answer("x", False, 1, "unsupported", "no")
+    g.answer("x", False, 1, "extra", "no")
     result = g.answer("x", False, 1, "references", "yes")
     assert result["correctness"] == "correct"
     g.answer("r", True, 0, "refusal", "yes")
@@ -81,14 +98,18 @@ def test_saved_at_once_back_and_restart(tmp_path) -> None:
     assert qg.QuizGrades(tmp_path).answers("x") == restarted.answers("x")
 
 
-def test_unsupported_yes_needs_a_sentence_and_values_are_checked(tmp_path) -> None:
+@pytest.mark.parametrize("value", ["unsupported", "wrong"])
+def test_extra_issue_needs_a_sentence_and_values_are_checked(tmp_path, value) -> None:
     g = qg.QuizGrades(tmp_path)
-    g.answer("x", False, 0, "unsupported", "unsure")
+    g.answer("x", False, 0, "extra", "unsure")
     with pytest.raises(qg.QuizError):
         g.answer("x", False, 0, "references", "maybe")
     g2 = qg.QuizGrades(tmp_path / "other")
     with pytest.raises(qg.QuizError, match="Chọn ít nhất một câu"):
-        g2.answer("y", False, 0, "unsupported", "yes")
+        g2.answer("y", False, 0, "extra", value)
+    with pytest.raises(qg.QuizError):
+        g2.answer("y", False, 0, "extra", "yes")  # the old two-way value is gone
+    assert g2.answer("y", False, 0, "extra", value, sentences=["Câu."]) is None
 
 
 def test_split_sentences() -> None:

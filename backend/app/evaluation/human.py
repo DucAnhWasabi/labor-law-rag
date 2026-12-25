@@ -2,7 +2,7 @@
 
     python -m app.evaluation.human export --run-id ID [--n 20] [--seed 20261225]
     python -m app.evaluation.grade_web --run-id ID          # grade in the browser
-    python -m app.evaluation.human agreement --run-id ID
+    python -m app.evaluation.human agreement --run-id ID [--source quiz]
 
 `export` picks n judged answers (status ok, answerable, not refused), stratified by
 type with a fixed seed, and writes eval/runs/<id>/human/sample.json (ids only: no
@@ -18,6 +18,11 @@ verdict, and saves the human grades in human/grades.json with the judge's labels
 Cohen's kappa per criterion (linear-weighted kappa as well for correctness, an ordinal
 scale), confusion matrices, and the list of disagreements with the judge's explanation.
 Output: human/agreement.json and human/agreement.md.
+
+`--source quiz` compares the verdicts computed by the question-by-question page
+(quiz_web mode B, human/quiz_grades.json) instead; output human/agreement_quiz.*.
+A criterion the grader left undecided ("Không chắc", e.g. faithful = None) is left
+out of that criterion's agreement only.
 """
 
 from __future__ import annotations
@@ -183,39 +188,64 @@ def confusion(a: Sequence, b: Sequence, labels: Sequence) -> dict[str, dict[str,
     return m
 
 
-def agreement(run_dir: Path) -> dict:
+def quiz_grades(run_dir: Path) -> dict[str, dict]:
+    """Finished, answered (not refused) items of human/quiz_grades.json, as grades."""
+    p = human_dir(run_dir) / "quiz_grades.json"
+    if not p.exists():
+        return {}
+    items = json.loads(p.read_text(encoding="utf-8"))["items"]
+    return {
+        i: {**m["result"], "note": ""}
+        for i, m in items.items()
+        if m.get("result") and not m["result"]["refused"]
+    }
+
+
+def agreement(run_dir: Path, source: str = "grades") -> dict:
     sample = load_sample(run_dir)
-    grades = load_grades(run_dir)
+    grades = load_grades(run_dir) if source == "grades" else quiz_grades(run_dir)
     recs = judged(report.load_records(Path(run_dir) / "results.jsonl"))
     graded = [i for i in sample["ids"] if i in grades and i in recs]
     missing = [i for i in sample["ids"] if i not in grades]
-    out: dict = {"n_sample": len(sample["ids"]), "n_graded": len(graded), "missing": missing}
+    out: dict = {
+        "source": source,
+        "n_sample": len(sample["ids"]),
+        "n_graded": len(graded),
+        "missing": missing,
+    }
     for key, labels in CRITERIA.items():
-        h = [grades[i][key] for i in graded]
-        j = [recs[i]["judge"][key] for i in graded]
+        decided = [i for i in graded if grades[i][key] is not None]  # None: "Không chắc"
+        h = [grades[i][key] for i in decided]
+        j = [recs[i]["judge"][key] for i in decided]
         agree = sum(x == y for x, y in zip(h, j, strict=True))
         entry = {
+            "n": len(decided),
+            "undecided": [i for i in graded if grades[i][key] is None],
             "agree": agree,
-            "percent": agree / len(graded) if graded else None,
+            "percent": agree / len(decided) if decided else None,
             "kappa": cohen_kappa(h, j, labels),
             "confusion_human_x_judge": confusion(h, j, labels),
         }
         if key == "correctness":
             entry["weighted_kappa"] = weighted_kappa(h, j, labels)
         out[key] = entry
+
+    def differs(i: str, k: str) -> bool:
+        return grades[i][k] is not None and grades[i][k] != recs[i]["judge"][k]
+
     out["disagreements"] = [
         {
             "id": i,
             **{
                 k: {"human": grades[i][k], "judge": recs[i]["judge"][k]}
                 for k in CRITERIA
-                if grades[i][k] != recs[i]["judge"][k]
+                if differs(i, k)
             },
             "human_note": grades[i].get("note", ""),
             "judge_explanation": recs[i]["judge"].get("explanation", ""),
         }
         for i in graded
-        if any(grades[i][k] != recs[i]["judge"][k] for k in CRITERIA)
+        if any(differs(i, k) for k in CRITERIA)
     ]
     return out
 
@@ -227,22 +257,27 @@ def _num(x: float | None, pct: bool = False) -> str:
 
 
 def to_markdown(result: dict, run_id: str) -> str:
+    quiz = result.get("source") == "quiz"
+    src = "quiz_grades.json" if quiz else "grades.json"
     lines = [
         f"# Human vs judge agreement: {run_id}",
         "",
         "Produced by `python -m app.evaluation.human agreement --run-id "
-        f"{run_id}` from `human/grades.json` (blind human grades) and `results.jsonl`.",
+        f"{run_id}{' --source quiz' if quiz else ''}` from `human/{src}` (blind human "
+        "grades) and `results.jsonl`.",
         "",
         f"Graded {result['n_graded']} of {result['n_sample']} sampled answers.",
         "",
-        "| criterion | agree | % | Cohen's kappa | weighted kappa |",
-        "|---|---|---|---|---|",
+        "| criterion | agree | % | Cohen's kappa | weighted kappa | left out (unsure) |",
+        "|---|---|---|---|---|---|",
     ]
     for key in CRITERIA:
         e = result[key]
+        n = e.get("n", result["n_graded"])
         lines.append(
-            f"| {key} | {e['agree']}/{result['n_graded']} | {_num(e['percent'], True)} | "
-            f"{_num(e['kappa'])} | {_num(e.get('weighted_kappa'))} |"
+            f"| {key} | {e['agree']}/{n} | {_num(e['percent'], True)} | "
+            f"{_num(e['kappa'])} | {_num(e.get('weighted_kappa'))} | "
+            f"{len(e.get('undecided', []))} |"
         )
     for key, labels in CRITERIA.items():
         m = result[key]["confusion_human_x_judge"]
@@ -274,16 +309,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--refusals", type=int, default=0, help="also draw N refused answers")
+    ap.add_argument("--source", choices=("grades", "quiz"), default="grades")
     args = ap.parse_args(argv)
     run_dir = get_settings().eval_dir / "runs" / args.run_id
     if args.command == "export":
         data = export(run_dir, args.n, args.seed, args.refusals)
         print(f"{data['n']} of {data['candidates']} judged answers -> {sample_path(run_dir)}")
         return 0
-    result = agreement(run_dir)
-    _write_json(human_dir(run_dir) / "agreement.json", result)
+    result = agreement(run_dir, args.source)
+    stem = "agreement" if args.source == "grades" else "agreement_quiz"
+    _write_json(human_dir(run_dir) / f"{stem}.json", result)
     md = to_markdown(result, args.run_id)
-    ds.write_atomic(human_dir(run_dir) / "agreement.md", md)
+    ds.write_atomic(human_dir(run_dir) / f"{stem}.md", md)
     print(md)
     return 0
 

@@ -10,11 +10,13 @@ from app.evaluation.refs import Ref
 from app.providers import LLMResponse, LLMSchemaError, get_llm_provider
 
 
-def _out(statuses=("covered",), wrong=(), unsupported=(), refs="yes") -> dict:
+def _out(statuses=("covered",), wrong=(), unsupported=(), refs="yes", uncited=()) -> dict:
+    extra = [{"claim": c, "kind": "wrong"} for c in wrong]
+    extra += [{"claim": c, "kind": "unsupported"} for c in unsupported]
     return {
         "points": [{"index": n, "status": st, "note": "-"} for n, st in enumerate(statuses, 1)],
-        "wrong_claims": list(wrong),
-        "unsupported_claims": list(unsupported),
+        "extra_claims": extra,
+        "citation_unsupported": list(uncited),
         "references_match": refs,
         "explanation": "ok",
     }
@@ -130,7 +132,28 @@ def test_faithful_ignores_missing_points() -> None:
     assert v.faithful and v.correctness == "partial"
     v = jg.Judge(Scripted([json.dumps(_out(["covered"], unsupported=["x"]))])).grade("msg", 1)
     assert not v.faithful and v.correctness == "correct"
-    assert v.unsupported_claims == ["x"]
+    assert v.unsupported_claims == ["x"] and v.wrong_claims == []
+
+
+def test_extra_claims_are_sorted_like_the_grading_page() -> None:
+    """Mode B step 2: unsupported -> not faithful; wrong -> not faithful and incorrect."""
+    v = jg.Judge(Scripted([json.dumps(_out(["covered"]))])).grade("msg", 1)
+    assert (v.faithful, v.correctness) == (True, "correct")
+    v = jg.Judge(Scripted([json.dumps(_out(["covered"], unsupported=["thêm"]))])).grade("msg", 1)
+    assert (v.faithful, v.correctness) == (False, "correct")
+    v = jg.Judge(Scripted([json.dumps(_out(["covered"], wrong=["sai"]))])).grade("msg", 1)
+    assert (v.faithful, v.correctness) == (False, "incorrect")
+    assert v.extra_claims == [{"claim": "sai", "kind": "wrong"}]
+
+
+def test_citation_support_is_a_separate_metric() -> None:
+    """A claim found in the context but not in the cited clauses keeps the answer
+    faithful; it only fails citation support."""
+    v = jg.Judge(Scripted([json.dumps(_out(["covered"], uncited=["ý một"]))])).grade("msg", 1)
+    assert v.faithful and v.correctness == "correct"
+    assert not v.citation_supported and v.citation_unsupported == ["ý một"]
+    v = jg.Judge(Scripted([json.dumps(GOOD)])).grade("msg", 1)
+    assert v.citation_supported
 
 
 def test_fake_llm_returns_a_valid_judge_answer() -> None:
@@ -141,9 +164,10 @@ def test_fake_llm_returns_a_valid_judge_answer() -> None:
 
 def test_judge_message_marks_references_that_do_not_exist() -> None:
     msg = jg.build_judge_message(
-        "q", "ref", ["ý một", "ý hai"], [], "theo khoản 9 Điều 25", [], [(Ref(25, "9"), None)]
+        "q", "ref", ["ý một", "ý hai"], [], "theo khoản 9 Điều 25", [], [], [(Ref(25, "9"), None)]
     )
     assert '<y_bat_buoc so_luong="2">\n1. ý một\n2. ý hai\n</y_bat_buoc>' in msg
     assert "<y_khong_bat_buoc>\n(không có)" in msg
     assert "khoản 9 Điều 25: KHÔNG TỒN TẠI" in msg
     assert "(không trích dẫn khoản nào)" in msg
+    assert "<khoan_dua_cho_he_thong>\n(không có khoản nào)" in msg

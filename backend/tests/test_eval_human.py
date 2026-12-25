@@ -124,3 +124,27 @@ def test_agreement(run_dir) -> None:
     assert d["id"] == "b" and d["correctness"] == {"human": "correct", "judge": "partial"}
     assert d["human_note"] == "đủ ý" and d["judge_explanation"] == "giải thích b"
     assert "| correctness | 1/2 | 50% |" in human.to_markdown(result, "run")
+
+
+def test_agreement_from_the_quiz_page_leaves_unsure_out(run_dir) -> None:
+    """quiz_grades.json (mode B): an "unsure" step 2 (faithful None) is left out of the
+    faithful agreement only; correctness and references still count the item."""
+    from app.evaluation import quiz_grade as qg
+
+    human.export(run_dir, n=20, seed=7)
+    g = qg.QuizGrades(run_dir)
+    for item_id, extra, sentences in (("a", "unsure", None), ("b", "wrong", ["x"])):
+        g.answer(item_id, False, 1, "point", "covered", idx=0)
+        g.answer(
+            item_id, False, 1, "extra", extra, **({"sentences": sentences} if sentences else {})
+        )
+        g.answer(item_id, False, 1, "references", "yes")
+    result = human.agreement(run_dir, source="quiz")
+    assert result["source"] == "quiz" and result["n_graded"] == 2
+    assert result["correctness"]["n"] == 2 and result["correctness"]["agree"] == 1
+    assert result["faithful"]["n"] == 1 and result["faithful"]["undecided"] == ["a"]
+    assert result["faithful"]["agree"] == 0  # b: human unfaithful, judge faithful
+    # a agrees on everything decided: undecided faithful is never a disagreement
+    assert [d["id"] for d in result["disagreements"]] == ["b"]
+    md = human.to_markdown(result, "run")
+    assert "--source quiz" in md and "| faithful | 0/1 | 0% |" in md

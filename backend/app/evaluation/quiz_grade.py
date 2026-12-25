@@ -6,19 +6,21 @@ question at a time:
 1. for each required point: is it in the answer?
        covered (yes, right) | incomplete (yes, but partly) | wrong (yes, but wrong) |
        missing (not mentioned)
-2. does the answer state anything that is not in the clauses given to the model?
-       no | yes (and which sentences) | unsure
+2. apart from the points just graded, does the answer say anything that is not right?
+       no | unsupported (not in the clauses given to the model, but not against the law)
+       | wrong (wrong or against the law) | unsure
+   "unsupported" and "wrong" also record which sentences.
 3. are the Điều/Khoản numbers written in the answer text right?
        yes | no | none (the text writes no number)
 
 For a refused item there is one question: was refusing right? yes | no | unsure.
 
 The verdict is computed, with the judge v2 rule (`judge.correctness_of`): a wrong point
--> incorrect; otherwise a point incomplete or missing -> partial; otherwise correct.
-"Incomplete" counts as missing, because the point was not fully stated. Faithful:
-no -> true, yes -> false, unsure -> undecided (left out of agreement). This page asks
-no separate question about other wrong claims, so they do not enter the computed
-correctness (judge v2 also counts them).
+or a "wrong" extra -> incorrect; otherwise a point incomplete or missing -> partial;
+otherwise correct. "Incomplete" counts as missing, because the point was not fully
+stated. Faithful: no -> true; unsupported or wrong -> false; unsure -> undecided, left
+out of the agreement on faithfulness (correctness then follows the points alone).
+Judge v2 sorts the extra claims the same way (ADR 0012).
 
 Answers are saved at once in eval/runs/<id>/human/quiz_grades.json, each with a
 sequence number; "back" removes the newest answer, across items and after a restart.
@@ -36,11 +38,12 @@ from app.evaluation import human
 from app.evaluation.judge import correctness_of
 
 POINT_VALUES = ("covered", "incomplete", "wrong", "missing")
-UNSUPPORTED_VALUES = ("no", "yes", "unsure")
+EXTRA_VALUES = ("no", "unsupported", "wrong", "unsure")
 REFERENCE_VALUES = ("yes", "no", "none")
 REFUSAL_VALUES = ("yes", "no", "unsure")
 _AS_STATUS = {"covered": "covered", "incomplete": "missing", "wrong": "wrong", "missing": "missing"}
-_FAITHFUL = {"no": True, "yes": False, "unsure": None}
+_FAITHFUL = {"no": True, "unsupported": False, "wrong": False, "unsure": None}
+_NEEDS_SENTENCES = ("unsupported", "wrong")
 VERSION = 1
 
 
@@ -69,14 +72,14 @@ def latest(answers: list[dict]) -> dict:
 
 
 def next_step(refused: bool, n_points: int, answers: list[dict]) -> tuple[str, int | None]:
-    """("refusal" | "point" | "unsupported" | "references" | "done", point index)."""
+    """("refusal" | "point" | "extra" | "references" | "done", point index)."""
     got = latest(answers)
     if refused:
         return ("done", None) if "refusal" in got else ("refusal", None)
     for i in range(n_points):
         if ("point", i) not in got:
             return "point", i
-    for step in ("unsupported", "references"):
+    for step in ("extra", "references"):
         if step not in got:
             return step, None
     return "done", None
@@ -90,22 +93,24 @@ def compute(refused: bool, n_points: int, answers: list[dict]) -> dict | None:
     if refused:
         return {"refused": True, "refusal_correct": got["refusal"]["value"]}
     points = [got[("point", i)]["value"] for i in range(n_points)]
-    unsupported = got["unsupported"]
+    extra = got["extra"]
+    wrong = ["wrong extra claim"] if extra["value"] == "wrong" else []
     return {
         "refused": False,
         "points": points,
-        "correctness": correctness_of([_AS_STATUS[p] for p in points], []),
+        "correctness": correctness_of([_AS_STATUS[p] for p in points], wrong),
         "required_covered": points.count("covered"),
         "required_total": n_points,
-        "faithful": _FAITHFUL[unsupported["value"]],
-        "unsupported_sentences": unsupported.get("sentences", []),
+        "extra": extra["value"],
+        "faithful": _FAITHFUL[extra["value"]],
+        "extra_sentences": extra.get("sentences", []),
         "references_match": got["references"]["value"],
     }
 
 
 _ALLOWED = {
     "point": POINT_VALUES,
-    "unsupported": UNSUPPORTED_VALUES,
+    "extra": EXTRA_VALUES,
     "references": REFERENCE_VALUES,
     "refusal": REFUSAL_VALUES,
 }
@@ -149,8 +154,8 @@ class QuizGrades:
             raise QuizError(f"{item_id}: đang chờ câu hỏi {expected}, không phải {step}")
         if value not in _ALLOWED[step]:
             raise QuizError(f"{step}: giá trị phải là một trong {_ALLOWED[step]}")
-        if step == "unsupported" and value == "yes" and not extra.get("sentences"):
-            raise QuizError("Chọn ít nhất một câu có thông tin không nằm trong khoản luật.")
+        if step == "extra" and value in _NEEDS_SENTENCES and not extra.get("sentences"):
+            raise QuizError("Chọn ít nhất một câu có vấn đề.")
         entry = {"step": step, "value": value, "seq": self._seq(), "at": self.clock(), **extra}
         m = self.items.setdefault(item_id, {"answers": []})
         m["answers"].append(entry)

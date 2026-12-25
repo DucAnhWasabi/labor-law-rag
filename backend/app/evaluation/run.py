@@ -223,7 +223,10 @@ class Runner:
             }
             if self.judge is not None and item.answerable and not resp.refused:
                 try:
-                    record["judge"] = self.grade(item, resp.answer, record["citations"]).as_dict()
+                    context = [h.chunk_id for h in resp.retrieval if h.status == "kept"]
+                    record["judge"] = self.grade(
+                        item, resp.answer, record["citations"], context
+                    ).as_dict()
                 except LLMQuotaExceededError as e:
                     self.log(f"{item.id}: daily quota of the judge exhausted, stopping: {e}")
                     return "quota"
@@ -236,7 +239,11 @@ class Runner:
             self.log(f"{item.id}: refused={resp.refused} cited={record['citations']} {verdict}")
         return "done"
 
-    def grade(self, item: EvalItem, answer: str, cited: list[str]) -> jg.Verdict:
+    def grade(
+        self, item: EvalItem, answer: str, cited: list[str], context: list[str]
+    ) -> jg.Verdict:
+        """`context`: the chunk ids given to the answer model (faithfulness is judged
+        against all of them); `cited`: the ones the answer cites."""
         assert self.judge is not None
         referenced = [(ref, lookup_ref(ref, self.chunks)) for ref in find_refs(answer)]
         message = jg.build_judge_message(
@@ -245,7 +252,8 @@ class Runner:
             item.required_points,
             item.optional_points,
             answer,
-            [self.chunks[c] for c in cited if c in self.chunks],
+            [self.chunks[c] for c in context if c in self.chunks],
+            cited,
             referenced,
         )
         return self.judge.grade(message, len(item.required_points))

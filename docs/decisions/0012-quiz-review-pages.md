@@ -50,20 +50,44 @@ verdict.
     never shown.
   - The items are the sample's `ids`, plus `refusal_ids`: `human export --refusals N`
     now also draws refused answers.
-  - Correctness is computed with `judge.correctness_of`:
-    - "Có nhưng thiếu" counts as missing;
-    - faithful: no → true, yes → false, unsure → undecided.
+  - Step 2 asks: "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn
+    không?"
+    1. Không;
+    2. Có, không có trong các khoản luật nhưng không trái luật → not faithful;
+    3. Có, sai hoặc trái với luật → not faithful, and the verdict is Sai;
+    4. Không chắc → faithfulness undecided: the item is left out of the agreement on
+       that criterion only (`human agreement --source quiz`).
+
+    Choices 2 and 3 then ask which sentences are at fault.
+  - Correctness is computed with `judge.correctness_of`: a wrong point or choice 3 →
+    Sai; otherwise a point "Có nhưng thiếu" or "Không nhắc" → Một phần; otherwise Đúng.
+    With choice 4, the points alone decide.
 - **Hints:** the examples in the hints are hypothetical, marked as such. They are not
   law text and are not taken from the eval set.
 
 ## Consequences
 
-Two differences from judge v2 remain, because the requested questions define them:
+The first version of this page differed from judge v2 in two ways. The user decided
+(2026-12-25) to align the judge with the page:
 
-- Step 2 of mode B asks about the clauses **given to the model** (the retrieved
-  context). Judge v2's `unsupported_claims` is checked against the **cited** clauses.
-- Mode B asks no separate question about wrong claims outside the required points, so
-  they do not enter the human verdict. Judge v2 counts them.
+1. **Faithfulness context.** Judge v2 now judges faithfulness against **every clause
+   given to the model** (the retrieved context, `status == "kept"`), as the page does.
+   Whether the cited clauses support the answer is a separate metric,
+   `citation_support`: the judge lists the claims the cited clauses do not support
+   (`citation_unsupported`), and the report shows the share of answers with none.
+2. **Extra claims.** Judge v2 sorts what the answer says beyond the required points as
+   step 2 does: `extra_claims`, each with `kind` "unsupported" (not in the clauses,
+   not against the law) or "wrong" (wrong or against the law). Faithful = no extra
+   claim of either kind; a "wrong" one makes the verdict incorrect. The judge has no
+   "unsure".
 
-Agreement between this page and judge v2 is therefore not like for like on those two
-points, until one side is aligned with the other.
+Other consequences:
+
+- Faithfulness, as defined here, looks only at claims beyond the required points. A
+  required point stated correctly but absent from the context is not counted as
+  unfaithful; it shows up in `citation_support` if the cited clauses miss it.
+- The judge prompt and schema changed, so its prompt hash (pinned in each run's
+  config) changed too. No verdict had been produced with the earlier v2 wording: the
+  only judged run (20261225-dev-baseline) used judge v1, and G0 has not been run.
+- The older grading page (`grade_web.py`) and its `grades.json` keep the judge v1
+  definition. They serve only the comparison already recorded for the baseline run.

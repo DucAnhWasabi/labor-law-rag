@@ -64,6 +64,8 @@ def per_question(item: EvalItem, r: dict) -> dict[str, float | None]:
                 v["correctness"] = m.CORRECTNESS_SCORE[j["correctness"]]
                 v["correct"] = 1.0 if j["correctness"] == "correct" else 0.0
                 v["faithful"] = 1.0 if j["faithful"] else 0.0
+                if "citation_supported" in j:  # judge v2 (ADR 0012)
+                    v["citation_support"] = 1.0 if j["citation_supported"] else 0.0
                 if j["references_match"] != "none":
                     v["references_match"] = 1.0 if j["references_match"] == "yes" else 0.0
                 if j.get("required_total"):  # judge v2
@@ -131,6 +133,7 @@ METRIC_KEYS = [
     "correct",
     "required_coverage",
     "faithful",
+    "citation_support",
     "references_match",
     "ref_grounded",
     "false_refusal",

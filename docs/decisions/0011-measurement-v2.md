@@ -55,6 +55,9 @@ Several problems showed in the dev baseline (`eval/runs/20261225-dev-baseline/`)
     (covered / required per question), is added.
   - Faithful = no unsupported claim. Only what the answer says is checked, so a
     missing point is never a faithfulness error.
+  - Amended by ADR 0012: faithfulness is judged against every clause given to the
+    model, extra claims are sorted "unsupported" / "wrong", and citation support is a
+    separate metric.
   - The runner refuses a judged run on a v1 dataset. Old runs keep their v1 verdicts;
     regrading the baseline with v2 is step G0 of stage 3B.
 - **Blind grading page:**

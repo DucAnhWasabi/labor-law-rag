@@ -168,7 +168,7 @@ def test_mode_b_grades_blind_and_computes(run_dir) -> None:
     assert "BÍ-MẬT-JUDGE" not in _text(at)
     assert "Câu trả lời có nêu ý này không?" in _text(at)
     at = _click(at, "1 · Có, đúng")
-    assert "KHÔNG nằm trong khoản luật đưa cho model" in _text(at)
+    assert "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn không?" in _text(at)
     at = _click(at, "1 · Không")
     assert "Số Điều/Khoản viết trong lời văn có đúng không?" in _text(at)
     at = _click(at, "3 · Lời văn không nhắc số nào")
@@ -187,13 +187,62 @@ def test_mode_b_grades_blind_and_computes(run_dir) -> None:
     assert "Từ chối như vậy có đúng không?" in _text(at)
 
 
-def test_mode_b_choose_unsupported_sentences(run_dir) -> None:
+@pytest.mark.parametrize(
+    ("button", "value", "expected"),
+    [
+        ("2 · Có, không có trong các khoản luật nhưng không trái luật", "unsupported", "Đúng"),
+        ("3 · Có, sai hoặc trái với luật", "wrong", "Sai"),
+    ],
+)
+def test_mode_b_extra_information_picks_sentences(run_dir, button, value, expected) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at = _click(at, "3 · Có nhưng sai")
-    at = _click(at, "2 · Có → chọn câu đó")
+    at = _click(at, "1 · Có, đúng")
+    at = _click(at, button)
+    assert "Chọn các câu" in _text(at)
+    at = _click(at, "Lưu các câu đã chọn")  # nothing ticked: refused, still on this step
+    assert any("Chọn ít nhất một câu" in e.value for e in at.error)
+    assert "Chọn các câu" in _text(at)  # still picking sentences
     at.checkbox[0].check().run()
     at = _click(at, "Lưu các câu đã chọn")
     at = _click(at, "1 · Đúng")
     r = qg.QuizGrades(run_dir).items["a"]["result"]
-    assert r["correctness"] == "incorrect" and r["faithful"] is False
-    assert r["unsupported_sentences"] == ["Không quá 60 ngày."]
+    assert (r["extra"], r["faithful"], r["extra_sentences"]) == (
+        value,
+        False,
+        ["Không quá 60 ngày."],
+    )
+    assert any(f"Tự tính: {expected} (1/1" in s.value for s in at.success)
+
+
+def test_mode_b_extra_unsure_leaves_faithful_undecided(run_dir) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _click(at, "1 · Có, đúng")
+    at = _click(at, "4 · Không chắc")
+    at = _click(at, "1 · Đúng")
+    r = qg.QuizGrades(run_dir).items["a"]["result"]
+    assert (r["extra"], r["faithful"], r["correctness"]) == ("unsure", None, "correct")
+
+
+@pytest.mark.parametrize(
+    ("button", "value"), [("1 · Đúng", "yes"), ("2 · Sai", "no"), ("3 · Không chắc", "unsure")]
+)
+def test_mode_b_refused_answer_screen(run_dir, button, value) -> None:
+    """A refused answer: the answer and the clauses given to the model, no point list,
+    one question with three choices; the choice is saved and the grading is done."""
+    qg.QuizGrades(run_dir).answer("a", False, 1, "point", "covered", idx=0)
+    qg.QuizGrades(run_dir).answer("a", False, 1, "extra", "no")
+    qg.QuizGrades(run_dir).answer("a", False, 1, "references", "yes")
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    text = _text(at)
+    assert "Lương tối thiểu vùng?" in text and "Câu trả lời của hệ thống (từ chối)" in text
+    assert "Không đủ căn cứ." in text and "Khoản luật đưa cho model (1)" in text
+    assert "Ý bắt buộc" not in text and "câu 2/2" in text
+    assert "Từ chối như vậy có đúng không?" in text
+    labels = [b.label for b in at.button if b.label[:1].isdigit()]
+    assert labels == ["1 · Đúng", "2 · Sai", "3 · Không chắc"]
+    at = _click(at, button)
+    assert qg.QuizGrades(run_dir).items["n"]["result"] == {
+        "refused": True,
+        "refusal_correct": value,
+    }
+    assert any("Đã chấm xong 2 câu" in s.value for s in at.success)

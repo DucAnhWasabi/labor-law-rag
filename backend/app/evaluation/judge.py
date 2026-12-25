@@ -1,12 +1,15 @@
-"""LLM judge (v2, ADR 0011): one verdict per required point of the reference answer
-(covered / missing / wrong), other wrong claims, claims the cited clauses do not
-support, and whether each Điều/Khoản written in the answer text says what the answer
-attributes to it.
+"""LLM judge (v2, ADR 0011 and 0012): one verdict per required point of the reference
+answer (covered / missing / wrong); the other things the answer says, sorted like the
+human grading page (mode B, step 2): not in the clauses given to the model but not
+against the law ("unsupported"), or wrong / against the law ("wrong"); the claims the
+cited clauses do not support (citation support, a separate metric); and whether each
+Điều/Khoản written in the answer text says what the answer attributes to it.
 
 Correctness is computed here from the point verdicts, not chosen by the judge:
 correct = every required point covered and nothing wrong; partial = a point missing;
-incorrect = something wrong. Faithful = no unsupported claim; it looks only at what the
-answer says, so a missing point is not a faithfulness error.
+incorrect = a point wrong or an extra claim wrong. Faithful = no extra claim of either
+kind, judged against every clause given to the model (the retrieved context), not only
+the cited ones; a missing point is never a faithfulness error.
 
 The judge is configured apart from the answer model (JUDGE_* settings) and must be of a
 different model family, so it does not share the answer model's blind spots.
@@ -106,8 +109,9 @@ JUDGE_VERSION = 2
 JUDGE_SYSTEM_PROMPT = """\
 Bạn là người chấm điểm cho một hệ thống hỏi đáp về Bộ luật Lao động Việt Nam.
 Bạn nhận: câu hỏi; đáp án mẫu; danh sách ý bắt buộc (đánh số) và ý không bắt buộc, do \
-người soạn từ nguyên văn luật; câu trả lời của hệ thống; nguyên văn các khoản mà hệ thống \
-đã trích dẫn; và nguyên văn các Điều/Khoản mà lời văn câu trả lời viết số ra.
+người soạn từ nguyên văn luật; câu trả lời của hệ thống; nguyên văn TẤT CẢ các khoản đã \
+đưa cho hệ thống (khoản nào hệ thống trích dẫn thì có ghi "ĐÃ TRÍCH DẪN"); và nguyên văn \
+các Điều/Khoản mà lời văn câu trả lời viết số ra.
 
 Làm lần lượt:
 
@@ -116,22 +120,27 @@ Làm lần lượt:
    - status:
      "covered": câu trả lời có nêu ý này và nêu đúng. Diễn đạt khác vẫn được, nhưng con \
 số, thời hạn, điều kiện và chủ thể phải khớp.
-     "missing": câu trả lời không nêu ý này, hoặc nêu chung chung đến mức người hỏi không \
-biết được ý đó.
+     "missing": câu trả lời không nêu ý này, nêu chung chung đến mức người hỏi không \
+biết được ý đó, hoặc chỉ nêu được một phần của ý.
      "wrong": câu trả lời có nêu nhưng nêu sai: sai số, sai thời hạn, sai điều kiện, nhầm \
 chủ thể (ví dụ nhầm người lao động với người sử dụng lao động), hoặc đảo ngược quyền và \
 nghĩa vụ.
    - note: một câu ngắn chỉ ra chỗ tương ứng trong câu trả lời, hoặc ghi "không có".
 
-2. wrong_claims - các khẳng định khác mà câu trả lời CÓ nói (ngoài các ý bắt buộc ở trên) \
-và mâu thuẫn rõ ràng với đáp án mẫu, với một ý không bắt buộc, hoặc với nguyên văn các \
-khoản được cung cấp. Thông tin thêm mà đúng hoặc không kiểm chứng được thì không đưa vào \
-đây. Mảng rỗng nếu không có.
+2. extra_claims - NGOÀI các ý bắt buộc ở mục 1, những thông tin câu trả lời CÓ nói mà \
+không ổn. Mỗi phần tử gồm claim (trích ngắn câu đó) và kind:
+   "unsupported": không có trong các khoản đã đưa cho hệ thống, nhưng không trái luật \
+(không mâu thuẫn với đáp án mẫu, với ý không bắt buộc, hay với nguyên văn các khoản).
+   "wrong": sai hoặc trái với luật: mâu thuẫn với đáp án mẫu, với một ý không bắt buộc, \
+hoặc với nguyên văn các khoản được cung cấp.
+   Thông tin thêm có trong các khoản đã đưa cho hệ thống và đúng thì không đưa vào đây. \
+Chỉ xét những gì câu trả lời nói ra; câu trả lời thiếu ý không phải lỗi ở mục này. Mảng \
+rỗng nếu không có.
 
-3. unsupported_claims - các khẳng định mà câu trả lời CÓ nói nhưng nguyên văn các khoản \
-ĐÃ TRÍCH DẪN không hỗ trợ, kể cả khi khẳng định đó đúng ngoài đời. Chỉ xét những gì câu \
-trả lời nói ra; câu trả lời thiếu ý thì không phải lỗi ở mục này. Mảng rỗng nếu mọi \
-khẳng định đều có căn cứ trong các khoản đã trích dẫn.
+3. citation_unsupported - các khẳng định của câu trả lời (kể cả các ý bắt buộc) mà các \
+khoản ĐÃ TRÍCH DẪN không ủng hộ, kể cả khi khẳng định đó có trong một khoản khác đã \
+đưa cho hệ thống hoặc đúng ngoài đời. Mảng rỗng nếu mọi khẳng định đều có căn cứ trong \
+các khoản đã trích dẫn.
 
 4. references_match - với từng Điều/Khoản mà lời văn câu trả lời viết số ra, nội dung câu \
 trả lời gán cho nó có đúng với nguyên văn của chính Điều/Khoản đó không:
@@ -142,10 +151,11 @@ trả lời gán cho nó có đúng với nguyên văn của chính Điều/Kho�
 5. explanation - tóm tắt ngắn gọn bằng tiếng Việt.
 
 Ý không bắt buộc: câu trả lời thiếu cũng không sao; nếu có nêu mà nêu sai thì đưa vào \
-wrong_claims. Không trừ điểm vì cách diễn đạt khác hay vì có thêm chi tiết đúng. Chỉ dựa \
-vào nội dung được cung cấp."""
+extra_claims với kind "wrong". Không trừ điểm vì cách diễn đạt khác hay vì có thêm chi \
+tiết đúng. Chỉ dựa vào nội dung được cung cấp."""
 
 POINT_STATUSES = ("covered", "missing", "wrong")
+EXTRA_KINDS = ("unsupported", "wrong")
 
 JUDGE_SCHEMA: dict = {
     "type": "object",
@@ -163,15 +173,26 @@ JUDGE_SCHEMA: dict = {
                 "additionalProperties": False,
             },
         },
-        "wrong_claims": {"type": "array", "items": {"type": "string"}},
-        "unsupported_claims": {"type": "array", "items": {"type": "string"}},
+        "extra_claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "claim": {"type": "string"},
+                    "kind": {"type": "string", "enum": list(EXTRA_KINDS)},
+                },
+                "required": ["claim", "kind"],
+                "additionalProperties": False,
+            },
+        },
+        "citation_unsupported": {"type": "array", "items": {"type": "string"}},
         "references_match": {"type": "string", "enum": ["yes", "no", "none"]},
         "explanation": {"type": "string"},
     },
     "required": [
         "points",
-        "wrong_claims",
-        "unsupported_claims",
+        "extra_claims",
+        "citation_unsupported",
         "references_match",
         "explanation",
     ],
@@ -185,17 +206,22 @@ class PointOutput(BaseModel):
     note: str
 
 
+class ExtraClaim(BaseModel):
+    claim: str
+    kind: Literal["unsupported", "wrong"]
+
+
 class JudgeOutput(BaseModel):
     points: list[PointOutput]
-    wrong_claims: list[str]
-    unsupported_claims: list[str]
+    extra_claims: list[ExtraClaim]
+    citation_unsupported: list[str]
     references_match: Literal["yes", "no", "none"]
     explanation: str
 
 
 def correctness_of(statuses: list[str], wrong_claims: list[str]) -> str:
     """Correct = every required point covered and nothing wrong; partial = a point is
-    missing (and nothing wrong); incorrect = a point or another claim is wrong."""
+    missing (and nothing wrong); incorrect = a point or an extra claim is wrong."""
     if "wrong" in statuses or wrong_claims:
         return "incorrect"
     if "missing" in statuses:
@@ -205,16 +231,21 @@ def correctness_of(statuses: list[str], wrong_claims: list[str]) -> str:
 
 @dataclass(frozen=True)
 class Verdict:
-    """correctness is derived from the per-point statuses (correctness_of); faithful
-    means no unsupported claim: an omission never makes an answer unfaithful."""
+    """correctness is derived from the per-point statuses and the wrong extra claims
+    (correctness_of); faithful means no extra claim of either kind (an omission never
+    makes an answer unfaithful); citation_supported means the cited clauses support
+    every claim. wrong_claims / unsupported_claims are the extra claims by kind."""
 
     correctness: str
     faithful: bool
+    citation_supported: bool
     references_match: str
     explanation: str
     points: list[dict]
+    extra_claims: list[dict]
     wrong_claims: list[str]
     unsupported_claims: list[str]
+    citation_unsupported: list[str]
     required_covered: int
     required_total: int
     model: str
@@ -240,12 +271,24 @@ def build_judge_message(
     required_points: list[str],
     optional_points: list[str],
     answer: str,
-    cited: list[Chunk],
+    context: list[Chunk],
+    cited_ids: list[str],
     referenced: list[tuple[Ref, Chunk | None]],
 ) -> str:
+    """`context`: every clause given to the answer model, in rank order; `cited_ids`:
+    the ones the answer cites (marked "ĐÃ TRÍCH DẪN")."""
     required = "\n".join(f"{n}. {p}" for n, p in enumerate(required_points, 1))
     optional = "\n".join(f"- {p}" for p in optional_points) or "(không có)"
-    cited_txt = "\n\n".join(_clause_block(c) for c in cited) or "(không trích dẫn khoản nào)"
+    cited = set(cited_ids)
+    blocks = [
+        ("[ĐÃ TRÍCH DẪN] " if c.chunk_id in cited else "") + _clause_block(c) for c in context
+    ]
+    context_txt = "\n\n".join(blocks) or "(không có khoản nào)"
+    shown = {c.chunk_id for c in context}
+    cited_list = ", ".join(cited_ids) if cited_ids else "(không trích dẫn khoản nào)"
+    stray = [i for i in cited_ids if i not in shown]
+    if stray:
+        cited_list += f" (không nằm trong các khoản đã đưa: {', '.join(stray)})"
     ref_lines = []
     for ref, chunk in referenced:
         if chunk is None:
@@ -259,7 +302,8 @@ def build_judge_message(
         f'<y_bat_buoc so_luong="{len(required_points)}">\n{required}\n</y_bat_buoc>\n\n'
         f"<y_khong_bat_buoc>\n{optional}\n</y_khong_bat_buoc>\n\n"
         f"<cau_tra_loi>{answer}</cau_tra_loi>\n\n"
-        f"<khoan_duoc_trich_dan>\n{cited_txt}\n</khoan_duoc_trich_dan>\n\n"
+        f"<khoan_dua_cho_he_thong>\n{context_txt}\n</khoan_dua_cho_he_thong>\n\n"
+        f"<khoan_duoc_trich_dan>{cited_list}</khoan_duoc_trich_dan>\n\n"
         f"<dieu_khoan_nhac_trong_loi_van>\n{refs_txt}\n</dieu_khoan_nhac_trong_loi_van>"
     )
 
@@ -311,14 +355,18 @@ class Judge:
                 continue
             points = sorted(out.points, key=lambda p: p.index)
             statuses = [p.status for p in points]
+            wrong = [e.claim for e in out.extra_claims if e.kind == "wrong"]
             return Verdict(
-                correctness=correctness_of(statuses, out.wrong_claims),
-                faithful=not out.unsupported_claims,
+                correctness=correctness_of(statuses, wrong),
+                faithful=not out.extra_claims,
+                citation_supported=not out.citation_unsupported,
                 references_match=out.references_match,
                 explanation=out.explanation,
                 points=[p.model_dump() for p in points],
-                wrong_claims=list(out.wrong_claims),
-                unsupported_claims=list(out.unsupported_claims),
+                extra_claims=[e.model_dump() for e in out.extra_claims],
+                wrong_claims=wrong,
+                unsupported_claims=[e.claim for e in out.extra_claims if e.kind == "unsupported"],
+                citation_unsupported=list(out.citation_unsupported),
                 required_covered=statuses.count("covered"),
                 required_total=n_required,
                 model=resp.model,

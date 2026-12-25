@@ -176,8 +176,8 @@ def test_judge_message_carries_the_points(law, tmp_path) -> None:
                     {"index": 1, "status": "covered", "note": "-"},
                     {"index": 2, "status": "missing", "note": "không có"},
                 ],
-                "wrong_claims": [],
-                "unsupported_claims": [],
+                "extra_claims": [],
+                "citation_unsupported": [],
                 "references_match": "none",
                 "explanation": "-",
             }
@@ -202,3 +202,11 @@ def test_judge_message_carries_the_points(law, tmp_path) -> None:
     assert "1. Không quá 180 ngày\n2. Thử việc một lần" in seen[0]
     assert "- Hai bên thỏa thuận" in seen[0]
     assert (j["correctness"], j["required_covered"], j["required_total"]) == ("partial", 1, 2)
+    # faithfulness is judged against every clause given to the model, the cited ones marked
+    rec = report.load_records(tmp_path / "results.jsonl")[0]
+    kept = [h["chunk_id"] for h in rec["retrieval"] if h["status"] == "kept"]
+    assert len(kept) > 1
+    context = seen[0].split("<khoan_dua_cho_he_thong>")[1].split("</khoan_dua_cho_he_thong>")[0]
+    assert all(f"[{c}]" in context for c in kept)
+    assert context.count("[ĐÃ TRÍCH DẪN]") == len(rec["citations"]) == 1
+    assert f"<khoan_duoc_trich_dan>{rec['citations'][0]}</khoan_duoc_trich_dan>" in seen[0]
