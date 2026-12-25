@@ -38,6 +38,16 @@ def _bge_m3(s: Settings) -> EmbeddingProvider:
     )
 
 
+def _bge_reranker(s: Settings) -> RerankerProvider:
+    from app.providers.hf_reranker import BgeReranker
+
+    return BgeReranker(
+        model=s.reranker_model or "BAAI/bge-reranker-v2-m3",
+        revision=s.reranker_model_revision,
+        batch_size=s.embedding_batch_size,
+    )
+
+
 def _anthropic(s: Settings) -> LLMProvider:
     from app.providers.anthropic_llm import AnthropicLLM
 
@@ -75,6 +85,7 @@ _LLM_REGISTRY: dict[str, Callable[[Settings], LLMProvider]] = {
 }
 _RERANKER_REGISTRY: dict[str, Callable[[Settings], RerankerProvider]] = {
     "fake": lambda s: FakeReranker(),
+    "bge-reranker-v2-m3": _bge_reranker,
 }
 
 

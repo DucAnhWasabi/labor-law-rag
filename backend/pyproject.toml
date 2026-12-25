@@ -29,6 +29,10 @@ embeddings = [
     "torch>=2.4",
     "transformers>=4.44,<5",
 ]
+# Vietnamese word segmentation for BM25 (app/rag/lexical.py).
+lexical = [
+    "pyvi>=0.1.1",
+]
 # Test and lint tools. The Docker image installs this group (not `dev`) so that
 # `docker compose run --rm api pytest` works without dev-only tools.
 test = [
@@ -39,7 +43,7 @@ test = [
 # Local development: test tools plus the web review UI (app/evaluation/review_web.py).
 # Streamlit stays out of the Docker image.
 dev = [
-    "labor-law-rag-backend[test]",
+    "labor-law-rag-backend[test,lexical]",
     "streamlit>=1.40",
 ]
 

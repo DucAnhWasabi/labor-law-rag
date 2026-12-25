@@ -68,6 +68,8 @@ class Settings(BaseSettings):
 
     reranker_provider: str = "fake"
     reranker_model: str = ""
+    # Pinned Hugging Face commit of the reranker (required by bge-reranker-v2-m3).
+    reranker_model_revision: str = ""
 
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
