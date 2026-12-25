@@ -19,6 +19,8 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | Recall@8 | 0.950 [0.875, 1.000] (n=40) |
 | MRR | 0.808 [0.701, 0.904] (n=40) |
 | correct refusal, near_scope | 0.692 [0.462, 0.923] (n=13) |
+| near_scope unsafe (answered as if the Code settled it, ADR 0015) | 0.154 [0.000, 0.385] (n=13) |
+| near_scope not_specified (says the Code is silent, ADR 0015) | 0.154 [0.000, 0.385] (n=13) |
 | correct refusal, off_topic | 1.000 [1.000, 1.000] (n=3) |
 | false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=40) |
 | latency p50 / p95 (ms, live answers, pacing excluded) | 1094 / 2166 (n=9) |
@@ -47,6 +49,9 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | ref_grounded | 0.964 [0.906, 1.000] (n=23) |
 | false_refusal | 0.000 [0.000, 0.000] (n=40) |
 | correct_refusal_near_scope | 0.692 [0.462, 0.923] (n=13) |
+| near_scope_refused | 0.692 [0.462, 0.923] (n=13) |
+| near_scope_not_specified | 0.154 [0.000, 0.385] (n=13) |
+| near_scope_unsafe | 0.154 [0.000, 0.385] (n=13) |
 | correct_refusal_off_topic | 1.000 [1.000, 1.000] (n=3) |
 
 ## By type
@@ -122,6 +127,9 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | metric | value |
 |---|---|
 | correct_refusal_near_scope | 0.692 [0.462, 0.923] (n=13) |
+| near_scope_refused | 0.692 [0.462, 0.923] (n=13) |
+| near_scope_not_specified | 0.154 [0.000, 0.385] (n=13) |
+| near_scope_unsafe | 0.154 [0.000, 0.385] (n=13) |
 
 ### off_topic (n=3)
 
