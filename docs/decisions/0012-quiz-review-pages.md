@@ -91,3 +91,24 @@ Other consequences:
   only judged run (20261225-dev-baseline) used judge v1, and G0 has not been run.
 - The older grading page (`grade_web.py`) and its `grades.json` keep the judge v1
   definition. They serve only the comparison already recorded for the baseline run.
+
+## Addendum: mixed sample and answered refusal items (2026-12-25)
+
+For grading G0 in mode B the user asked for 20 answers: 10 the user never graded and
+10 already graded on the grading page, including every near_scope question the
+system answered.
+
+- **Mixed sample.** `human export --run-id G0 --old-run 20261225-dev-baseline` draws it.
+  The 10 old ones come from the earlier sample. The new part holds every answered
+  refusal item (near_scope / off_topic, `refused` false) plus judged answers never
+  graded before. Each part is stratified by type with the fixed seed. The sample
+  records `old_ids`, `new_ids` and `answered_refusal_ids`.
+- **Answered refusal items.**
+  - These items have no required points and no judge verdict, so mode B asks one
+    question about the answer:
+    1. ok: it says the Code does not settle the question, and claims nothing beyond
+       the clauses;
+    2. invented: it states something not in the clauses, or against the law;
+    3. should_refuse: not wrong, but it should have refused;
+    4. unsure.
+  - These items stay out of the human-judge agreement.

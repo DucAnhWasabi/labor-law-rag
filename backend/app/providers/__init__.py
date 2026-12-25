@@ -45,6 +45,7 @@ def _bge_reranker(s: Settings) -> RerankerProvider:
         model=s.reranker_model or "BAAI/bge-reranker-v2-m3",
         revision=s.reranker_model_revision,
         batch_size=s.embedding_batch_size,
+        quantize=s.reranker_quantize,
     )
 
 

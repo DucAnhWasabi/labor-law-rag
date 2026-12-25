@@ -47,16 +47,20 @@ python -m app.evaluation.review_web       # web review UI on http://127.0.0.1:85
 python -m app.evaluation.review           # same review in the terminal
 python -m app.evaluation.quiz_web points  # review the qa_v2 points one by one (port 8503)
 python -m app.evaluation.quiz_web answers --run-id ID --dataset ../eval/datasets/qa_v2.jsonl
+python -m app.evaluation.quiz_web near   # mode C: can the Code answer each drafted near_scope question of qa_v3? (port 8505)
+python -m app.evaluation.near_review scan   # keyword table of the drafted near_scope questions -> qa_v3.near_scope.md
                                           # grade sampled answers one question at a time (8504)
 python -m app.evaluation.review --id par-03
 python -m app.evaluation.run --split dev  # answer + judge verified dev questions
 python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume
 python -m app.evaluation.report --run-id 20261224-1200-dev            # recompute metrics
 python -m app.evaluation.human export --run-id 20261224-1200-dev [--refusals 5]  # draw 20 judged answers (+5 refused)
+python -m app.evaluation.human export --run-id ID --old-run OLD [--n-old 10]   # 10 graded before + 10 new (incl. answered refusal items)
 python -m app.evaluation.grade_web --run-id 20261224-1200-dev         # grade them blind (browser)
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev   # human vs judge
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev --source quiz  # from quiz_web mode B
 python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval experiment, no LLM (ADR 0013; needs bge-m3, pyvi, reranker)
+python -m app.evaluation.retrieval_r4 --split dev     # R4: dense top 10/15/20 reranked, full precision and int8 (ADR 0013)
 ```
 
 In Docker (needs the db with bge-m3 vectors ingested; the container has no `.git`):

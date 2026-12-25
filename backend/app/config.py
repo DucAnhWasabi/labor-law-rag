@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     reranker_model: str = ""
     # Pinned Hugging Face commit of the reranker (required by bge-reranker-v2-m3).
     reranker_model_revision: str = ""
+    # "" (full precision) | int8 (dynamic int8 quantization of the Linear layers, CPU).
+    reranker_quantize: str = ""
 
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None

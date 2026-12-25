@@ -66,3 +66,29 @@ later gets a full eval run, together with the best generation configuration.
 - BM25 adds a pyvi dependency (with scikit-learn and python-crfsuite) to the image.
 - The reranker is about 2.3 GB on disk and adds CPU time per question. The report gives
   both.
+
+## Addendum: R4, fewer candidates (2026-12-25)
+
+R3 reranked 30 candidates per question: the top 30 of the RRF list (`RERANK_POOL`),
+whose two inputs are each 50 deep. It was too slow for /ask. R4 tests the cheaper
+variants the user asked for, again without any LLM call
+(`python -m app.evaluation.retrieval_r4 --split dev`):
+
+- **Candidates.** The dense top 10, 15 and 20, reranked by the same reranker. No BM25:
+  R2 did not beat R0 clearly.
+- **Precision.** Each pool size is run twice: once at full precision, and once with the
+  same weights after torch dynamic int8 quantization of the Linear layers
+  (`RERANKER_QUANTIZE=int8`). Quantizing needs no other download. An ONNX export was
+  not tried: it would add onnxruntime and optimum to the image, while int8 already
+  tests whether a lighter model keeps the ranking.
+- **Timing.** A config's latency is embedding + dense search + its own reranking. Each
+  reranker gets one untimed warm-up call. The run happens with no other heavy work
+  of this project on the machine; the report states the machine.
+- **Choice rule, fixed before the run** (in code before the run commit):
+  - A config qualifies if its p95 retrieval latency is at most 3 s **and** its MRR
+    beats R0's, with a paired bootstrap 95% CI whose lower bound is above 0.
+  - Among qualifying configs: highest MRR, then lower p95.
+  - If none qualifies, R0 stays.
+- **Five clauses instead of eight.** The report also gives each R4 config's Recall@5
+  against R0's Recall@8, paired, to see whether the model could get 5 clauses
+  instead of 8.

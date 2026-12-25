@@ -119,3 +119,19 @@ def test_split_sentences() -> None:
         "câu ba",
         "Dòng hai",
     ]
+
+
+@pytest.mark.parametrize("value", qg.NEAR_VALUES)
+def test_answered_refusal_item_has_one_question(tmp_path, value) -> None:
+    """near_scope answered by the system: one question about the answer, no points."""
+    assert qg.next_step(False, 0, [], near=True) == ("near", None)
+    g = qg.QuizGrades(tmp_path, clock=lambda: T0)
+    with pytest.raises(qg.QuizError):
+        g.answer("n", False, 0, "extra", "no", near=True)  # not the current step
+    with pytest.raises(qg.QuizError):
+        g.answer("n", False, 0, "near", "yes", near=True)  # not a near value
+    result = g.answer("n", False, 0, "near", value, near=True)
+    assert result == {"refused": False, "near_scope": True, "near_answer": value}
+    assert "near" not in g.items["n"]["answers"][0]  # the flag is not stored as an answer field
+    assert g.back({"n": 0}.get, {"n": False}.get, {"n": True}.get) == "n"
+    assert "n" not in g.items

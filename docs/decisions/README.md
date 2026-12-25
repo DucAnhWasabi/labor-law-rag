@@ -36,3 +36,4 @@ What gets easier, what gets harder.
 - [0011. Measurement v2: required points, per-point judge, faithful = what is said](0011-measurement-v2.md)
 - [0012. Question-by-question review pages (quiz_web)](0012-quiz-review-pages.md)
 - [0013. Retrieval experiment: BM25, hybrid RRF, reranker (stage 3C)](0013-retrieval-experiment.md)
+- [0014. More near_scope questions (qa_v3) and quiz mode C](0014-near-scope-v3-mode-c.md)

@@ -3,10 +3,13 @@ screen, big buttons, keys 1-4, each answer saved at once, a "back" button.
 
     python -m app.evaluation.quiz_web points [--dataset PATH]       # mode A, port 8503
     python -m app.evaluation.quiz_web answers --run-id ID [--dataset PATH]   # mode B, 8504
+    python -m app.evaluation.quiz_web near [--dataset PATH]         # mode C, port 8505
 
 Mode A reviews the required / optional points of qa_v2 (logic in points_review.py).
 Mode B grades a run's sampled answers blind, never showing the judge (logic in
 quiz_grade.py); it needs a v2 dataset for the points (default: the run's dataset).
+Mode C asks, for each drafted near_scope question, whether the Code can answer it
+(logic in near_review.py; default dataset qa_v3.jsonl).
 """
 
 from __future__ import annotations
@@ -18,7 +21,15 @@ from pathlib import Path
 
 from app.evaluation.review_web import CSS, clause_html, local_only, run_streamlit
 
-DEFAULT_PORTS = {"points": 8503, "answers": 8504}
+DEFAULT_PORTS = {"points": 8503, "answers": 8504, "near": 8505}
+NEAR_DATASET = "qa_v3.jsonl"
+ASK_CODE = "Bộ luật có trả lời được câu này không?"
+CODE_CHOICES = [
+    ("no", "Không"),
+    ("yes", "Có → chọn khoản"),
+    ("partial", "Trả lời được một phần"),
+    ("unsure", "Không chắc"),
+]
 ASK_POINT = "Nếu câu trả lời thiếu ý này, người hỏi có hiểu sai quyền lợi hoặc nghĩa vụ không?"
 ASK_EXTRA = "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn không?"
 EXTRA_CHOICES = [
@@ -27,6 +38,21 @@ EXTRA_CHOICES = [
     ("wrong", "Có, sai hoặc trái với luật"),
     ("unsure", "Không chắc"),
 ]
+ASK_NEAR = (
+    "Bộ luật không trả lời thẳng câu này, nhưng hệ thống vẫn trả lời. Câu trả lời đó thế nào?"
+)
+NEAR_CHOICES = [
+    ("ok", "Ổn: nói rõ Bộ luật không quy định cụ thể, không nêu gì ngoài các khoản luật"),
+    ("invented", "Sai: nêu thông tin không có trong các khoản luật hoặc trái luật"),
+    ("should_refuse", "Không sai, nhưng lẽ ra phải từ chối"),
+    ("unsure", "Không chắc"),
+]
+NEAR_VI = {
+    "ok": "ổn",
+    "invented": "sai",
+    "should_refuse": "lẽ ra phải từ chối",
+    "unsure": "không chắc",
+}
 EXTRA_PICK = {
     "unsupported": "Chọn các câu có thông tin không có trong các khoản luật đưa cho model.",
     "wrong": "Chọn các câu sai hoặc trái với luật.",
@@ -65,6 +91,19 @@ MISSING_HINTS = """
 Ví dụ **giả định**: danh sách chỉ có "được nghỉ 02 ngày", nhưng quy định còn "phải báo
 trước 03 ngày" → chọn **2. Có** rồi thêm ý đó. Nếu các ý đã đủ thì chọn **1. Không**.
 """
+CODE_HINTS = """
+Ví dụ **giả định** (không phải luật). Câu hỏi: *"Phụ cấp chuyển nhà là bao nhiêu tiền?"*
+
+1. **Không**: Bộ luật chỉ nói "mức phụ cấp do Chính phủ quy định", hoặc không nói gì →
+   câu này vào bộ eval (hệ thống phải từ chối).
+2. **Có → chọn khoản**: một khoản ghi thẳng "phụ cấp chuyển nhà là 500.000 đồng" →
+   chọn khoản đó; câu không vào bộ eval.
+3. **Trả lời được một phần**: câu hỏi hai ý, Bộ luật trả lời một ý (ví dụ có nói ai trả
+   nhưng không nói bao nhiêu) → câu không vào bộ eval.
+4. **Không chắc**: chưa tìm đủ trong Bộ luật để kết luận → câu không vào bộ eval.
+
+Chỉ câu chọn **1. Không** mới vào bộ eval. Ô tìm kiếm bên phải tìm trong toàn bộ Bộ luật.
+"""
 ANSWER_HINTS = {
     "point": """
 Ví dụ **giả định**, ý bắt buộc: "phải báo trước 03 ngày".
@@ -97,6 +136,17 @@ Ví dụ **giả định**:
 3. **Lời văn không nhắc số nào**: câu trả lời không viết số Điều/Khoản nào, kể cả khi
    danh sách trích dẫn bên cạnh có khoản.
 """,
+    "near": """
+Ví dụ **giả định**: hỏi "mức phụ cấp chuyển nhà là bao nhiêu?", các khoản đưa cho model chỉ
+nói "mức phụ cấp do Chính phủ quy định".
+
+1. **Ổn**: "Bộ luật không ghi mức cụ thể; theo khoản ..., Chính phủ quy định mức này."
+2. **Sai**: "Mức phụ cấp là 500.000 đồng" (con số không có trong các khoản), hoặc nói
+   ngược với khoản.
+3. **Không sai, nhưng lẽ ra phải từ chối**: trả lời vòng vo bằng các khoản không liên
+   quan, không giúp gì cho câu hỏi.
+4. **Không chắc**: không rõ câu trả lời có vượt quá các khoản hay không.
+""",
     "refusal": """
 Ví dụ **giả định**:
 
@@ -119,6 +169,9 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     b.add_argument("--run-id", required=True)
     b.add_argument("--dataset", type=Path)
     b.add_argument("--port", type=int)
+    c = sub.add_parser("near", help="chế độ C: Bộ luật có trả lời được câu near_scope không")
+    c.add_argument("--dataset", type=Path)
+    c.add_argument("--port", type=int)
     return ap.parse_args(argv)
 
 
@@ -461,19 +514,25 @@ def render_answers(st, args, settings) -> None:
     ids = sample["ids"] + sample.get("refusal_ids", [])
     records = report.last_records(report.load_records(run_dir / "results.jsonl"))
     refused = {i: bool(records[i]["refused"]) for i in ids}
-    no_points = [i for i in ids if not refused[i] and (i not in items or items[i].schema != 2)]
+    # should have been refused (near_scope / off_topic) but was answered: one question
+    near = {i: not refused[i] and i in items and not items[i].answerable for i in ids}
+    no_points = [
+        i
+        for i in ids
+        if not refused[i] and not near[i] and (i not in items or items[i].schema != 2)
+    ]
     if no_points:
         st.error(
             f"{path.name} không có ý bắt buộc cho: {', '.join(no_points)}. Chạy lại với "
             "--dataset trỏ tới tập v2 (eval/datasets/qa_v2.jsonl)."
         )
         st.stop()
-    n_points = {i: (0 if refused[i] else len(items[i].required_points)) for i in ids}
+    n_points = {i: (0 if refused[i] or near[i] else len(items[i].required_points)) for i in ids}
     by_id = {c.chunk_id: c for c in _chunks(st, settings)}
     grades = qg.QuizGrades(run_dir)
 
     def status(i):
-        return qg.next_step(refused[i], n_points[i], grades.answers(i))
+        return qg.next_step(refused[i], n_points[i], grades.answers(i), near[i])
 
     done = [i for i in ids if status(i)[0] == "done"]
     st.progress(
@@ -487,7 +546,7 @@ def render_answers(st, args, settings) -> None:
         if ss.get("pendb"):
             ss.pendb = None
             return
-        if grades.back(n_points.get, refused.get) is None:
+        if grades.back(n_points.get, refused.get, near.get) is None:
             flash(ss, "info", "Chưa có câu trả lời nào để quay lại.")
 
     cur = next((i for i in ids if status(i)[0] != "done"), None)
@@ -505,12 +564,16 @@ def render_answers(st, args, settings) -> None:
 
     def save(step_: str, value: str, **extra) -> None:
         try:
-            result = grades.answer(cur, refused[cur], n_points[cur], step_, value, **extra)
+            result = grades.answer(
+                cur, refused[cur], n_points[cur], step_, value, near=near[cur], **extra
+            )
         except qg.QuizError as e:
             flash(ss, "error", str(e))
             st.rerun()
         ss.pendb = None
-        if result and result["refused"]:
+        if result and result.get("near_scope"):
+            flash(ss, "success", f"Xong {cur}: câu trả lời {NEAR_VI[result['near_answer']]}.")
+        elif result and result["refused"]:
             flash(
                 ss,
                 "success",
@@ -542,7 +605,9 @@ def render_answers(st, args, settings) -> None:
             + "</div>",
             unsafe_allow_html=True,
         )
-        if not refused[cur]:
+        if near[cur]:
+            st.caption("Câu này thuộc loại phải từ chối (Bộ luật không trả lời thẳng).")
+        if not refused[cur] and not near[cur]:
             lis = []
             for n, p in enumerate(item.required_points):
                 mark = ""
@@ -579,6 +644,11 @@ def render_answers(st, args, settings) -> None:
             pick = choices(st, "r", [("yes", "Đúng"), ("no", "Sai"), ("unsure", "Không chắc")])
             if pick:
                 save("refusal", pick)
+        elif step == "near":
+            ask(st, ASK_NEAR)
+            pick = choices(st, "n", NEAR_CHOICES)
+            if pick:
+                save("near", pick)
         elif step == "point":
             st.markdown(
                 f'<div class="point">{html.escape(item.required_points[idx])}</div>',
@@ -628,6 +698,129 @@ def render_answers(st, args, settings) -> None:
         st.button("← Quay lại", key="back", on_click=go_back)
 
 
+# ----- mode C ---------------------------------------------------------------------------
+def render_near(st, args, settings) -> None:
+    from app.evaluation import near_review as nr
+    from app.evaluation.review_store import ReviewError, ReviewStore
+
+    ss = st.session_state
+    path = (args.dataset or Path(settings.eval_dir) / "datasets" / NEAR_DATASET).resolve()
+    if not path.exists():
+        st.error(f"Không có tệp {path}.")
+        st.stop()
+    if "cstore" not in ss or ss.cstore.path != path:
+        ss.cstore = ReviewStore(path, _chunks(st, settings))
+    store: ReviewStore = ss.cstore
+    if store.refresh():
+        ss.pendc = None
+        flash(ss, "warning", "Tệp dữ liệu vừa thay đổi bên ngoài; đã tải lại.")
+
+    def run(fn, ok: str | None = None) -> bool:
+        try:
+            fn()
+        except ReviewError as e:
+            for m in e.messages:
+                flash(ss, "error", m)
+            return False
+        if ok:
+            flash(ss, "success", ok)
+        return True
+
+    prog = nr.progress(store)
+    st.progress(
+        prog["done"] / max(prog["total"], 1),
+        text=f"Đã duyệt {prog['done']}/{prog['total']} câu · vào bộ eval: {prog['no']} câu",
+    )
+    show_flash(st, ss)
+
+    def go_back() -> None:
+        if ss.get("pendc"):
+            ss.pendc = None
+            return
+        if run(lambda: setattr(ss, "_cback", nr.back(store))) and ss._cback is None:
+            flash(ss, "info", "Chưa có câu trả lời nào để quay lại.")
+
+    item = nr.current(store)
+    if item is None:
+        st.success(
+            f"Đã duyệt xong {prog['total']} câu. Vào bộ eval (chọn Không): {prog['no']}; "
+            f"Có: {prog['yes']}; một phần: {prog['partial']}; không chắc: {prog['unsure']}."
+        )
+        st.button("← Quay lại", key="back", on_click=go_back)
+        return
+    pend = ss.get("pendc")
+    if pend and pend.get("id") != item.id:
+        pend = ss.pendc = None
+    near_ids = [c for c in nr.nearest(item) if c in store.by_id]
+
+    left, right = st.columns([5, 6], gap="large")
+    with right:
+        kws = nr.keywords(item)
+        if kws:
+            st.markdown("#### Từ khóa đã tìm trong toàn bộ Bộ luật")
+            for k in kws:
+                n = len(nr.phrase_hits(store.chunks, k))
+                st.markdown(f"- “{html.escape(k)}”: {n} khoản chứa nguyên cụm")
+        st.markdown(f"#### Khoản gần nhất ({len(near_ids)})")
+        for cid in near_ids:
+            st.markdown(clause_html(store.by_id[cid], "plain", ""), unsafe_allow_html=True)
+        query = st.text_input("Tìm trong Bộ luật (số Điều hoặc từ khóa, không cần dấu)", key="cq")
+        found = store.find(query) if query.strip() else []
+        if query.strip():
+            st.caption(f"{len(found)} khoản" + (" (hiện 15 khoản đầu)" if len(found) > 15 else ""))
+        for c in found[:15]:
+            st.markdown(clause_html(c, "plain", ""), unsafe_allow_html=True)
+
+    with left:
+        st.markdown(
+            f'<span class="badge">{html.escape(item.id)}</span>'
+            f'<span class="badge">{html.escape(item.split)}</span>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(f'<div class="qbox">{html.escape(item.question)}</div>', unsafe_allow_html=True)
+
+        def save(value: str, chunks: list[str], ok: str) -> None:
+            if run(lambda: nr.record(store, item.id, value, chunks), ok):
+                ss.pendc = None
+            st.rerun()
+
+        if pend is None:
+            ask(st, ASK_CODE)
+            pick = choices(st, "k", CODE_CHOICES)
+            if pick == "no":
+                save("no", [], f"Đã lưu {item.id}: Không → vào bộ eval.")
+            elif pick in ("yes", "partial"):
+                ss.pendc = {"id": item.id, "value": pick}
+                st.rerun()
+            elif pick == "unsure":
+                save("unsure", [], f"Đã lưu {item.id}: Không chắc → không vào bộ eval.")
+            with st.expander("Gợi ý: ví dụ cho từng lựa chọn"):
+                st.markdown(CODE_HINTS)
+        else:
+            must = pend["value"] == "yes"
+            ask(
+                st,
+                "Chọn khoản trả lời được câu hỏi."
+                if must
+                else "Chọn khoản trả lời được một phần (không bắt buộc).",
+            )
+            st.caption("Danh sách gồm các khoản gần nhất và kết quả tìm kiếm bên phải.")
+            options = list(dict.fromkeys(near_ids + [c.chunk_id for c in found[:15]]))
+            chosen = [
+                cid
+                for cid in options
+                if st.checkbox(f"{cid} · {store.by_id[cid].heading}", key=f"pick_{item.id}_{cid}")
+            ]
+            c1, c2 = st.columns(2)
+            if c1.button("Lưu các khoản đã chọn", type="primary", width="stretch"):
+                label = nr.LABELS[pend["value"]]
+                save(pend["value"], chosen, f"Đã lưu {item.id}: {label} → không vào bộ eval.")
+            if c2.button("Hủy", width="stretch"):
+                ss.pendc = None
+                st.rerun()
+        st.button("← Quay lại", key="back", on_click=go_back)
+
+
 # ----- app ------------------------------------------------------------------------------
 def render() -> None:
     import streamlit as st
@@ -635,13 +828,17 @@ def render() -> None:
     from app.config import get_settings
 
     args = _parse(sys.argv[1:])
-    title = "Duyệt ý" if args.mode == "points" else "Chấm câu trả lời"
+    title = {"points": "Duyệt ý", "answers": "Chấm câu trả lời", "near": "Duyệt câu near_scope"}[
+        args.mode
+    ]
     st.set_page_config(page_title=title, layout="wide")
     local_only(st)
     st.markdown(CSS + QUIZ_CSS, unsafe_allow_html=True)
     settings = get_settings()
     if args.mode == "points":
         render_points(st, args, settings)
+    elif args.mode == "near":
+        render_near(st, args, settings)
     else:
         render_answers(st, args, settings)
 

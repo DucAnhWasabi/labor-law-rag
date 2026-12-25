@@ -148,3 +148,61 @@ def test_agreement_from_the_quiz_page_leaves_unsure_out(run_dir) -> None:
     assert [d["id"] for d in result["disagreements"]] == ["b"]
     md = human.to_markdown(result, "run")
     assert "--source quiz" in md and "| faithful | 0/1 | 0% |" in md
+
+
+def _old_run(tmp_path, ids):
+    old = tmp_path / "old"
+    (old / "human").mkdir(parents=True)
+    (old / "human" / "sample.json").write_text(json.dumps({"ids": ids}), encoding="utf-8")
+    return old
+
+
+def test_export_mixed_old_new_and_answered_refusals(tmp_path) -> None:
+    run = tmp_path / "new"
+    run.mkdir()
+    recs = [_record(f"d{n}", "direct", "correct") for n in range(6)]
+    recs += [_record(f"p{n}", "paraphrase", "partial") for n in range(6)]
+    recs.append(_record("nsc", "near_scope", None))  # answered, should have been refused
+    recs.append({**_record("off", "off_topic", None), "refused": True})  # refused: not drawn
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), "utf-8")
+    graded = {"d0", "d1", "d2", "p0", "p1", "p2"}
+    old = _old_run(tmp_path, sorted(graded))
+    data = human.export_mixed(run, old, n=8, n_old=4, seed=7)
+    assert len(data["old_ids"]) == 4 and set(data["old_ids"]) <= graded
+    assert data["answered_refusal_ids"] == ["nsc"]
+    assert "nsc" in data["new_ids"] and len(data["new_ids"]) == 4
+    assert not set(data["new_ids"]) & graded  # never graded before
+    assert data["ids"] == sorted(data["old_ids"] + data["new_ids"]) and data["n"] == 8
+    with pytest.raises(human.HumanError):
+        human.export_mixed(run, old, n=8, n_old=4, seed=7)  # never silently redraws
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "results.jsonl").write_text((run / "results.jsonl").read_text("utf-8"), "utf-8")
+    with pytest.raises(human.HumanError, match="only 6"):
+        human.export_mixed(other, old, n=20, n_old=7)
+
+
+def test_quiz_agreement_leaves_answered_refusal_items_out(run_dir) -> None:
+    (run_dir / "human").mkdir()
+    human.sample_path(run_dir).write_text(json.dumps({"ids": ["a", "r"]}), "utf-8")
+    (run_dir / "human" / "quiz_grades.json").write_text(
+        json.dumps(
+            {
+                "items": {
+                    "a": {
+                        "result": {
+                            "refused": False,
+                            "correctness": "correct",
+                            "faithful": True,
+                            "references_match": "yes",
+                        }
+                    },
+                    "r": {"result": {"refused": False, "near_scope": True, "near_answer": "ok"}},
+                }
+            }
+        ),
+        "utf-8",
+    )
+    assert set(human.quiz_grades(run_dir)) == {"a"}
+    result = human.agreement(run_dir, source="quiz")
+    assert result["n_graded"] == 1 and result["correctness"]["agree"] == 1

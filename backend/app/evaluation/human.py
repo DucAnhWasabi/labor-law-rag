@@ -1,6 +1,7 @@
 """Blind human grading of judged answers, and human-judge agreement.
 
     python -m app.evaluation.human export --run-id ID [--n 20] [--seed 20261225]
+    python -m app.evaluation.human export --run-id ID --old-run OLD [--n 20] [--n-old 10]
     python -m app.evaluation.grade_web --run-id ID          # grade in the browser
     python -m app.evaluation.human agreement --run-id ID [--source quiz]
 
@@ -18,6 +19,13 @@ verdict, and saves the human grades in human/grades.json with the judge's labels
 Cohen's kappa per criterion (linear-weighted kappa as well for correctness, an ordinal
 scale), confusion matrices, and the list of disagreements with the judge's explanation.
 Output: human/agreement.json and human/agreement.md.
+
+`export --old-run OLD` draws a mixed sample instead: `--n-old` answers to items already
+graded by a human in run OLD (its sample), plus answers the human has never graded.
+Every answered item that should have been refused (near_scope / off_topic answered by
+the system) is in the new part; the rest of the new part is drawn from judged answers
+not graded in OLD. Both parts are stratified by type with the seed. The sample keeps
+`old_ids`, `new_ids` and `answered_refusal_ids`.
 
 `--source quiz` compares the verdicts computed by the question-by-question page
 (quiz_web mode B, human/quiz_grades.json) instead; output human/agreement_quiz.*.
@@ -152,6 +160,52 @@ def export(run_dir: Path, n: int = DEFAULT_N, seed: int = DEFAULT_SEED, refusals
     return data
 
 
+def answered_refusals(records: Sequence[dict]) -> list[str]:
+    """Items that should have been refused but were answered (latest ok record)."""
+    return sorted(
+        i
+        for i, r in report.last_records(records).items()
+        if r["status"] == "ok" and not r.get("refused") and r["type"] in ds.REFUSAL
+    )
+
+
+def export_mixed(
+    run_dir: Path, old_run_dir: Path, n: int = DEFAULT_N, n_old: int = 10, seed: int = DEFAULT_SEED
+) -> dict:
+    path = sample_path(run_dir)
+    if path.exists():
+        raise HumanError(f"{path} already exists; delete it to draw a new sample")
+    graded_before = set(load_sample(old_run_dir)["ids"]) | set(load_grades(old_run_dir))
+    records = report.load_records(Path(run_dir) / "results.jsonl")
+    recs = judged(records)
+    old_pool = {i: r["type"] for i, r in recs.items() if i in graded_before}
+    if len(old_pool) < n_old:
+        raise HumanError(f"only {len(old_pool)} judged answers were graded in {old_run_dir.name}")
+    old = stratified_sample(old_pool, n_old, seed)
+    near = [i for i in answered_refusals(records) if i not in graded_before]
+    n_new = n - n_old - len(near)
+    if n_new < 0:
+        raise HumanError(
+            f"{len(near)} answered refusal items do not fit in {n - n_old} new answers"
+        )
+    fresh = {i: r["type"] for i, r in recs.items() if i not in graded_before}
+    new = stratified_sample(fresh, n_new, seed) + near
+    data = {
+        "run_id": Path(run_dir).name,
+        "seed": seed,
+        "n": n_old + len(new),
+        "candidates": len(recs),
+        "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ids": sorted(old + new),
+        "old_run": Path(old_run_dir).name,
+        "old_ids": old,
+        "new_ids": sorted(new),
+        "answered_refusal_ids": near,
+    }
+    _write_json(path, data)
+    return data
+
+
 # ----- agreement --------------------------------------------------------------------
 def cohen_kappa(a: Sequence, b: Sequence, labels: Sequence) -> float | None:
     """Unweighted Cohen's kappa; None when chance agreement is 1 (undefined)."""
@@ -189,7 +243,8 @@ def confusion(a: Sequence, b: Sequence, labels: Sequence) -> dict[str, dict[str,
 
 
 def quiz_grades(run_dir: Path) -> dict[str, dict]:
-    """Finished, answered (not refused) items of human/quiz_grades.json, as grades."""
+    """Finished, answered (not refused) items of human/quiz_grades.json, as grades.
+    Answered items that should have been refused (no judge verdict) are left out."""
     p = human_dir(run_dir) / "quiz_grades.json"
     if not p.exists():
         return {}
@@ -197,7 +252,7 @@ def quiz_grades(run_dir: Path) -> dict[str, dict]:
     return {
         i: {**m["result"], "note": ""}
         for i, m in items.items()
-        if m.get("result") and not m["result"]["refused"]
+        if m.get("result") and not m["result"]["refused"] and not m["result"].get("near_scope")
     }
 
 
@@ -310,8 +365,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--refusals", type=int, default=0, help="also draw N refused answers")
     ap.add_argument("--source", choices=("grades", "quiz"), default="grades")
+    ap.add_argument("--old-run", help="mixed sample: n-old answers graded in this run + new ones")
+    ap.add_argument("--n-old", type=int, default=10)
     args = ap.parse_args(argv)
-    run_dir = get_settings().eval_dir / "runs" / args.run_id
+    runs = get_settings().eval_dir / "runs"
+    run_dir = runs / args.run_id
+    if args.command == "export" and args.old_run:
+        data = export_mixed(run_dir, runs / args.old_run, args.n, args.n_old, args.seed)
+        print(
+            f"{data['n']} answers ({len(data['old_ids'])} graded before in {args.old_run}, "
+            f"{len(data['new_ids'])} new, of which {len(data['answered_refusal_ids'])} answered "
+            f"refusal items) -> {sample_path(run_dir)}"
+        )
+        return 0
     if args.command == "export":
         data = export(run_dir, args.n, args.seed, args.refusals)
         print(f"{data['n']} of {data['candidates']} judged answers -> {sample_path(run_dir)}")

@@ -70,8 +70,10 @@ python -m app.evaluation.review_web      # web UI to verify eval questions, 127.
 python -m app.evaluation.review          # same in the terminal (eval/datasets/qa_v2.jsonl)
 python -m app.evaluation.quiz_web points # question-by-question review of qa_v2 points (127.0.0.1:8503)
 python -m app.evaluation.quiz_web answers --run-id ID   # blind question-by-question grading (8504)
+python -m app.evaluation.quiz_web near   # mode C: can the Code answer each drafted near_scope question (qa_v3, 8505)
 python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
 python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval comparison, no LLM (ADR 0013)
+python -m app.evaluation.retrieval_r4 --split dev     # R4: fewer candidates reranked, fp32 and int8 (ADR 0013)
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

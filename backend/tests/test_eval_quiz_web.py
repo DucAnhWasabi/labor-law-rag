@@ -16,6 +16,7 @@ from streamlit.testing.v1 import AppTest
 from app.config import get_settings
 from app.evaluation import dataset as ds
 from app.evaluation import quiz_grade as qg
+from app.evaluation import quiz_web as qw
 from app.evaluation.dataset import EvalItem
 
 APP = str(Path(__file__).resolve().parents[1] / "app" / "evaluation" / "quiz_web.py")
@@ -246,3 +247,85 @@ def test_mode_b_refused_answer_screen(run_dir, button, value) -> None:
         "refusal_correct": value,
     }
     assert any("Đã chấm xong 2 câu" in s.value for s in at.success)
+
+
+def test_mode_b_answered_refusal_item(run_dir) -> None:
+    """A near_scope question the system answered: no point list, one question with four
+    choices about the answer; no judge (none exists for it)."""
+    lines = (run_dir / "results.jsonl").read_text("utf-8").splitlines()
+    n = json.loads(lines[1])
+    n.update(refused=False, answer="Bộ luật không ghi số tiền; Chính phủ công bố.")
+    (run_dir / "results.jsonl").write_text(lines[0] + "\n" + json.dumps(n) + "\n", "utf-8")
+    (run_dir / "human" / "sample.json").write_text(json.dumps({"ids": ["n"]}), "utf-8")
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    text = _text(at)
+    assert "Lương tối thiểu vùng?" in text and "Bộ luật không ghi số tiền" in text
+    assert "Ý bắt buộc" not in text
+    assert "Bộ luật không trả lời thẳng câu này, nhưng hệ thống vẫn trả lời." in text
+    labels = [b.label for b in at.button if b.label[:1].isdigit()]
+    assert labels == [f"{n} · {label}" for n, (_v, label) in enumerate(qw.NEAR_CHOICES, 1)]
+    at = _click(at, "3 · Không sai")
+    assert qg.QuizGrades(run_dir).items["n"]["result"] == {
+        "refused": False,
+        "near_scope": True,
+        "near_answer": "should_refuse",
+    }
+    assert any("lẽ ra phải từ chối" in s.value for s in at.success)
+    at = _click(at, "← Quay lại")
+    assert "n" not in qg.QuizGrades(run_dir).items
+
+
+# ----- mode C ---------------------------------------------------------------------------
+@pytest.fixture
+def near_dataset(tmp_path, local):
+    notes = "[kw: lương tối thiểu] nearest: d91-k4"
+    items = [
+        EvalItem(
+            "n1", "Lương tối thiểu vùng I?", "near_scope", [], "r", "dev", False, notes, schema=2
+        ),
+        EvalItem("n2", "Tỷ lệ thành viên?", "near_scope", [], "r", "test", False, notes, schema=2),
+    ]
+    path = tmp_path / "qa_v3.jsonl"
+    ds.save(path, items)
+    local.setattr(sys, "argv", ["quiz_web", "near", "--dataset", str(path)])
+    return path
+
+
+def test_mode_c_no_enters_the_eval_set_and_back(near_dataset) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    text = _text(at)
+    assert "Bộ luật có trả lời được câu này không?" in text and "Lương tối thiểu vùng I?" in text
+    assert "“lương tối thiểu”: 11 khoản chứa nguyên cụm" in text
+    assert "d91-k4" in text  # the nearest clause is shown
+    labels = [b.label for b in at.button if b.label[:1].isdigit()]
+    assert labels == [
+        "1 · Không",
+        "2 · Có → chọn khoản",
+        "3 · Trả lời được một phần",
+        "4 · Không chắc",
+    ]
+    at = _click(at, "1 · Không")
+    assert {i.id: i.verified for i in ds.load(near_dataset)} == {"n1": True, "n2": False}
+    assert "Tỷ lệ thành viên?" in _text(at)
+    at = _click(at, "← Quay lại")
+    assert {i.id: i.verified for i in ds.load(near_dataset)}["n1"] is False
+    assert "Lương tối thiểu vùng I?" in _text(at)
+
+
+def test_mode_c_yes_needs_a_clause(near_dataset) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _click(at, "2 · Có")
+    assert "Chọn khoản trả lời được câu hỏi." in _text(at)
+    at = _click(at, "Lưu các khoản đã chọn")
+    assert any("Chọn ít nhất một khoản" in e.value for e in at.error)
+    at.text_input[0].input("tỷ lệ thành viên").run()  # search the whole Code
+    ids = [c.label.split(" · ")[0] for c in at.checkbox]
+    assert ids[0] == "d91-k4" and "d68-k1" in ids  # nearest first, then search results
+    at.checkbox[ids.index("d68-k1")].check().run()
+    at = _click(at, "Lưu các khoản đã chọn")
+    meta = json.loads(ds.review_meta_path(near_dataset).read_text(encoding="utf-8"))
+    entry = meta["items"]["n1"]["near_review"]["log"][0]
+    assert (entry["value"], entry["chunks"]) == ("yes", ["d68-k1"])
+    assert not {i.id: i for i in ds.load(near_dataset)}["n1"].verified
