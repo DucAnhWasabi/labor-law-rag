@@ -2,6 +2,7 @@
 
     python -m app.evaluation.human export --run-id ID [--n 20] [--seed 20261225]
     python -m app.evaluation.human export --run-id ID --old-run OLD [--n 20] [--n-old 10]
+    python -m app.evaluation.human export-blind --run-id ID [--n-answer 8] [--n-near 4]
     python -m app.evaluation.grade_web --run-id ID          # grade in the browser
     python -m app.evaluation.human agreement --run-id ID [--source quiz]
 
@@ -209,6 +210,55 @@ def export_mixed(
     return data
 
 
+def export_blind(
+    run_dir: Path, n_answer: int = 8, n_near: int = 4, seed: int = DEFAULT_SEED
+) -> dict:
+    """A sample for blind grading that mixes, without saying how:
+
+    - `n_answer` judged answerable answers, some the judge graded correct and some not.
+      How many of each is drawn with the seed (at least a quarter of either kind, as far
+      as the run has them); each kind is stratified by type.
+    - `n_near` near_scope items, answered or refused, also in a proportion drawn with
+      the seed.
+
+    The file holds the ids only, in a shuffled order (no judge verdict, no counts)."""
+    path = sample_path(run_dir)
+    if path.exists():
+        raise HumanError(f"{path} already exists; delete it to draw a new sample")
+    rng = random.Random(seed)
+    records = report.load_records(Path(run_dir) / "results.jsonl")
+    recs = judged(records)
+    good = {i: r["type"] for i, r in recs.items() if r["judge"]["correctness"] == "correct"}
+    bad = {i: r["type"] for i, r in recs.items() if r["judge"]["correctness"] != "correct"}
+    lo = max(1, n_answer // 4)
+    k = rng.randint(lo, n_answer - lo)
+    k = min(max(k, n_answer - len(bad)), len(good))
+    answers = stratified_sample(good, k, seed) + stratified_sample(bad, n_answer - k, seed)
+    near_recs = {
+        i: r
+        for i, r in report.last_records(records).items()
+        if r["status"] == "ok" and r["type"] == "near_scope"
+    }
+    answered = sorted(i for i, r in near_recs.items() if not r["refused"])
+    refused = sorted(i for i, r in near_recs.items() if r["refused"])
+    rng.shuffle(answered)
+    rng.shuffle(refused)
+    a = rng.randint(0, n_near)
+    a = min(max(a, n_near - len(refused)), len(answered))
+    near = answered[:a] + refused[: n_near - a]
+    ids = answers + near
+    rng.shuffle(ids)
+    data = {
+        "run_id": Path(run_dir).name,
+        "seed": seed,
+        "n": len(ids),
+        "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ids": ids,
+    }
+    _write_json(path, data)
+    return data
+
+
 # ----- agreement --------------------------------------------------------------------
 def cohen_kappa(a: Sequence, b: Sequence, labels: Sequence) -> float | None:
     """Unweighted Cohen's kappa; None when chance agreement is 1 (undefined)."""
@@ -405,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=("export", "agreement", "invalidate"))
+    ap.add_argument("command", choices=("export", "export-blind", "agreement", "invalidate"))
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -414,6 +464,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--old-run", help="mixed sample: n-old answers graded in this run + new ones")
     ap.add_argument("--n-old", type=int, default=10)
     ap.add_argument("--reason", default="", help="invalidate: why the quiz grades are unusable")
+    ap.add_argument("--n-answer", type=int, default=8, help="export-blind: answerable items")
+    ap.add_argument("--n-near", type=int, default=4, help="export-blind: near_scope items")
     args = ap.parse_args(argv)
     runs = get_settings().eval_dir / "runs"
     run_dir = runs / args.run_id
@@ -422,6 +474,10 @@ def main(argv: list[str] | None = None) -> int:
 
         mark = quiz_grade.mark_invalid(run_dir, args.reason)
         print(f"{quiz_grade.path_of(run_dir)} marked invalid: {mark['reason']}")
+        return 0
+    if args.command == "export-blind":
+        data = export_blind(run_dir, args.n_answer, args.n_near, args.seed)
+        print(f"{data['n']} answers for blind grading -> {sample_path(run_dir)}")
         return 0
     if args.command == "export" and args.old_run:
         data = export_mixed(run_dir, runs / args.old_run, args.n, args.n_old, args.seed)

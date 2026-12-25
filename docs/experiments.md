@@ -79,11 +79,37 @@ paired, on the same questions.
   - Loading took 24.3 s, against 7.5 s for full precision.
 - ONNX export was not tried.
 
-**Caveat on latency.**
-- In this run, embedding the query took p50 6429 ms and p95 15 272 ms.
-- The R0-R3 run measured p50 396 ms and p95 2353 ms for the same model.
-- Both runs used a CPU shared with other containers, and the cause of the difference was not investigated.
-- So absolute latencies are not comparable between the two runs. Comparisons within one run are.
+**The earlier R4 latencies are suspected to have been measured short of RAM.**
+- In the six-config run, embedding the query took p50 6429 ms and p95 15 272 ms. The R0-R3 run measured p50 396 ms and p95 2353 ms for the same model.
+- That process held bge-m3 and both reranker copies, with a peak RSS of 5464 MB on a 7.6 GB machine shared with other containers.
+- So the latencies of that run, R0 included, should not be taken at face value.
+
+### R4-10-int8 measured again, alone
+
+- **Script:** `python -m app.evaluation.retrieval_r4 --split dev --configs R4-10-int8`
+- **Run:** `eval/runs/20261225-retrieval-r4-int8-dev/` (git 4c81b93, clean tree)
+- **Setup:** the process loads only bge-m3 and the int8 reranker. Machine memory and swap are sampled every 0.5 s.
+- **The same rule as above applies.**
+
+| config | Hit@1 | Recall@5 | MRR | MRR − R0 [CI] | p50 / p95 ms |
+|---|---|---|---|---|---|
+| R0 | 0.725 | 0.887 | 0.808 | — | 236 / 446 |
+| R4-10-int8 | 0.825 | 0.938 | 0.874 | +0.066 [+0.002, +0.134] | 3907 / 8957 |
+
+| stage | p50 ms | p95 ms |
+|---|---|---|
+| embed | 219 | 424 |
+| dense search | 13 | 21 |
+| rerank, 10 candidates, int8 | 3604 | 8340 |
+
+**Result: still R0.**
+- **Embedding is back to normal.** p50 219 ms, against 6429 ms in the six-config run. That supports the RAM explanation for the embedding times of the first run.
+- **The rerank stage alone is still over 3 s.** Its p50 of 3604 ms and p95 of 8340 ms are close to the first run's 3437 / 8679 ms. So the reranker is slow on this CPU whatever the memory.
+- **Swap was not idle.**
+  - Swap used rose from 1209 to 1386 MB (of 2048 MB). It was already in use before the run started, by other processes.
+  - During the timed questions, 2099 pages were swapped in and 31 538 out. Lowest available memory: 2466 of 7788 MB.
+  - Peak RSS of the process: 4941 MB (bge-m3 plus the int8 copy, which is made from a full-precision load).
+  - So some memory pressure remained, and an unshared machine might rerank faster. But the 3 s budget is missed by a factor of almost 3 at p95.
 
 ## 2. Generation baseline G0 (ADR 0012)
 

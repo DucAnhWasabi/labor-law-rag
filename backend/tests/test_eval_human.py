@@ -266,3 +266,25 @@ def test_agreement_on_a_subset_with_details(run_dir) -> None:
     assert d["id"] == "b" and d["human_detail"]["points"] == ["covered"]
     md = human.to_markdown(only_b, "r", {"b": "Câu hỏi b?"}, "never graded")
     assert "question: Câu hỏi b?" in md and "(never graded)" in md
+
+
+def test_export_blind_mixes_without_saying_how(tmp_path) -> None:
+    run = tmp_path / "g1"
+    run.mkdir()
+    recs = [_record(f"d{n}", "direct", "correct") for n in range(6)]
+    recs += [_record(f"p{n}", "paraphrase", "partial") for n in range(6)]
+    recs += [_record(f"n{n}", "near_scope", None) for n in range(3)]  # answered
+    recs += [{**_record(f"r{n}", "near_scope", None), "refused": True} for n in range(5)]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), "utf-8")
+    data = human.export_blind(run, n_answer=8, n_near=4, seed=11)
+    ids = data["ids"]
+    assert len(ids) == 12 and len(set(ids)) == 12
+    answerable = [i for i in ids if i[0] in "dp"]
+    near = [i for i in ids if i[0] in "nr"]
+    assert len(answerable) == 8 and len(near) == 4
+    good = sum(i.startswith("d") for i in answerable)
+    assert 2 <= good <= 6  # both kinds present
+    saved = json.loads(human.sample_path(run).read_text("utf-8"))
+    assert set(saved) == {"run_id", "seed", "n", "created_at", "ids"}  # no counts, no verdicts
+    with pytest.raises(human.HumanError):
+        human.export_blind(run)

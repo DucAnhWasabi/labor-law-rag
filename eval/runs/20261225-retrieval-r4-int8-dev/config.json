@@ -1,0 +1,57 @@
+{
+ "run_id": "20261225-retrieval-r4-int8-dev",
+ "created_at": "2026-12-25T14:34:04+00:00",
+ "kind": "retrieval-r4",
+ "split": "dev",
+ "dataset": "datasets/qa_v2.jsonl",
+ "dataset_sha256": "580771ac1d50962a4caa0ceeed6891fd73bd128cfc6d7fe1d7e4f2f96d124728",
+ "git_commit": "4c81b93409bd2d23cfc32e75c7651a238efc3902",
+ "git_dirty": false,
+ "embedding": "bge-m3:BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+ "reranker": "bge-reranker-v2-m3:BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+ "top_k": 8,
+ "pools": [
+  10
+ ],
+ "quantizations": [
+  "int8"
+ ],
+ "max_p95_ms": 3000.0,
+ "configs": {
+  "R0": "dense bge-m3 (baseline)",
+  "R4-10-int8": "dense top 10 reranked by bge-reranker-v2-m3 (dynamic int8)"
+ },
+ "memory_monitor": {
+  "samples": 566,
+  "mem_total_mb": 7787.65625,
+  "available_start_mb": 5778.26953125,
+  "available_min_mb": 2466.109375,
+  "swap_total_mb": 2048.0,
+  "swap_used_start_mb": 1209.00390625,
+  "swap_used_max_mb": 1385.91796875,
+  "load": {
+   "pswpin": 43,
+   "pswpout": 14180
+  },
+  "timed": {
+   "pswpin": 2099,
+   "pswpout": 31538
+  }
+ },
+ "torch_threads": 4,
+ "machine": "x86_64, 8 logical CPUs visible to the container",
+ "ram_mb": {
+  "steps": {
+   "start": 264.84765625,
+   "law chunks": 281.83203125,
+   "embedding model": 744.4921875,
+   "reranker int8": 3542.4140625
+  },
+  "peak": 4941.3125
+ },
+ "load_s": {
+  "embedding model": 19.936913585988805,
+  "reranker int8": 69.68255531600153
+ },
+ "r0_check": "R0 top 8 equals the ranking recorded by run 20261225-dev-baseline for 47 questions, differs for 0."
+}
