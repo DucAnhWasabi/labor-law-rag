@@ -80,7 +80,9 @@ class AskPipeline:
         meta: LawMetadata,
         top_k: int = 8,
         max_tokens: int = 16000,
+        system_prompt: str = SYSTEM_PROMPT,
     ) -> None:
+        self.system_prompt = system_prompt
         self.embedder = embedder
         self.retriever = retriever
         self.llm = llm
@@ -187,7 +189,10 @@ class AskPipeline:
         for attempt in range(1 + SCHEMA_RETRIES):
             try:
                 resp = self.llm.generate(
-                    SYSTEM_PROMPT, messages, json_schema=ANSWER_SCHEMA, max_tokens=self.max_tokens
+                    self.system_prompt,
+                    messages,
+                    json_schema=ANSWER_SCHEMA,
+                    max_tokens=self.max_tokens,
                 )
             except LLMSchemaError as e:
                 lat.pacing_wait_ms += getattr(e, "pacing_wait_ms", 0.0)

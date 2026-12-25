@@ -1,4 +1,8 @@
 {
+ "invalid": {
+  "reason": "82/82 choices were option 1, all made between 19:23:36 and 19:27:00 (about 3.5 minutes, about 2.5 s per choice); the grades do not reflect a reading of the answers.",
+  "marked_at": "2026-12-25T21:11:50+07:00"
+ },
  "all": {
   "source": "quiz",
   "ids": [

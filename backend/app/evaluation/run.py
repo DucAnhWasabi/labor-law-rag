@@ -43,7 +43,7 @@ from app.law.chunks import Chunk
 from app.providers import LLMError, LLMQuotaExceededError
 from app.rag.llm_runtime import CachingLLM, PacedLLM
 from app.rag.pipeline import AskPipeline
-from app.rag.prompt import SYSTEM_PROMPT
+from app.rag.prompt import system_prompt
 from app.rag.schemas import LLMAnswer
 
 EXIT_QUOTA = 3
@@ -57,6 +57,7 @@ SETTINGS_KEYS = (
     "llm_base_url",
     "llm_effort",
     "llm_max_tokens",
+    "answer_prompt",
     "llm_json_strict",
     "llm_tokens_per_minute",
     "llm_requests_per_minute",
@@ -86,13 +87,18 @@ PACING_KEYS = (
 )
 
 
+# Settings added after some runs were made: what those runs used.
+SETTING_DEFAULTS = {"answer_prompt": "v1"}
+
+
 def resume_conflicts(config: dict, fresh: dict) -> list[str]:
     """What differs between a run's config and the current one, pacing excepted."""
     changed = [k for k in PINNED if config[k] != fresh[k]]
     changed += [
         f"settings.{k}"
         for k in SETTINGS_KEYS
-        if k not in PACING_KEYS and config["settings"][k] != fresh["settings"][k]
+        if k not in PACING_KEYS
+        and config["settings"].get(k, SETTING_DEFAULTS.get(k)) != fresh["settings"][k]
     ]
     return changed
 
@@ -132,7 +138,7 @@ def build_config(
         "git_commit": commit,
         "git_dirty": dirty,
         "settings": {k: str(getattr(s, k)) for k in SETTINGS_KEYS},
-        "system_prompt_sha256": sha256_text(SYSTEM_PROMPT),
+        "system_prompt_sha256": sha256_text(system_prompt(s.answer_prompt)),
         "judge_prompt_sha256": sha256_text(jg.JUDGE_SYSTEM_PROMPT + json.dumps(jg.JUDGE_SCHEMA)),
         "judge_version": jg.JUDGE_VERSION,
         "judge_family_check": jg.check_judge_family(s),
@@ -380,6 +386,13 @@ def main(argv: list[str] | None = None) -> int:
     chunks = {c.chunk_id: c for c in build_chunks(loaded.law, loaded.meta)}
     runner = Runner(pipeline=pipeline, judge=judge, chunks=chunks, run_dir=run_dir, as_of=as_of)
     outcome = runner.run(items, limit=args.limit)
+    if not args.no_judge and outcome != "quota":
+        from app.evaluation import near_judge
+
+        outcome = near_judge.classify_run(
+            run_dir, ds.load(path), near_judge.build_judge(s, cache), chunks
+        )
+        near_judge.write_markdown(run_dir, ds.load(path))
     result = report.write(run_dir, ds.load(path))
     c = result["counts"]
     print(

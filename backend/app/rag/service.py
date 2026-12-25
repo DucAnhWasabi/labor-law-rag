@@ -7,6 +7,7 @@ from app.db import get_engine
 from app.law.metadata import load_metadata
 from app.providers import get_embedding_provider, get_llm_provider
 from app.rag.pipeline import AskPipeline
+from app.rag.prompt import system_prompt
 from app.rag.retrieval import PgVectorRetriever
 
 
@@ -20,4 +21,5 @@ def build_pipeline(s: Settings) -> AskPipeline:
         meta=load_metadata(s.law_raw_dir),
         top_k=s.retrieval_top_k,
         max_tokens=s.llm_max_tokens,
+        system_prompt=system_prompt(s.answer_prompt),
     )

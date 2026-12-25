@@ -74,6 +74,10 @@ python -m app.evaluation.quiz_web near   # mode C: can the Code answer each draf
 python -m app.evaluation.run --split dev # eval run -> eval/runs/<run_id>/ (resumable)
 python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval comparison, no LLM (ADR 0013)
 python -m app.evaluation.retrieval_r4 --split dev     # R4: fewer candidates reranked, fp32 and int8 (ADR 0013)
+python -m app.evaluation.near_judge --run-id ID       # near_scope classes refused / not_specified / unsafe (ADR 0015)
+python -m app.evaluation.compare_gen --base G0 --candidate G1   # G1 acceptance rule, fixed before the run (ADR 0015)
+python -m app.evaluation.quiz_audit [--run-id ID] [--apply]     # timing audit of quiz modes A/B/C (ADR 0015)
+python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark unusable mode B grades
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

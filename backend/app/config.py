@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # `reasoning_effort` (low | medium | high). Empty: not sent.
     llm_effort: str = "medium"
     llm_max_tokens: int = 16000
+    # Answer system prompt: v1 (baseline) | g1 (stage 3B, G1). See app/rag/prompt.py.
+    answer_prompt: str = "v1"
     # OpenAI-compatible endpoint (Groq, Ollama, ...).
     llm_base_url: str = ""
     llm_api_key: SecretStr | None = None

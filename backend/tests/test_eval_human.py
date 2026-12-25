@@ -128,19 +128,21 @@ def test_agreement(run_dir) -> None:
 
 def test_agreement_from_the_quiz_page_leaves_unsure_out(run_dir) -> None:
     """quiz_grades.json (mode B): an "unsure" step 2 (faithful None) is left out of the
-    faithful agreement only; correctness and references still count the item."""
+    faithful agreement only; correctness still counts the item. Quiz format 2 has no
+    references question, so references_match is not compared."""
     from app.evaluation import quiz_grade as qg
 
     human.export(run_dir, n=20, seed=7)
     g = qg.QuizGrades(run_dir)
     for item_id, extra, sentences in (("a", "unsure", None), ("b", "wrong", ["x"])):
-        g.answer(item_id, False, 1, "point", "covered", idx=0)
+        g.answer(item_id, False, 1, "point", "covered", idx=0, sentence=0)
         g.answer(
             item_id, False, 1, "extra", extra, **({"sentences": sentences} if sentences else {})
         )
-        g.answer(item_id, False, 1, "references", "yes")
     result = human.agreement(run_dir, source="quiz")
     assert result["source"] == "quiz" and result["n_graded"] == 2
+    assert result["criteria"] == ["correctness", "faithful"]
+    assert "references_match" not in result
     assert result["correctness"]["n"] == 2 and result["correctness"]["agree"] == 1
     assert result["faithful"]["n"] == 1 and result["faithful"]["undecided"] == ["a"]
     assert result["faithful"]["agree"] == 0  # b: human unfaithful, judge faithful
@@ -148,6 +150,21 @@ def test_agreement_from_the_quiz_page_leaves_unsure_out(run_dir) -> None:
     assert [d["id"] for d in result["disagreements"]] == ["b"]
     md = human.to_markdown(result, "run")
     assert "--source quiz" in md and "| faithful | 0/1 | 0% |" in md
+    assert "references_match" not in md
+
+
+def test_invalid_quiz_grades_are_never_used(run_dir) -> None:
+    from app.evaluation import quiz_grade as qg
+
+    human.export(run_dir, n=20, seed=7)
+    g = qg.QuizGrades(run_dir)
+    g.answer("a", False, 1, "point", "covered", idx=0, sentence=0)
+    g.answer("a", False, 1, "extra", "no")
+    qg.mark_invalid(run_dir, "all option 1 in 3 minutes")
+    with pytest.raises(human.HumanError, match="marked invalid"):
+        human.quiz_grades(run_dir)
+    with pytest.raises(human.HumanError, match="marked invalid"):
+        human.agreement(run_dir, source="quiz")
 
 
 def _old_run(tmp_path, ids):

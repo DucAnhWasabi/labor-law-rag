@@ -1,3 +1,5 @@
+> **INVALID** (2026-12-25T21:11:50+07:00): 82/82 choices were option 1, all made between 19:23:36 and 19:27:00 (about 3.5 minutes, about 2.5 s per choice); the grades do not reflect a reading of the answers. Do not use these numbers.
+
 # Human vs judge agreement: 20261225-g0-dev (all, 17 answers)
 
 Produced by `python -m app.evaluation.human agreement --run-id 20261225-g0-dev --source quiz` from `human/quiz_grades.json` (blind human grades) and `results.jsonl`.

@@ -112,3 +112,14 @@ system answered.
     3. should_refuse: not wrong, but it should have refused;
     4. unsure.
   - These items stay out of the human-judge agreement.
+
+## Addendum: G0 mode B grades invalid, page format 2 (2026-12-25)
+
+- **G0 grades marked invalid.**
+  - In `eval/runs/20261225-g0-dev/human/quiz_grades.json`, all 82 choices were option 1, made in about 3.5 minutes. The file is kept and marked invalid, and nothing uses it.
+  - Judge v2 has therefore not been checked against a human grading.
+- **Mode B changed** (ADR 0015):
+  - each point is graded by clicking the sentence that states it;
+  - the Điều/Khoản question is gone;
+  - options are shuffled per question, with no numbers and no shortcuts;
+  - answered near_scope items use the ADR 0015 classes.

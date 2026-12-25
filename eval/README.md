@@ -61,6 +61,9 @@ python -m app.evaluation.human agreement --run-id 20261224-1200-dev   # human vs
 python -m app.evaluation.human agreement --run-id 20261224-1200-dev --source quiz  # from quiz_web mode B
 python -m app.evaluation.retrieval_eval --split dev   # R0-R3 retrieval experiment, no LLM (ADR 0013; needs bge-m3, pyvi, reranker)
 python -m app.evaluation.retrieval_r4 --split dev     # R4: dense top 10/15/20 reranked, full precision and int8 (ADR 0013)
+python -m app.evaluation.near_judge --run-id ID       # near_scope classes (ADR 0015); the runner calls it too
+python -m app.evaluation.compare_gen --base G0 --candidate G1   # G1 acceptance rule (ADR 0015)
+python -m app.evaluation.quiz_audit --run-id ID [--apply]       # timing audit of the quiz reviews (ADR 0015)
 ```
 
 In Docker (needs the db with bge-m3 vectors ingested; the container has no `.git`):

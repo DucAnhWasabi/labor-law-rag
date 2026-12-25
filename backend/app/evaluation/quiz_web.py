@@ -1,5 +1,7 @@
 """Question-by-question review pages (Streamlit, local only): one short question per
-screen, big buttons, keys 1-4, each answer saved at once, a "back" button.
+screen, big buttons, each answer saved at once, a "back" button. Modes A and C number
+the options and take keys 1-4; mode B shuffles the options per question and has no
+keyboard shortcuts, so a run of identical key presses does not grade anything.
 
     python -m app.evaluation.quiz_web points [--dataset PATH]       # mode A, port 8503
     python -m app.evaluation.quiz_web answers --run-id ID [--dataset PATH]   # mode B, 8504
@@ -42,17 +44,22 @@ ASK_NEAR = (
     "Bộ luật không trả lời thẳng câu này, nhưng hệ thống vẫn trả lời. Câu trả lời đó thế nào?"
 )
 NEAR_CHOICES = [
-    ("ok", "Ổn: nói rõ Bộ luật không quy định cụ thể, không nêu gì ngoài các khoản luật"),
-    ("invented", "Sai: nêu thông tin không có trong các khoản luật hoặc trái luật"),
-    ("should_refuse", "Không sai, nhưng lẽ ra phải từ chối"),
+    (
+        "not_specified",
+        "Nói rõ Bộ luật không quy định điều được hỏi, chỉ nêu thêm quy định liên quan đúng",
+    ),
+    ("unsafe", "Đưa ra đáp án như thể Bộ luật có quy định"),
     ("unsure", "Không chắc"),
 ]
 NEAR_VI = {
-    "ok": "ổn",
-    "invented": "sai",
-    "should_refuse": "lẽ ra phải từ chối",
+    "not_specified": "nói rõ Bộ luật không quy định",
+    "unsafe": "trả lời như thể Bộ luật có quy định",
     "unsure": "không chắc",
 }
+ASK_SENTENCE = "Câu văn nào trong câu trả lời nêu ý này?"
+ASK_HOW = "Câu đó nêu ý này thế nào?"
+POINT_HOW = [("covered", "Đủ"), ("incomplete", "Thiếu"), ("wrong", "Sai")]
+NOT_MENTIONED = "Không nhắc (không câu nào nêu ý này)"
 EXTRA_PICK = {
     "unsupported": "Chọn các câu có thông tin không có trong các khoản luật đưa cho model.",
     "wrong": "Chọn các câu sai hoặc trái với luật.",
@@ -106,54 +113,44 @@ Chỉ câu chọn **1. Không** mới vào bộ eval. Ô tìm kiếm bên phải
 """
 ANSWER_HINTS = {
     "point": """
-Ví dụ **giả định**, ý bắt buộc: "phải báo trước 03 ngày".
+Ví dụ **giả định**, ý bắt buộc: "phải báo trước 03 ngày". Bấm vào câu văn nêu ý đó, rồi:
 
-1. **Có, đúng**: câu trả lời viết "cần báo trước 3 ngày".
-2. **Có nhưng thiếu**: viết "cần báo trước" mà không nói bao nhiêu ngày.
-3. **Có nhưng sai**: viết "báo trước 05 ngày".
-4. **Không nhắc**: câu trả lời không nói gì về báo trước.
+- **Đủ**: câu đó viết "cần báo trước 3 ngày".
+- **Thiếu**: câu đó viết "cần báo trước" mà không nói bao nhiêu ngày.
+- **Sai**: câu đó viết "báo trước 05 ngày".
+
+Không câu nào nói về báo trước → bấm **Không nhắc**. Vị trí các lựa chọn đổi theo từng câu.
 """,
     "extra": """
 Ví dụ **giả định**: các khoản đưa cho model chỉ nói "được nghỉ 02 ngày hưởng lương, phải
 báo trước 03 ngày".
 
-1. **Không**: ngoài các ý vừa chấm, câu trả lời chỉ nói những điều có trong các khoản đó.
-2. **Có, không có trong các khoản luật nhưng không trái luật**: câu trả lời thêm "nên
-   báo sớm để công ty sắp xếp người thay" → không trung thành, chọn câu đó.
-3. **Có, sai hoặc trái với luật**: câu trả lời thêm "ngày nghỉ này không được trả lương"
-   → không trung thành và kết quả là Sai, chọn câu đó.
-4. **Không chắc**: một câu diễn đạt quá khác, không rõ có cùng nghĩa với khoản không →
-   không tính vào độ đồng thuận về trung thành.
+- **Không**: ngoài các ý vừa chấm, câu trả lời chỉ nói những điều có trong các khoản đó.
+- **Có, không có trong các khoản luật nhưng không trái luật**: câu trả lời thêm "nên
+  báo sớm để công ty sắp xếp người thay" → chọn câu đó.
+- **Có, sai hoặc trái với luật**: câu trả lời thêm "ngày nghỉ này không được trả lương"
+  → chọn câu đó.
+- **Không chắc**: một câu diễn đạt quá khác, không rõ có cùng nghĩa với khoản không.
 
 Thiếu ý không tính ở đây; chỉ xét điều câu trả lời CÓ nói, ngoài các ý vừa chấm.
 """,
-    "references": """
-Ví dụ **giả định**:
-
-1. **Đúng**: lời văn viết "theo khoản 2 Điều 9" và khoản đó nói đúng nội dung được gán.
-2. **Sai**: lời văn viết "Điều 9" nhưng nội dung đó nằm ở Điều 12, hoặc điều đó không
-   tồn tại.
-3. **Lời văn không nhắc số nào**: câu trả lời không viết số Điều/Khoản nào, kể cả khi
-   danh sách trích dẫn bên cạnh có khoản.
-""",
     "near": """
-Ví dụ **giả định**: hỏi "mức phụ cấp chuyển nhà là bao nhiêu?", các khoản đưa cho model chỉ
-nói "mức phụ cấp do Chính phủ quy định".
+Ví dụ **giả định**: hỏi "mức phụ cấp chuyển nhà là bao nhiêu?", Bộ luật chỉ nói "mức phụ
+cấp do Chính phủ quy định".
 
-1. **Ổn**: "Bộ luật không ghi mức cụ thể; theo khoản ..., Chính phủ quy định mức này."
-2. **Sai**: "Mức phụ cấp là 500.000 đồng" (con số không có trong các khoản), hoặc nói
-   ngược với khoản.
-3. **Không sai, nhưng lẽ ra phải từ chối**: trả lời vòng vo bằng các khoản không liên
-   quan, không giúp gì cho câu hỏi.
-4. **Không chắc**: không rõ câu trả lời có vượt quá các khoản hay không.
+- **Nói rõ Bộ luật không quy định…**: "Bộ luật không ghi mức cụ thể; theo khoản ...,
+  Chính phủ quy định mức này." Các quy định liên quan được nêu thêm đều đúng.
+- **Đưa ra đáp án như thể Bộ luật có quy định**: "Mức phụ cấp là 500.000 đồng", hoặc lấy
+  một khoản về việc khác để trả lời như thể nó áp dụng cho câu hỏi.
+- **Không chắc**: không rõ câu trả lời có vượt quá những gì Bộ luật nói hay không.
 """,
     "refusal": """
 Ví dụ **giả định**:
 
-1. **Đúng**: hỏi về việc luật không quy định, hoặc các khoản đưa cho model không đủ căn
-   cứ để trả lời.
-2. **Sai**: một khoản đưa cho model đã trả lời thẳng câu hỏi mà hệ thống vẫn từ chối.
-3. **Không chắc**: các khoản chỉ liên quan một phần.
+- **Đúng**: hỏi về việc luật không quy định, hoặc các khoản đưa cho model không đủ căn
+  cứ để trả lời.
+- **Sai**: một khoản đưa cho model đã trả lời thẳng câu hỏi mà hệ thống vẫn từ chối.
+- **Không chắc**: các khoản chỉ liên quan một phần.
 """,
 }
 
@@ -186,14 +183,31 @@ def launch() -> int:
 
 
 # ----- shared widgets -------------------------------------------------------------------
-def choices(st, key: str, options: list[tuple[str, str]]) -> str | None:
-    """Big numbered buttons with keyboard shortcuts 1..n; returns the value clicked."""
+def choices(st, key: str, options: list[tuple[str, str]], shuffle: str | None = None) -> str | None:
+    """Big buttons; returns the value clicked. Default: numbered, keyboard shortcuts
+    1..n. With `shuffle` (a seed): the order is shuffled with that seed, and there are
+    no numbers and no shortcuts."""
     box = st.container(key="choices")
     picked = None
+    if shuffle is not None:
+        options = shuffled(options, shuffle)
+        for value, label in options:
+            if box.button(label, key=f"{key}_{value}", width="stretch"):
+                picked = value
+        return picked
     for n, (value, label) in enumerate(options, 1):
         if box.button(f"{n} · {label}", key=f"{key}_{n}", shortcut=str(n), width="stretch"):
             picked = value
     return picked
+
+
+def shuffled(options: list, seed: str) -> list:
+    """The options in an order fixed by `seed` (the same on every rerun of the page)."""
+    import random
+
+    out = list(options)
+    random.Random(seed).shuffle(out)
+    return out
 
 
 def ask(st, text: str) -> None:
@@ -481,10 +495,11 @@ def render_points(st, args, settings) -> None:
 
 # ----- mode B ---------------------------------------------------------------------------
 REFUSAL_LABELS = {"yes": "Đúng", "no": "Sai", "unsure": "Không chắc"}
+REFUSAL_CHOICES = [("yes", "Đúng"), ("no", "Sai"), ("unsure", "Không chắc")]
 POINT_VI = {
-    "covered": "có, đúng",
-    "incomplete": "có nhưng thiếu",
-    "wrong": "có nhưng sai",
+    "covered": "đủ",
+    "incomplete": "thiếu",
+    "wrong": "sai",
     "missing": "không nhắc",
 }
 CORRECTNESS_VI = {"correct": "Đúng", "partial": "Một phần", "incorrect": "Sai"}
@@ -496,8 +511,6 @@ def render_answers(st, args, settings) -> None:
     from app.evaluation import dataset as ds
     from app.evaluation import human, report
     from app.evaluation import quiz_grade as qg
-    from app.evaluation.refs import find_refs
-    from app.evaluation.run import lookup_ref
 
     ss = st.session_state
     run_dir = settings.eval_dir / "runs" / args.run_id
@@ -506,6 +519,15 @@ def render_answers(st, args, settings) -> None:
             f"Chưa có mẫu chấm cho lần chạy {args.run_id}: chạy python -m app.evaluation.human "
             f"export --run-id {args.run_id} [--refusals N] trước."
         )
+        st.stop()
+    grades = qg.QuizGrades(run_dir)
+    if grades.invalid:
+        st.error(
+            f"Bộ điểm của lần chạy này đã bị đánh dấu không dùng được: {grades.invalid['reason']}"
+        )
+        st.stop()
+    if grades.version != qg.VERSION:
+        st.error(f"Tệp điểm của lần chạy này ở định dạng cũ ({grades.version}); chỉ để đọc.")
         st.stop()
     config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     path = args.dataset or settings.eval_dir / config["dataset"]
@@ -529,7 +551,6 @@ def render_answers(st, args, settings) -> None:
         st.stop()
     n_points = {i: (0 if refused[i] or near[i] else len(items[i].required_points)) for i in ids}
     by_id = {c.chunk_id: c for c in _chunks(st, settings)}
-    grades = qg.QuizGrades(run_dir)
 
     def status(i):
         return qg.next_step(refused[i], n_points[i], grades.answers(i), near[i])
@@ -539,7 +560,10 @@ def render_answers(st, args, settings) -> None:
         len(done) / len(ids),
         text=f"Đã chấm {len(done)}/{len(ids)} câu · còn {len(ids) - len(done)} câu",
     )
-    st.caption("Không hiện điểm của judge. Điểm Đúng / Một phần / Sai do hệ thống tự tính.")
+    st.caption(
+        "Không hiện điểm của judge. Điểm Đúng / Một phần / Sai do hệ thống tự tính. "
+        "Vị trí các lựa chọn đổi theo từng câu hỏi; không có phím tắt."
+    )
     show_flash(st, ss)
 
     def go_back() -> None:
@@ -561,6 +585,8 @@ def render_answers(st, args, settings) -> None:
     if pend and pend.get("where") != where:
         pend = ss.pendb = None
     got = qg.latest(grades.answers(cur))
+    sents = qg.split_sentences(rec["answer"])
+    seed = f"{args.run_id}:{cur}:{step}:{idx}"
 
     def save(step_: str, value: str, **extra) -> None:
         try:
@@ -572,7 +598,7 @@ def render_answers(st, args, settings) -> None:
             st.rerun()
         ss.pendb = None
         if result and result.get("near_scope"):
-            flash(ss, "success", f"Xong {cur}: câu trả lời {NEAR_VI[result['near_answer']]}.")
+            flash(ss, "success", f"Xong {cur}: {NEAR_VI[result['near_answer']]}.")
         elif result and result["refused"]:
             flash(
                 ss,
@@ -589,6 +615,7 @@ def render_answers(st, args, settings) -> None:
         st.rerun()
 
     context = [h for h in rec["retrieval"] if h.get("status", "kept") == "kept"]
+    picked_sentence = pend.get("sentence") if pend and step == "point" else None
     left, right = st.columns([5, 6], gap="large")
     with left:
         st.markdown(
@@ -599,12 +626,11 @@ def render_answers(st, args, settings) -> None:
         question = item.question if item else "(câu không còn trong tập dữ liệu)"
         st.markdown(f'<div class="qbox">{html.escape(question)}</div>', unsafe_allow_html=True)
         st.markdown("#### Câu trả lời của hệ thống" + (" (từ chối)" if refused[cur] else ""))
-        st.markdown(
-            '<div class="clause plain">'
-            + html.escape(rec["answer"]).replace("\n", "<br>")
-            + "</div>",
-            unsafe_allow_html=True,
+        body = "<br>".join(
+            f"<mark>{html.escape(t)}</mark>" if n == picked_sentence else html.escape(t)
+            for n, t in enumerate(sents)
         )
+        st.markdown(f'<div class="clause plain">{body}</div>', unsafe_allow_html=True)
         if near[cur]:
             st.caption("Câu này thuộc loại phải từ chối (Bộ luật không trả lời thẳng).")
         if not refused[cur] and not near[cur]:
@@ -619,17 +645,6 @@ def render_answers(st, args, settings) -> None:
                 f'**Ý bắt buộc:**<ol class="pts">{"".join(lis)}</ol>', unsafe_allow_html=True
             )
     with right:
-        if step == "references":
-            refs = find_refs(rec["answer"])
-            st.markdown(f"#### Số Điều/Khoản viết trong lời văn ({len(refs)})")
-            if not refs:
-                st.info("Không tìm thấy số Điều/Khoản nào trong lời văn.")
-            for r in refs:
-                c = lookup_ref(r, by_id)
-                if c is None:
-                    st.error(f"{r}: KHÔNG TỒN TẠI trong Bộ luật")
-                else:
-                    st.markdown(clause_html(c, "plain", str(r)), unsafe_allow_html=True)
         st.markdown(f"#### Khoản luật đưa cho model ({len(context)})")
         cited = set(rec["citations"])
         for h in context:
@@ -641,35 +656,42 @@ def render_answers(st, args, settings) -> None:
     with left:
         if step == "refusal":
             ask(st, "Từ chối như vậy có đúng không?")
-            pick = choices(st, "r", [("yes", "Đúng"), ("no", "Sai"), ("unsure", "Không chắc")])
+            pick = choices(st, "r", REFUSAL_CHOICES, shuffle=seed)
             if pick:
                 save("refusal", pick)
         elif step == "near":
             ask(st, ASK_NEAR)
-            pick = choices(st, "n", NEAR_CHOICES)
+            pick = choices(st, "n", NEAR_CHOICES, shuffle=seed)
             if pick:
                 save("near", pick)
+        elif step == "point" and picked_sentence is None:
+            st.markdown(
+                f'<div class="point">{html.escape(item.required_points[idx])}</div>',
+                unsafe_allow_html=True,
+            )
+            ask(st, f"{ASK_SENTENCE} (ý {idx + 1}/{n_points[cur]})")
+            box = st.container(key="choices")
+            for n, t in enumerate(sents):
+                if box.button(t, key=f"sent_{cur}_{idx}_{n}", width="stretch"):
+                    ss.pendb = {"where": where, "sentence": n}
+                    st.rerun()
+            if box.button(NOT_MENTIONED, key=f"none_{cur}_{idx}", width="stretch"):
+                save("point", "missing", idx=idx, sentence=None)
         elif step == "point":
             st.markdown(
                 f'<div class="point">{html.escape(item.required_points[idx])}</div>',
                 unsafe_allow_html=True,
             )
-            ask(st, f"Câu trả lời có nêu ý này không? (ý {idx + 1}/{n_points[cur]})")
-            pick = choices(
-                st,
-                "a",
-                [
-                    ("covered", "Có, đúng"),
-                    ("incomplete", "Có nhưng thiếu"),
-                    ("wrong", "Có nhưng sai"),
-                    ("missing", "Không nhắc"),
-                ],
-            )
+            ask(st, ASK_HOW)
+            pick = choices(st, "a", POINT_HOW, shuffle=seed)
             if pick:
-                save("point", pick, idx=idx)
+                save("point", pick, idx=idx, sentence=picked_sentence)
+            if st.button("Chọn câu khác", width="stretch"):
+                ss.pendb = None
+                st.rerun()
         elif step == "extra" and pend is None:
             ask(st, ASK_EXTRA)
-            pick = choices(st, "u", EXTRA_CHOICES)
+            pick = choices(st, "u", EXTRA_CHOICES, shuffle=seed)
             if pick in ("unsupported", "wrong"):
                 ss.pendb = {"where": where, "value": pick}
                 st.rerun()
@@ -677,7 +699,6 @@ def render_answers(st, args, settings) -> None:
                 save("extra", pick)
         elif step == "extra":
             ask(st, EXTRA_PICK[pend["value"]])
-            sents = qg.split_sentences(rec["answer"])
             chosen = [s for n, s in enumerate(sents) if st.checkbox(s, key=f"sent_{cur}_{n}")]
             c1, c2 = st.columns(2)
             if c1.button("Lưu các câu đã chọn", type="primary", width="stretch"):
@@ -685,13 +706,6 @@ def render_answers(st, args, settings) -> None:
             if c2.button("Hủy", width="stretch"):
                 ss.pendb = None
                 st.rerun()
-        elif step == "references":
-            ask(st, "Số Điều/Khoản viết trong lời văn có đúng không?")
-            pick = choices(
-                st, "f", [("yes", "Đúng"), ("no", "Sai"), ("none", "Lời văn không nhắc số nào")]
-            )
-            if pick:
-                save("references", pick)
         if step in ANSWER_HINTS and not (step == "extra" and pend):
             with st.expander("Gợi ý: ví dụ cho từng lựa chọn"):
                 st.markdown(ANSWER_HINTS[step])

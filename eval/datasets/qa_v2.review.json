@@ -1764,6 +1764,13 @@
       "text": "",
       "seq": 184,
       "at": "2026-12-25T17:33:16+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 272,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -1917,6 +1924,13 @@
       "text": "",
       "seq": 193,
       "at": "2026-12-25T17:41:28+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 273,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2055,6 +2069,13 @@
       "text": "",
       "seq": 201,
       "at": "2026-12-25T17:42:02+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.7 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 274,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2124,6 +2145,13 @@
       "text": "",
       "seq": 205,
       "at": "2026-12-25T17:42:15+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 4.3 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 275,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2223,6 +2251,13 @@
       "text": "",
       "seq": 211,
       "at": "2026-12-25T17:42:37+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 4.4 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 276,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2307,6 +2342,13 @@
       "text": "",
       "seq": 216,
       "at": "2026-12-25T17:42:48+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 277,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2391,6 +2433,13 @@
       "text": "",
       "seq": 221,
       "at": "2026-12-25T17:43:03+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.8 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 278,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2544,6 +2593,13 @@
       "text": "",
       "seq": 230,
       "at": "2026-12-25T17:48:25+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.5 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 279,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2643,6 +2699,13 @@
       "text": "",
       "seq": 236,
       "at": "2026-12-25T17:48:36+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 280,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2712,6 +2775,13 @@
       "text": "",
       "seq": 240,
       "at": "2026-12-25T17:48:45+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 281,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2811,6 +2881,13 @@
       "text": "",
       "seq": 246,
       "at": "2026-12-25T17:49:01+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 282,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2895,6 +2972,13 @@
       "text": "",
       "seq": 251,
       "at": "2026-12-25T17:49:10+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.2 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 283,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -2964,6 +3048,13 @@
       "text": "",
       "seq": 255,
       "at": "2026-12-25T17:49:19+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 284,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -3132,6 +3223,13 @@
       "text": "",
       "seq": 265,
       "at": "2026-12-25T17:49:52+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 285,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -3498,6 +3596,13 @@
       "text": "",
       "seq": 92,
       "at": "2026-12-25T16:27:25+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 286,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -3903,6 +4008,13 @@
       "text": "",
       "seq": 114,
       "at": "2026-12-25T16:35:50+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 4.7 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 287,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -3972,6 +4084,13 @@
       "text": "",
       "seq": 118,
       "at": "2026-12-25T16:36:02+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 4.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 288,
+      "at": "2026-12-25T21:11:38+07:00"
      }
     ]
    }
@@ -4635,6 +4754,13 @@
       "text": "",
       "seq": 154,
       "at": "2026-12-25T17:27:20+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 289,
+      "at": "2026-12-25T21:11:39+07:00"
      }
     ]
    }
@@ -4734,6 +4860,13 @@
       "text": "",
       "seq": 159,
       "at": "2026-12-25T17:27:42+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 290,
+      "at": "2026-12-25T21:11:39+07:00"
      }
     ]
    }
@@ -4773,6 +4906,13 @@
       "text": "",
       "seq": 161,
       "at": "2026-12-25T17:27:45+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 3.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 291,
+      "at": "2026-12-25T21:11:39+07:00"
      }
     ]
    }
@@ -4812,6 +4952,13 @@
       "text": "",
       "seq": 163,
       "at": "2026-12-25T17:27:47+07:00"
+     },
+     {
+      "kind": "demote",
+      "reason": "quiz_audit: 2.0 s per point decision (under 5 s, faster than the points can be read) and every choice equal to the assistant's proposal",
+      "text": "",
+      "seq": 292,
+      "at": "2026-12-25T21:11:39+07:00"
      }
     ]
    }

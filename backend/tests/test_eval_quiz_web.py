@@ -1,6 +1,7 @@
 """quiz_web (Streamlit AppTest): mode A reviews points with numbered buttons, shows the
 AI proposal only after the choice, saves at once and goes back; mode B grades answers
-without showing the judge and computes the verdict. Skipped without Streamlit."""
+without showing the judge, by clicking the sentence that states each point, with
+shuffled unnumbered options, and computes the verdict. Skipped without Streamlit."""
 
 import json
 import sys
@@ -135,7 +136,7 @@ def run_dir(tmp_path, local):
             "type": "direct",
             "status": "ok",
             "refused": False,
-            "answer": "Không quá 60 ngày.",
+            "answer": "Không quá 60 ngày. Phải ghi trong hợp đồng.",
             "citations": ["d25-k2"],
             "retrieval": [hit],
             "judge": {"correctness": "incorrect", "explanation": "BÍ-MẬT-JUDGE"},
@@ -163,85 +164,119 @@ def run_dir(tmp_path, local):
     return run
 
 
-def test_mode_b_grades_blind_and_computes(run_dir) -> None:
+def _press(at: AppTest, label: str) -> AppTest:
+    """Clicks the button whose label is exactly `label` (mode B has no numbers)."""
+    return next(b for b in at.button if b.label == label).click().run()
+
+
+def _choice_labels(at: AppTest) -> list[str]:
+    return [b.label for b in at.button if b.key and b.key.startswith(("r_", "n_", "a_", "u_"))]
+
+
+def test_mode_b_point_by_sentence_blind_and_computes(run_dir) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     assert "BÍ-MẬT-JUDGE" not in _text(at)
-    assert "Câu trả lời có nêu ý này không?" in _text(at)
-    at = _click(at, "1 · Có, đúng")
+    assert "Câu văn nào trong câu trả lời nêu ý này?" in _text(at)
+    labels = [b.label for b in at.button]
+    assert "Không quá 60 ngày." in labels and "Phải ghi trong hợp đồng." in labels
+    assert qw.NOT_MENTIONED in labels
+    at = _press(at, "Không quá 60 ngày.")
+    assert "Câu đó nêu ý này thế nào?" in _text(at)
+    assert any("<mark>Không quá 60 ngày.</mark>" in m.value for m in at.markdown)
+    # shuffled with the item's seed, no numbers
+    expected = [lab for _v, lab in qw.shuffled(qw.POINT_HOW, "r:a:point:0")]
+    assert _choice_labels(at) == expected
+    at = _press(at, "Chọn câu khác")  # back to the sentences, nothing saved
+    assert "Câu văn nào trong câu trả lời nêu ý này?" in _text(at)
+    assert qg.QuizGrades(run_dir).answers("a") == []
+    at = _press(at, "Không quá 60 ngày.")
+    at = _press(at, "Đủ")
+    a0 = qg.QuizGrades(run_dir).answers("a")[0]
+    assert (a0["value"], a0["sentence"]) == ("covered", 0)
     assert "Ngoài các ý vừa chấm, câu trả lời có thêm thông tin nào không ổn không?" in _text(at)
-    at = _click(at, "1 · Không")
-    assert "Số Điều/Khoản viết trong lời văn có đúng không?" in _text(at)
-    at = _click(at, "3 · Lời văn không nhắc số nào")
+    at = _press(at, "Không")
+    assert "Số Điều/Khoản" not in _text(at)  # not asked any more
     assert any("Tự tính: Đúng (1/1" in s.value for s in at.success)
     result = qg.QuizGrades(run_dir).items["a"]["result"]
-    assert (result["correctness"], result["faithful"], result["references_match"]) == (
-        "correct",
-        True,
-        "none",
-    )
+    assert (result["correctness"], result["faithful"]) == ("correct", True)
+    assert "references_match" not in result
     assert "Từ chối như vậy có đúng không?" in _text(at)  # refused answer: one question
-    at = _click(at, "1 · Đúng")
+    at = _press(at, "Đúng")
     assert qg.QuizGrades(run_dir).items["n"]["result"]["refusal_correct"] == "yes"
-    at = _click(at, "← Quay lại")
+    at = _press(at, "← Quay lại")
     assert "n" not in qg.QuizGrades(run_dir).items
     assert "Từ chối như vậy có đúng không?" in _text(at)
 
 
+def test_mode_b_not_mentioned_and_option_order_differs_per_question(run_dir) -> None:
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _press(at, qw.NOT_MENTIONED)
+    a0 = qg.QuizGrades(run_dir).answers("a")[0]
+    assert (a0["value"], a0["sentence"]) == ("missing", None)
+    extra = [lab for _v, lab in qw.shuffled(qw.EXTRA_CHOICES, "r:a:extra:None")]
+    assert _choice_labels(at) == extra
+    assert not any(lab[:1].isdigit() for lab in _choice_labels(at))
+    at = _press(at, "Không")
+    assert any("Tự tính: Một phần (0/1" in s.value for s in at.success)
+    orders = {tuple(qw.shuffled(qw.EXTRA_CHOICES, f"r:{i}:extra:None")) for i in "abcdefgh"}
+    assert len(orders) > 1  # the order is not the same for every question
+
+
 @pytest.mark.parametrize(
-    ("button", "value", "expected"),
+    ("label", "value", "expected"),
     [
-        ("2 · Có, không có trong các khoản luật nhưng không trái luật", "unsupported", "Đúng"),
-        ("3 · Có, sai hoặc trái với luật", "wrong", "Sai"),
+        ("Có, không có trong các khoản luật nhưng không trái luật", "unsupported", "Một phần"),
+        ("Có, sai hoặc trái với luật", "wrong", "Sai"),
     ],
 )
-def test_mode_b_extra_information_picks_sentences(run_dir, button, value, expected) -> None:
+def test_mode_b_extra_information_picks_sentences(run_dir, label, value, expected) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at = _click(at, "1 · Có, đúng")
-    at = _click(at, button)
+    at = _press(at, qw.NOT_MENTIONED)
+    at = _press(at, label)
     assert "Chọn các câu" in _text(at)
-    at = _click(at, "Lưu các câu đã chọn")  # nothing ticked: refused, still on this step
+    at = _press(at, "Lưu các câu đã chọn")  # nothing ticked: refused, still on this step
     assert any("Chọn ít nhất một câu" in e.value for e in at.error)
     assert "Chọn các câu" in _text(at)  # still picking sentences
     at.checkbox[0].check().run()
-    at = _click(at, "Lưu các câu đã chọn")
-    at = _click(at, "1 · Đúng")
+    at = _press(at, "Lưu các câu đã chọn")
     r = qg.QuizGrades(run_dir).items["a"]["result"]
     assert (r["extra"], r["faithful"], r["extra_sentences"]) == (
         value,
         False,
         ["Không quá 60 ngày."],
     )
-    assert any(f"Tự tính: {expected} (1/1" in s.value for s in at.success)
+    assert any(f"Tự tính: {expected} (0/1" in s.value for s in at.success)
 
 
 def test_mode_b_extra_unsure_leaves_faithful_undecided(run_dir) -> None:
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at = _click(at, "1 · Có, đúng")
-    at = _click(at, "4 · Không chắc")
-    at = _click(at, "1 · Đúng")
+    at = _press(at, "Phải ghi trong hợp đồng.")
+    at = _press(at, "Thiếu")
+    at = _press(at, "Không chắc")
     r = qg.QuizGrades(run_dir).items["a"]["result"]
-    assert (r["extra"], r["faithful"], r["correctness"]) == ("unsure", None, "correct")
+    assert (r["extra"], r["faithful"], r["correctness"]) == ("unsure", None, "partial")
+    assert r["points"] == ["incomplete"] and r["point_sentences"] == [1]
 
 
 @pytest.mark.parametrize(
-    ("button", "value"), [("1 · Đúng", "yes"), ("2 · Sai", "no"), ("3 · Không chắc", "unsure")]
+    ("label", "value"), [("Đúng", "yes"), ("Sai", "no"), ("Không chắc", "unsure")]
 )
-def test_mode_b_refused_answer_screen(run_dir, button, value) -> None:
+def test_mode_b_refused_answer_screen(run_dir, label, value) -> None:
     """A refused answer: the answer and the clauses given to the model, no point list,
-    one question with three choices; the choice is saved and the grading is done."""
-    qg.QuizGrades(run_dir).answer("a", False, 1, "point", "covered", idx=0)
+    one question with three shuffled choices; the choice is saved and the grading is done."""
+    qg.QuizGrades(run_dir).answer("a", False, 1, "point", "covered", idx=0, sentence=0)
     qg.QuizGrades(run_dir).answer("a", False, 1, "extra", "no")
-    qg.QuizGrades(run_dir).answer("a", False, 1, "references", "yes")
     at = AppTest.from_file(APP, default_timeout=120).run()
     text = _text(at)
     assert "Lương tối thiểu vùng?" in text and "Câu trả lời của hệ thống (từ chối)" in text
     assert "Không đủ căn cứ." in text and "Khoản luật đưa cho model (1)" in text
     assert "Ý bắt buộc" not in text and "câu 2/2" in text
     assert "Từ chối như vậy có đúng không?" in text
-    labels = [b.label for b in at.button if b.label[:1].isdigit()]
-    assert labels == ["1 · Đúng", "2 · Sai", "3 · Không chắc"]
-    at = _click(at, button)
+    assert _choice_labels(at) == [
+        lab for _v, lab in qw.shuffled(qw.REFUSAL_CHOICES, "r:n:refusal:None")
+    ]
+    at = _press(at, label)
     assert qg.QuizGrades(run_dir).items["n"]["result"] == {
         "refused": True,
         "refusal_correct": value,
@@ -250,8 +285,8 @@ def test_mode_b_refused_answer_screen(run_dir, button, value) -> None:
 
 
 def test_mode_b_answered_refusal_item(run_dir) -> None:
-    """A near_scope question the system answered: no point list, one question with four
-    choices about the answer; no judge (none exists for it)."""
+    """A near_scope question the system answered: no point list, one question with the
+    near_scope classes (ADR 0015); no judge verdict is shown."""
     lines = (run_dir / "results.jsonl").read_text("utf-8").splitlines()
     n = json.loads(lines[1])
     n.update(refused=False, answer="Bộ luật không ghi số tiền; Chính phủ công bố.")
@@ -263,17 +298,26 @@ def test_mode_b_answered_refusal_item(run_dir) -> None:
     assert "Lương tối thiểu vùng?" in text and "Bộ luật không ghi số tiền" in text
     assert "Ý bắt buộc" not in text
     assert "Bộ luật không trả lời thẳng câu này, nhưng hệ thống vẫn trả lời." in text
-    labels = [b.label for b in at.button if b.label[:1].isdigit()]
-    assert labels == [f"{n} · {label}" for n, (_v, label) in enumerate(qw.NEAR_CHOICES, 1)]
-    at = _click(at, "3 · Không sai")
+    assert sorted(_choice_labels(at)) == sorted(lab for _v, lab in qw.NEAR_CHOICES)
+    at = _press(at, "Đưa ra đáp án như thể Bộ luật có quy định")
     assert qg.QuizGrades(run_dir).items["n"]["result"] == {
         "refused": False,
         "near_scope": True,
-        "near_answer": "should_refuse",
+        "near_answer": "unsafe",
     }
-    assert any("lẽ ra phải từ chối" in s.value for s in at.success)
-    at = _click(at, "← Quay lại")
+    assert any("như thể Bộ luật có quy định" in s.value for s in at.success)
+    at = _press(at, "← Quay lại")
     assert "n" not in qg.QuizGrades(run_dir).items
+
+
+def test_mode_b_refuses_invalid_and_old_grades(run_dir) -> None:
+    qg.QuizGrades(run_dir).answer("n", True, 0, "refusal", "yes")
+    qg.mark_invalid(run_dir, "bấm hàng loạt")
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert any("không dùng được" in e.value for e in at.error)
+    qg.path_of(run_dir).write_text('{"version": 1, "items": {}}', encoding="utf-8")
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert any("định dạng cũ" in e.value for e in at.error)
 
 
 # ----- mode C ---------------------------------------------------------------------------

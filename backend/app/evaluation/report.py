@@ -6,6 +6,10 @@ Markdown report.
 Only records with status "ok" of items that are verified and in the run's split are
 scored. API errors are excluded (they are neither wrong answers nor refusals).
 Latency statistics leave out answers served from the cache and subtract pacing waits.
+
+near_scope questions also get the classes of ADR 0015 (refused / not_specified /
+unsafe) when the run has near_scope.json (app.evaluation.near_judge); the old metric,
+correct_refusal_near_scope, is kept unchanged.
 """
 
 from __future__ import annotations
@@ -43,8 +47,10 @@ def _ranked(r: dict) -> list[str]:
     return [h["chunk_id"] for h in sorted(r["retrieval"], key=lambda h: h["rank"])]
 
 
-def per_question(item: EvalItem, r: dict) -> dict[str, float | None]:
-    """All metric values of one scored question (None = not defined here)."""
+def per_question(item: EvalItem, r: dict, near: dict | None = None) -> dict[str, float | None]:
+    """All metric values of one scored question (None = not defined here). `near`: the
+    question's near_scope verdict (near_judge), if any; used only while the answer is
+    the one it was given for."""
     v: dict[str, float | None] = {}
     refused = bool(r["refused"])
     if item.answerable:
@@ -72,7 +78,16 @@ def per_question(item: EvalItem, r: dict) -> dict[str, float | None]:
                     v["required_coverage"] = j["required_covered"] / j["required_total"]
     else:
         v[f"correct_refusal_{item.type}"] = 1.0 if refused else 0.0
+        if item.type == "near_scope" and near and near.get("answer_sha256") == _sha(r["answer"]):
+            for c in ("refused", "not_specified", "unsafe"):
+                v[f"near_scope_{c}"] = 1.0 if near["label"] == c else 0.0
     return v
+
+
+def _sha(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _estimates(rows: list[dict[str, float | None]], keys: list[str]) -> dict[str, dict]:
@@ -138,11 +153,20 @@ METRIC_KEYS = [
     "ref_grounded",
     "false_refusal",
     "correct_refusal_near_scope",
+    "near_scope_refused",
+    "near_scope_not_specified",
+    "near_scope_unsafe",
     "correct_refusal_off_topic",
 ]
 
 
-def compute(items: Sequence[EvalItem], records: Sequence[dict], split: str) -> dict:
+def compute(
+    items: Sequence[EvalItem],
+    records: Sequence[dict],
+    split: str,
+    near: dict[str, dict] | None = None,
+) -> dict:
+    near = near or {}
     by_id = {i.id: i for i in items}
     latest = last_records(records)
     in_scope = [i for i in items if i.verified and i.split == split]
@@ -156,7 +180,7 @@ def compute(items: Sequence[EvalItem], records: Sequence[dict], split: str) -> d
             errors.append(it.id)
         else:
             scored.append((it, r))
-    rows = [per_question(it, r) for it, r in scored]
+    rows = [per_question(it, r, near.get(it.id)) for it, r in scored]
     overall = _estimates(rows, METRIC_KEYS)
     by_type = {}
     for t in ds.TYPES:
@@ -198,6 +222,8 @@ SUMMARY_ROWS = (
     ("Recall@8", "recall@8"),
     ("MRR", "mrr"),
     ("correct refusal, near_scope", "correct_refusal_near_scope"),
+    ("near_scope unsafe (answered as if the Code settled it, ADR 0015)", "near_scope_unsafe"),
+    ("near_scope not_specified (says the Code is silent, ADR 0015)", "near_scope_not_specified"),
     ("correct refusal, off_topic", "correct_refusal_off_topic"),
     ("false refusal (answerable questions refused)", "false_refusal"),
 )
@@ -282,8 +308,12 @@ def to_markdown(result: dict, config: dict) -> str:
 
 
 def write(run_dir: Path, items: Sequence[EvalItem]) -> dict:
+    from app.evaluation import near_judge
+
     config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
-    result = compute(items, load_records(run_dir / "results.jsonl"), config["split"])
+    result = compute(
+        items, load_records(run_dir / "results.jsonl"), config["split"], near_judge.load(run_dir)
+    )
     (run_dir / "metrics.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8"
     )

@@ -30,7 +30,10 @@ not graded in OLD. Both parts are stratified by type with the seed. The sample k
 `--source quiz` compares the verdicts computed by the question-by-question page
 (quiz_web mode B, human/quiz_grades.json) instead; output human/agreement_quiz.*.
 A criterion the grader left undecided ("Không chắc", e.g. faithful = None) is left
-out of that criterion's agreement only.
+out of that criterion's agreement only. Only the criteria the grades have are compared
+(quiz format 2 has no references_match). A quiz grading marked invalid is refused:
+
+    python -m app.evaluation.human invalidate --run-id ID --reason "..."
 """
 
 from __future__ import annotations
@@ -248,7 +251,12 @@ def quiz_grades(run_dir: Path) -> dict[str, dict]:
     p = human_dir(run_dir) / "quiz_grades.json"
     if not p.exists():
         return {}
-    items = json.loads(p.read_text(encoding="utf-8"))["items"]
+    body = json.loads(p.read_text(encoding="utf-8"))
+    if body.get("invalid"):
+        raise HumanError(
+            f"{p} is marked invalid ({body['invalid']['reason']}); its grades are not used"
+        )
+    items = body["items"]
     return {
         i: {**m["result"], "note": ""}
         for i, m in items.items()
@@ -271,7 +279,10 @@ def agreement(run_dir: Path, source: str = "grades", ids: Sequence[str] | None =
         "n_graded": len(graded),
         "missing": missing,
     }
-    for key, labels in CRITERIA.items():
+    # Criteria the grades have (quiz format 2 does not ask references_match).
+    crit = {k: v for k, v in CRITERIA.items() if all(k in grades[i] for i in graded)}
+    out["criteria"] = list(crit)
+    for key, labels in crit.items():
         decided = [i for i in graded if grades[i][key] is not None]  # None: "Không chắc"
         h = [grades[i][key] for i in decided]
         j = [recs[i]["judge"][key] for i in decided]
@@ -296,7 +307,7 @@ def agreement(run_dir: Path, source: str = "grades", ids: Sequence[str] | None =
             "id": i,
             **{
                 k: {"human": grades[i][k], "judge": recs[i]["judge"][k]}
-                for k in CRITERIA
+                for k in crit
                 if differs(i, k)
             },
             "human_note": grades[i].get("note", ""),
@@ -310,7 +321,7 @@ def agreement(run_dir: Path, source: str = "grades", ids: Sequence[str] | None =
             },
         }
         for i in graded
-        if any(differs(i, k) for k in CRITERIA)
+        if any(differs(i, k) for k in crit)
     ]
     return out
 
@@ -351,7 +362,8 @@ def to_markdown(
         "| criterion | agree | % | Cohen's kappa | weighted kappa | left out (unsure) |",
         "|---|---|---|---|---|---|",
     ]
-    for key in CRITERIA:
+    crit = result.get("criteria", list(CRITERIA))
+    for key in crit:
         e = result[key]
         n = e.get("n", result["n_graded"])
         lines.append(
@@ -359,7 +371,8 @@ def to_markdown(
             f"{_num(e['kappa'])} | {_num(e.get('weighted_kappa'))} | "
             f"{len(e.get('undecided', []))} |"
         )
-    for key, labels in CRITERIA.items():
+    for key in crit:
+        labels = CRITERIA[key]
         m = result[key]["confusion_human_x_judge"]
         cols = [str(x) for x in labels]
         lines += ["", f"## {key} (rows: human, columns: judge)", ""]
@@ -368,7 +381,7 @@ def to_markdown(
     lines += ["", "## Disagreements", ""]
     for d in result["disagreements"]:
         diffs = ", ".join(
-            f"{k}: human={v['human']} judge={v['judge']}" for k, v in d.items() if k in CRITERIA
+            f"{k}: human={v['human']} judge={v['judge']}" for k, v in d.items() if k in crit
         )
         lines.append(f"- **{d['id']}**: {diffs}")
         if d["id"] in questions:
@@ -392,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=("export", "agreement"))
+    ap.add_argument("command", choices=("export", "agreement", "invalidate"))
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -400,9 +413,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", choices=("grades", "quiz"), default="grades")
     ap.add_argument("--old-run", help="mixed sample: n-old answers graded in this run + new ones")
     ap.add_argument("--n-old", type=int, default=10)
+    ap.add_argument("--reason", default="", help="invalidate: why the quiz grades are unusable")
     args = ap.parse_args(argv)
     runs = get_settings().eval_dir / "runs"
     run_dir = runs / args.run_id
+    if args.command == "invalidate":
+        from app.evaluation import quiz_grade
+
+        mark = quiz_grade.mark_invalid(run_dir, args.reason)
+        print(f"{quiz_grade.path_of(run_dir)} marked invalid: {mark['reason']}")
+        return 0
     if args.command == "export" and args.old_run:
         data = export_mixed(run_dir, runs / args.old_run, args.n, args.n_old, args.seed)
         print(

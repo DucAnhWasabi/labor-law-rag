@@ -119,9 +119,9 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
   - a procedure or consequence.
 - This is the target of G1, which has not been done yet.
 
-**Judge reliability.**
-- On 17 answered items, judge v2 agreed with the human mode-B grades on correctness for 9 of 17 items (kappa 0.00). Details are in `eval/runs/20261225-g0-dev/human/agreement_quiz.md`.
-- The human grades used the same option for all 82 choices, within about 3.5 minutes. So this measures the grading session rather than the judge, and it should be redone before the agreement is relied on.
+**Judge v2 has not been verified by a human.**
+- Every judge number in this file (correctness, coverage, faithful, citation support, and the near_scope classes) is the judge model's alone.
+- The only human grading of G0 answers (quiz mode B, 17 answered items) is marked invalid and not used anywhere: all 82 choices were option 1, made in about 3.5 minutes. The file is `eval/runs/20261225-g0-dev/human/quiz_grades.json`, and ADR 0015 records why.
 
 ## 3. Refusal on near_scope questions (ADR 0014)
 

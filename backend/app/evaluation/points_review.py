@@ -59,6 +59,9 @@ class State:
     decisions: dict[int, dict]  # point index -> latest "point" entry
     added: list[dict]
     missing_done: bool
+    # Reason of the latest "demote" entry: the human review is not counted (e.g. the
+    # answers came faster than the points can be read), so the item stays "assistant".
+    demoted: str | None = None
 
     @property
     def points(self) -> list[dict]:
@@ -99,6 +102,7 @@ def state(item: EvalItem, review: dict | None) -> State:
     decisions: dict[int, dict] = {}
     added: list[dict] = []
     missing_done = False
+    demoted = None
     for e in review["log"]:
         if e["kind"] == "point":
             decisions[e["idx"]] = e
@@ -106,7 +110,9 @@ def state(item: EvalItem, review: dict | None) -> State:
             added.append(e)
         elif e["kind"] == "missing_done":
             missing_done = True
-    return State(review["snapshot"], decisions, added, missing_done)
+        elif e["kind"] == "demote":
+            demoted = e["reason"]
+    return State(review["snapshot"], decisions, added, missing_done, demoted)
 
 
 def next_step(st: State) -> tuple[str, int | None]:
@@ -146,11 +152,12 @@ def derived(item: EvalItem, st: State) -> EvalItem:
     for a in st.added:
         lists[a["final"]].append(a["text"])
     human = not st.unsure
+    by = "assistant" if st.demoted else "human" if human else snap["points_verified_by"]
     return replace(
         item,
         required_points=lists[REQUIRED],
         optional_points=lists[OPTIONAL],
-        points_verified_by="human" if human else snap["points_verified_by"],
+        points_verified_by=by,
         verified=True if human else snap["verified"],
     )
 
@@ -195,6 +202,14 @@ def record(store: ReviewStore, item_id: str, entry: dict) -> None:
         _apply(store, items, meta, item_id)
 
     store._commit(f"Duyệt ý {item_id}", mutate)
+
+
+def demote(store: ReviewStore, item_id: str, reason: str) -> None:
+    """Keeps the item's decisions but does not count them as a human review:
+    points_verified_by becomes "assistant". The reason is saved in the item's log."""
+    if not reason.strip():
+        raise ReviewError("Ghi lý do.")
+    record(store, item_id, {"kind": "demote", "reason": reason.strip()})
 
 
 def back(store: ReviewStore) -> str | None:
