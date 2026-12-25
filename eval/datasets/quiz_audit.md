@@ -102,3 +102,42 @@ Flagged: 21 of 80 items.
 | par-04 | 1 | 397 | 397.0 | 0 |  |  |
 
 Reopened: the review of 21 flagged items (mul-02, mul-04, mul-06, mul-07, mul-08, mul-09, mul-10, mul-12, mul-13, mul-14, mul-15, mul-16, mul-17, mul-19, par-03, par-10, par-11, par-23, par-25, par-26, par-27) was started again in qa_v3 (`quiz_audit --reopen`); their earlier answers stay in `qa_v2.review.json` and in the review history in `qa_v3.review.json`.
+
+## Round 2 (shuffled options, no shortcuts)
+
+Mode A on the items reopened in qa_v3 (`qa_v3.review.json`, the new log only) and mode B runs whose grades are in format 2. Positions are of the clicked option among the shuffled options (1 = top), rebuilt from the page's seed; a run of identical clicks would pile up on one position.
+
+| mode | choices | options | median s between choices | gaps < 3 s | differs from AI |
+|---|---|---|---|---|---|
+| A (reopened, qa_v3) | 67 | {'required': 63, 'optional': 4} | 5.0 | 17 | 4 chosen, 4 kept |
+| B (20261225-g1-dev) | 30 | {'point:covered': 16, 'extra:no': 8, 'near:unsafe': 2, 'point:missing': 1, 'refusal:no': 1, 'point:incomplete': 1, 'near:not_specified': 1} | 11.0 | 6 | n/a (blind) |
+
+Mode A: the assistant proposed {'required': 67}. Median time per point decision, reading included: 11.5 s. Clicked positions: {'point': {1: 16, 2: 12, 3: 24, 4: 15}, 'missing': {1: 15, 2: 6}, 'confirm': {1: 5, 2: 16}}.
+
+Mode B 20261225-g1-dev: 12 items, 2026-12-26T05:35:35+07:00 to 2026-12-26T05:46:15+07:00; seconds per item (reading included) 12, 16, 19, 26, 31, 34, 36, 44, 82, 134, 201, 605; median 35.0 s. Clicked positions: {'point': {1: 5, 2: 8, 3: 4}, 'extra': {1: 3, 2: 1, 3: 1, 4: 3}, 'refusal': {1: 1}, 'near': {1: 2, 3: 1}, 'sentence': {'not mentioned': 1, 'sentence': 17}}.
+
+Mode A rule (unchanged): flagged 4 of 21 items: mul-02, mul-14, mul-15, mul-19.
+
+| item | points | seconds | s per point | differs | flagged | demoted |
+|---|---|---|---|---|---|---|
+| mul-19 | 5 | 16 | 3.2 | 0 | yes | yes |
+| mul-15 | 5 | 19 | 3.8 | 0 | yes | yes |
+| mul-02 | 4 | 16 | 4.0 | 0 | yes | yes |
+| mul-14 | 3 | 14 | 4.7 | 0 | yes | yes |
+| mul-09 | 4 | 27 | 6.8 | 0 |  |  |
+| mul-12 | 4 | 27 | 6.8 | 0 |  |  |
+| mul-16 | 4 | 31 | 7.8 | 0 |  |  |
+| mul-13 | 5 | 46 | 9.2 | 1 |  |  |
+| mul-06 | 3 | 28 | 9.3 | 0 |  |  |
+| par-23 | 1 | 10 | 10.0 | 0 |  |  |
+| mul-04 | 4 | 46 | 11.5 | 0 |  |  |
+| mul-17 | 3 | 36 | 12.0 | 2 |  |  |
+| par-26 | 1 | 18 | 18.0 | 0 |  |  |
+| par-11 | 3 | 57 | 19.0 | 1 |  |  |
+| mul-07 | 3 | 84 | 28.0 | 0 |  |  |
+| par-10 | 3 | 130 | 43.3 | 0 |  |  |
+| mul-10 | 4 | 288 | 72.0 | 0 |  |  |
+| mul-08 | 5 | 607 | 121.4 | 0 |  |  |
+| par-25 | 1 | 174 | 174.0 | 0 |  |  |
+| par-27 | 1 | 603 | 603.0 | 0 |  |  |
+| par-03 | 1 | 618 | 618.0 | 0 |  |  |

@@ -360,12 +360,7 @@ def render_points(st, args, settings) -> None:
                     st,
                     "p",
                     shuffle=f"{seed_of}:p",
-                    options=[
-                        (pr.REQUIRED, "Có → bắt buộc"),
-                        (pr.OPTIONAL, "Không, chỉ là thông tin thêm → không bắt buộc"),
-                        (pr.WRONG, "Ý này sai so với luật → sửa hoặc xóa"),
-                        (pr.UNSURE, "Không chắc → để sau"),
-                    ],
+                    options=POINT_CHOICES,
                 )
                 if pick in pr.CLASSES and pick == ai:
                     save(
@@ -483,9 +478,7 @@ def render_points(st, args, settings) -> None:
             )
             if pend is None:
                 ask(st, "Còn thiếu ý quan trọng nào không?")
-                pick = choices(
-                    st, "m", [("no", "Không"), ("yes", "Có → thêm ý")], shuffle=f"{seed_of}:m"
-                )
+                pick = choices(st, "m", MISSING_CHOICES, shuffle=f"{seed_of}:m")
                 if pick == "no":
                     save({"kind": "missing_done"}, f"Xong câu {item.id}.")
                 elif pick == "yes":
@@ -525,6 +518,13 @@ def render_points(st, args, settings) -> None:
         st.button("← Quay lại", key="back", on_click=go_back)
 
 
+POINT_CHOICES = [
+    ("required", "Có → bắt buộc"),
+    ("optional", "Không, chỉ là thông tin thêm → không bắt buộc"),
+    ("wrong", "Ý này sai so với luật → sửa hoặc xóa"),
+    ("unsure", "Không chắc → để sau"),
+]
+MISSING_CHOICES = [("no", "Không"), ("yes", "Có → thêm ý")]
 ASK_CONFIRM = "Đây là toàn bộ ý của câu này sau khi duyệt. Xác nhận danh sách này?"
 CONFIRM_CHOICES = [
     ("ok", "Đúng, xác nhận"),

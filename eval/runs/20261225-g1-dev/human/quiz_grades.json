@@ -1,0 +1,462 @@
+{
+ "version": 2,
+ "items": {
+  "dir-14": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 1,
+     "at": "2026-12-26T05:35:35+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 2,
+     "at": "2026-12-26T05:35:40+07:00"
+    }
+   ],
+   "points": [
+    "Ít nhất bằng 200%"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     0
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "dir-26": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 21,
+     "at": "2026-12-26T05:45:24+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 22,
+     "at": "2026-12-26T05:45:25+07:00"
+    }
+   ],
+   "points": [
+    "Không được thu học phí"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     0
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "dir-29": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 3,
+     "at": "2026-12-26T05:36:08+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "missing",
+     "seq": 4,
+     "at": "2026-12-26T05:36:52+07:00",
+     "idx": 1,
+     "sentence": null
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 5,
+     "at": "2026-12-26T05:37:02+07:00"
+    }
+   ],
+   "points": [
+    "Từ ngày 01 tháng 01 năm 2021",
+    "Bộ luật Lao động số 10/2012/QH13 hết hiệu lực kể từ ngày đó"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "missing"
+    ],
+    "point_sentences": [
+     0,
+     null
+    ],
+    "correctness": "partial",
+    "required_covered": 1,
+    "required_total": 2,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-13": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 8,
+     "at": "2026-12-26T05:41:20+07:00",
+     "idx": 0,
+     "sentence": 1
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 9,
+     "at": "2026-12-26T05:41:26+07:00",
+     "idx": 1,
+     "sentence": 3
+    },
+    {
+     "step": "point",
+     "value": "incomplete",
+     "seq": 10,
+     "at": "2026-12-26T05:42:19+07:00",
+     "idx": 2,
+     "sentence": 5
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 11,
+     "at": "2026-12-26T05:42:40+07:00",
+     "idx": 3,
+     "sentence": 8
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 12,
+     "at": "2026-12-26T05:42:56+07:00"
+    }
+   ],
+   "points": [
+    "Không được xử lý kỷ luật khi người lao động đang nghỉ ốm đau, điều dưỡng, nghỉ việc được người sử dụng lao động đồng ý",
+    "Khi người lao động đang bị tạm giữ, tạm giam",
+    "Khi lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng tuổi",
+    "Hết các thời gian đó, nếu hết thời hiệu hoặc còn thời hiệu nhưng không đủ 60 ngày thì được kéo dài thời hiệu nhưng không quá 60 ngày"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "incomplete",
+     "covered"
+    ],
+    "point_sentences": [
+     1,
+     3,
+     5,
+     8
+    ],
+    "correctness": "partial",
+    "required_covered": 3,
+    "required_total": 4,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-14": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 23,
+     "at": "2026-12-26T05:45:49+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 24,
+     "at": "2026-12-26T05:45:55+07:00",
+     "idx": 1,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 25,
+     "at": "2026-12-26T05:45:57+07:00",
+     "idx": 2,
+     "sentence": 0
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 26,
+     "at": "2026-12-26T05:45:59+07:00"
+    }
+   ],
+   "points": [
+    "Giống nhau: đều ít nhất 45 ngày",
+    "Người lao động báo trước ít nhất 45 ngày",
+    "Người sử dụng lao động báo trước ít nhất 45 ngày khi chấm dứt trong các trường hợp tại các điểm a, b, c, đ, g khoản 1 Điều 36"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     0,
+     0,
+     0
+    ],
+    "correctness": "correct",
+    "required_covered": 3,
+    "required_total": 3,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-18": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 17,
+     "at": "2026-12-26T05:44:47+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 18,
+     "at": "2026-12-26T05:44:54+07:00",
+     "idx": 1,
+     "sentence": 2
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 19,
+     "at": "2026-12-26T05:45:07+07:00",
+     "idx": 2,
+     "sentence": 1
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 20,
+     "at": "2026-12-26T05:45:13+07:00"
+    }
+   ],
+   "points": [
+    "Thỏa ước có thời hạn từ 01 năm đến 03 năm",
+    "Hết hạn mà các bên vẫn tiếp tục thương lượng thì thỏa ước cũ vẫn được tiếp tục thực hiện không quá 90 ngày kể từ ngày hết hạn",
+    "Trừ trường hợp các bên có thỏa thuận khác"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     0,
+     2,
+     1
+    ],
+    "correctness": "correct",
+    "required_covered": 3,
+    "required_total": 3,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "nsc-13": {
+   "answers": [
+    {
+     "step": "near",
+     "value": "unsafe",
+     "seq": 6,
+     "at": "2026-12-26T05:39:16+07:00"
+    }
+   ],
+   "result": {
+    "refused": false,
+    "near_scope": true,
+    "near_answer": "unsafe"
+   }
+  },
+  "nsc-14": {
+   "answers": [
+    {
+     "step": "refusal",
+     "value": "no",
+     "seq": 7,
+     "at": "2026-12-26T05:39:35+07:00"
+    }
+   ],
+   "result": {
+    "refused": true,
+    "refusal_correct": "no"
+   }
+  },
+  "nsc-20": {
+   "answers": [
+    {
+     "step": "near",
+     "value": "unsafe",
+     "seq": 16,
+     "at": "2026-12-26T05:44:29+07:00"
+    }
+   ],
+   "result": {
+    "refused": false,
+    "near_scope": true,
+    "near_answer": "unsafe"
+   }
+  },
+  "nsc-21": {
+   "answers": [
+    {
+     "step": "near",
+     "value": "not_specified",
+     "seq": 13,
+     "at": "2026-12-26T05:43:32+07:00"
+    }
+   ],
+   "result": {
+    "refused": false,
+    "near_scope": true,
+    "near_answer": "not_specified"
+   }
+  },
+  "par-12": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 27,
+     "at": "2026-12-26T05:46:10+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 28,
+     "at": "2026-12-26T05:46:11+07:00",
+     "idx": 1,
+     "sentence": 0
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 29,
+     "at": "2026-12-26T05:46:13+07:00",
+     "idx": 2,
+     "sentence": 0
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 30,
+     "at": "2026-12-26T05:46:15+07:00"
+    }
+   ],
+   "points": [
+    "Phải bồi thường nhiều nhất là 03 tháng tiền lương",
+    "Mức trần này chỉ áp dụng khi thiệt hại không nghiêm trọng do sơ suất với giá trị không quá 10 tháng lương tối thiểu vùng",
+    "Tiền bồi thường bị khấu trừ hằng tháng vào lương theo khoản 3 Điều 102"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     0,
+     0,
+     0
+    ],
+    "correctness": "correct",
+    "required_covered": 3,
+    "required_total": 3,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "par-23": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 14,
+     "at": "2026-12-26T05:43:57+07:00",
+     "idx": 0,
+     "sentence": 0
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 15,
+     "at": "2026-12-26T05:44:03+07:00"
+    }
+   ],
+   "points": [
+    "Người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     0
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  }
+ }
+}
