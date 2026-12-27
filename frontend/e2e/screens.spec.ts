@@ -11,12 +11,15 @@ const SCREENS: Record<string, string> = {
   "trang-dau": "Câu hỏi gợi ý",
   "tra-loi": "Nguyên văn các khoản được trích",
   "canh-bao": "Nguyên văn các khoản được trích",
-  "tu-choi": "Bộ luật Lao động không quy định nội dung này",
+  "tu-choi": "Không tìm thấy quy định về nội dung này trong Bộ luật Lao động",
   "khong-co-van-ban": "Không có văn bản áp dụng cho ngày đã chọn",
+  "thieu-loi-van-cu": "Chưa có lời văn áp dụng cho ngày bạn chọn",
+  "da-sua-doi": "Điều 139. Nghỉ thai sản",
   "dang-tai": "Đang tìm điều khoản và soạn câu trả lời",
   "mat-mang": "Mất kết nối",
   "het-han-muc": "Đã hết lượt trả lời",
   "ca-dieu": "Điều 129. Bồi thường thiệt hại",
+  "ca-dieu-139": "Điều 139. Nghỉ thai sản",
   "gop-y": "Lý do",
 };
 
@@ -25,10 +28,16 @@ for (const [device, viewport] of Object.entries(SIZES)) {
     test.use({ viewport });
     for (const [screen, text] of Object.entries(SCREENS)) {
       test(screen, async ({ page }) => {
-        const inner = screen === "ca-dieu" || screen === "gop-y";
-        await page.goto(`/?mau=${inner ? "tra-loi" : screen}`);
-        if (screen === "ca-dieu") {
-          await page.getByRole("button", { name: "Khoản 1 Điều 129: xem cả Điều" }).click();
+        const dialog = screen.startsWith("ca-dieu");
+        const from: Record<string, string> = {
+          "ca-dieu": "tra-loi",
+          "ca-dieu-139": "da-sua-doi",
+          "gop-y": "tra-loi",
+        };
+        await page.goto(`/?mau=${from[screen] ?? screen}`);
+        if (dialog) {
+          const clause = screen === "ca-dieu" ? "Khoản 1 Điều 129" : "Khoản 1 Điều 139";
+          await page.getByRole("button", { name: `${clause}: xem cả Điều` }).click();
           await expect(page.getByRole("dialog").getByText("Khoản bạn chọn")).toBeVisible();
         }
         if (screen === "gop-y") await page.getByLabel("Không hữu ích").check();
@@ -37,7 +46,7 @@ for (const [device, viewport] of Object.entries(SIZES)) {
         if (process.env.SHOTS) {
           await page.screenshot({
             path: `${process.env.SHOTS}/${device}-${screen}.png`,
-            fullPage: screen !== "ca-dieu",
+            fullPage: !dialog,
           });
         }
         const wide = await page.evaluate(

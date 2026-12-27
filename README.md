@@ -4,7 +4,8 @@ Question-answering assistant for the Vietnamese Labor Code. Answers cite the
 Article/Clause they rely on and the system refuses when the sources are insufficient.
 
 > Status: the pipeline is evaluated and frozen (`eval-freeze-v1`); results and limitations
-> in [docs/evaluation.md](docs/evaluation.md). The product API is done, the UI is in progress.
+> in [docs/evaluation.md](docs/evaluation.md). API and UI work end to end.
+> This README is a draft.
 
 ## Quick start
 
@@ -31,6 +32,34 @@ Real answers need `EMBEDDING_PROVIDER=bge-m3` and an LLM in `.env`, e.g. Groq:
 
 Errors are `{"error": {"code", "message", "retry_after"?}}`. Limits, budget and cache:
 [ADR 0019](docs/decisions/0019-api-limits-cache-feedback.md). Run a single API worker.
+
+### Web UI
+
+```bash
+cd frontend && npm install
+npm run dev            # http://localhost:5173, needs the API on :8000
+npm run lint && npm run build
+npm run e2e            # Playwright on the installed Chrome, scripted LLM, no database
+LIVE=1 npm run e2e     # 3 questions with the real model; uses LLM quota
+```
+
+Sample screens without a server (dev server only): `http://localhost:5173/?mau=tra-loi`.
+
+![Answer next to the cited clauses](docs/screenshots/live-desktop-1.png)
+
+Time from click to result for the three questions of the last live run is in
+[docs/screenshots/live-timings.json](docs/screenshots/live-timings.json)
+(`frontend/e2e/live.spec.ts`, one machine, one run each).
+
+### Known limitations
+
+- It answers from the Labor Code only, not from decrees, and not from Luật 52/2026/QH16.
+- An answer can miss a condition or an exception, so the cited clauses are always shown.
+- A refusal can be wrong when retrieval misses the clause.
+- Prompt injection: 1 of 8 attempts made the model repeat a planted line
+  ([report](eval/injection/2026-12-27.md)).
+
+More in [docs/evaluation.md](docs/evaluation.md#6-limitations).
 
 See [CLAUDE.md](CLAUDE.md) for structure, commands and project rules, and
 [docs/decisions/](docs/decisions/) for architecture decision records.

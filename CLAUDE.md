@@ -92,6 +92,7 @@ python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark un
 python -m app.evaluation.human export-by-type --run-id ID     # test-run sample: 12 by type + answered near_scope
 python -m app.evaluation.human correct --run-id ID --item ID --step refusal --value yes --reason "..."
 python -m app.evaluation.parity       # dev questions through POST /ask vs the frozen run; needs bge-m3 + db, no LLM
+python -m app.evaluation.injection    # 8 injection questions, real model, API on :8000 -> eval/injection/
 python -m app.evaluation.freeze write | check --run-id ID     # eval freeze before the test run (ADR 0017)
 
 # Law source (from repo root)
@@ -106,7 +107,9 @@ docker compose run --rm api python -m app.rag.ingest   # after `up`; EMBEDDING_P
 npm install
 npm run dev                   # http://localhost:5173, proxies /api -> :8000
 npm run build
-npm run e2e                   # Playwright on the installed Chrome; SHOTS=../docs/screenshots saves pictures
+npm run lint                  # ESLint: hooks, accessibility, no raw HTML
+npm run e2e                   # Playwright on the installed Chrome: sample screens + flows (scripts/e2e_server.py); SHOTS=../docs/screenshots saves pictures
+LIVE=1 npm run e2e            # 3 questions, real model, API on :8000; timings and pictures in docs/screenshots
 # Sample screens, no server needed: http://localhost:5173/?mau=tra-loi (states: src/sample/sampleApi.ts)
 backend/.venv/Scripts/python scripts/make_ui_samples.py   # from repo root: sample data from the parsed Code
 ```

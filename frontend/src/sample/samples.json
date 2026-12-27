@@ -16,6 +16,8 @@
      "intro": "",
      "content": "1. Người sử dụng lao động chỉ được khấu trừ tiền lương của người lao động để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của người sử dụng lao động theo quy định tại Điều 129 của Bộ luật này.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     },
     {
@@ -27,6 +29,8 @@
      "intro": "",
      "content": "1. Người lao động làm hư hỏng dụng cụ, thiết bị hoặc có hành vi khác gây thiệt hại tài sản của người sử dụng lao động thì phải bồi thường theo quy định của pháp luật hoặc nội quy lao động của người sử dụng lao động.\nTrường hợp người lao động gây thiệt hại không nghiêm trọng do sơ suất với giá trị không quá 10 tháng lương tối thiểu vùng do Chính phủ công bố được áp dụng tại nơi người lao động làm việc thì người lao động phải bồi thường nhiều nhất là 03 tháng tiền lương và bị khấu trừ hằng tháng vào lương theo quy định tại khoản 3 Điều 102 của Bộ luật này.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     },
     {
@@ -38,12 +42,40 @@
      "intro": "",
      "content": "3. Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     }
    ],
    "rejected_citations": [],
    "warnings": [],
    "nearest": [],
+   "retrieval": [
+    {
+     "rank": 1,
+     "chunk_id": "d102-k1",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 2,
+     "chunk_id": "d129-k1",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 3,
+     "chunk_id": "d102-k3",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    }
+   ],
    "verify_usage": null,
    "verification": null,
    "answer_id": "00000000-0000-4000-8000-000000000000",
@@ -66,6 +98,8 @@
      "intro": "Trường hợp phải ngừng việc, người lao động được trả lương như sau:",
      "content": "3. Nếu vì sự cố về điện, nước mà không do lỗi của người sử dụng lao động hoặc do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, địch họa, di dời địa điểm hoạt động theo yêu cầu của cơ quan nhà nước có thẩm quyền hoặc vì lý do kinh tế thì hai bên thỏa thuận về tiền lương ngừng việc như sau:\na) Trường hợp ngừng việc từ 14 ngày làm việc trở xuống thì tiền lương ngừng việc được thỏa thuận không thấp hơn mức lương tối thiểu;\nb) Trường hợp phải ngừng việc trên 14 ngày làm việc thì tiền lương ngừng việc do hai bên thỏa thuận nhưng phải bảo đảm tiền lương ngừng việc trong 14 ngày đầu tiên không thấp hơn mức lương tối thiểu.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     }
    ],
@@ -74,6 +108,32 @@
     "Ngày áp dụng 15/03/2027 sau ngày 28/02/2027: dữ liệu chưa gồm Luật 52/2026/QH16. Nội dung trả lời có thể đã bị sửa đổi."
    ],
    "nearest": [],
+   "retrieval": [
+    {
+     "rank": 1,
+     "chunk_id": "d99-k3",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 2,
+     "chunk_id": "d99-k1",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 3,
+     "chunk_id": "d99-k2",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    }
+   ],
    "verify_usage": null,
    "verification": null,
    "answer_id": "00000000-0000-4000-8000-000000000001",
@@ -99,6 +159,8 @@
      "intro": "",
      "content": "3. Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     },
     {
@@ -110,6 +172,8 @@
      "intro": "",
      "content": "1. Người sử dụng lao động, người lao động phải tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp; người lao động được hưởng các chế độ theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế và bảo hiểm thất nghiệp.\nKhuyến khích người sử dụng lao động, người lao động tham gia các hình thức bảo hiểm khác đối với người lao động.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
     },
     {
@@ -121,7 +185,35 @@
      "intro": "",
      "content": "3. Đối với người lao động không thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp thì người sử dụng lao động có trách nhiệm chi trả thêm cùng lúc với kỳ trả lương một khoản tiền cho người lao động tương đương với mức người sử dụng lao động đóng bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp.",
      "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
      "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    }
+   ],
+   "retrieval": [
+    {
+     "rank": 1,
+     "chunk_id": "d102-k3",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 2,
+     "chunk_id": "d168-k1",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    },
+    {
+     "rank": 3,
+     "chunk_id": "d168-k3",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
     }
    ],
    "verify_usage": null,
@@ -140,9 +232,107 @@
    "rejected_citations": [],
    "warnings": [],
    "nearest": [],
+   "retrieval": [],
    "verify_usage": null,
    "verification": null,
    "answer_id": "00000000-0000-4000-8000-000000000003",
+   "from_cache": false,
+   "cached_at": null
+  },
+  "amended": {
+   "question": "Sinh con thứ hai thì được nghỉ thai sản mấy tháng?",
+   "as_of": "2026-12-28",
+   "answer": "Trường hợp sinh con thứ hai, lao động nữ được nghỉ thai sản trước và sau khi sinh con là 07 tháng (Khoản 1 Điều 139). Người lao động có thể trở lại làm việc sớm khi đã nghỉ ít nhất 04 tháng và đáp ứng các điều kiện tại Khoản 4 Điều 139.",
+   "refused": false,
+   "refusal_reason": null,
+   "citations": [
+    {
+     "chunk_id": "d139-k1",
+     "citation": "Khoản 1 Điều 139",
+     "article": 139,
+     "clause": "1",
+     "article_title": "Nghỉ thai sản",
+     "intro": "",
+     "content": "1. Lao động nữ được nghỉ thai sản trước và sau khi sinh con là 06 tháng; trường hợp sinh con thứ hai, lao động nữ được nghỉ thai sản trước và sau khi sinh con là 07 tháng; thời gian nghỉ trước khi sinh không quá 02 tháng.\nTrường hợp lao động nữ sinh đôi trở lên thì tính từ con thứ hai trở đi, cứ mỗi con, người mẹ được nghỉ thêm 01 tháng.",
+     "text_effective_from": "2026-07-01",
+     "change_type": "amended",
+     "amended_by": [
+      "khoản 1 Điều 29 của Luật Dân số số 113/2025/QH15"
+     ],
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    },
+    {
+     "chunk_id": "d139-k4",
+     "citation": "Khoản 4 Điều 139",
+     "article": 139,
+     "clause": "4",
+     "article_title": "Nghỉ thai sản",
+     "intro": "",
+     "content": "4. Trước khi hết thời gian nghỉ thai sản theo quy định tại khoản 1 Điều này, lao động nữ có thể trở lại làm việc khi đã nghỉ ít nhất được 04 tháng nhưng người lao động phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh có thẩm quyền về việc đi làm sớm không có hại cho sức khỏe của người lao động. Trong trường hợp này, ngoài tiền lương của những ngày làm việc do người sử dụng lao động trả, lao động nữ vẫn tiếp tục được hưởng trợ cấp thai sản theo quy định của pháp luật về bảo hiểm xã hội.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": [],
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    }
+   ],
+   "rejected_citations": [],
+   "warnings": [],
+   "nearest": [],
+   "retrieval": [
+    {
+     "rank": 1,
+     "chunk_id": "d139-k1",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2026-07-01",
+     "change_type": "amended"
+    },
+    {
+     "rank": 2,
+     "chunk_id": "d139-k4",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    }
+   ],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000004",
+   "from_cache": false,
+   "cached_at": null
+  },
+  "old-wording": {
+   "question": "Sinh con thứ hai thì được nghỉ thai sản mấy tháng?",
+   "as_of": "2026-03-01",
+   "answer": "Khoản 1 Điều 139 đã được sửa đổi, nội dung hiện có chỉ áp dụng từ ngày 01/07/2026. Hệ thống chưa có nội dung áp dụng tại ngày 01/03/2026, nên không trả lời.",
+   "refused": true,
+   "refusal_reason": "version_unavailable",
+   "citations": [],
+   "rejected_citations": [],
+   "warnings": [],
+   "nearest": [],
+   "retrieval": [
+    {
+     "rank": 1,
+     "chunk_id": "d139-k1",
+     "score": 0.0,
+     "status": "refused_amended",
+     "text_effective_from": "2026-07-01",
+     "change_type": "amended"
+    },
+    {
+     "rank": 2,
+     "chunk_id": "d139-k4",
+     "score": 0.0,
+     "status": "kept",
+     "text_effective_from": "2021-01-01",
+     "change_type": null
+    }
+   ],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000005",
    "from_cache": false,
    "cached_at": null
   }
@@ -268,6 +458,75 @@
      "citation": "Khoản 2 Điều 129",
      "clause": "2",
      "content": "2. Người lao động làm mất dụng cụ, thiết bị, tài sản của người sử dụng lao động hoặc tài sản khác do người sử dụng lao động giao hoặc tiêu hao vật tư quá định mức cho phép thì phải bồi thường thiệt hại một phần hoặc toàn bộ theo thời giá thị trường hoặc nội quy lao động; trường hợp có hợp đồng trách nhiệm thì phải bồi thường theo hợp đồng trách nhiệm; trường hợp do thiên tai, hỏa hoạn, địch họa, dịch bệnh nguy hiểm, thảm họa, sự kiện xảy ra khách quan không thể lường trước được và không thể khắc phục được mặc dù đã áp dụng mọi biện pháp cần thiết và khả năng cho phép thì không phải bồi thường.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    }
+   ],
+   "source": {
+    "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+    "document_number": "45/2019/QH14",
+    "consolidated_number": "18/VBHN-VPQH",
+    "consolidated_date": "2026-02-12",
+    "effective_from": "2021-01-01",
+    "coverage_until": "2027-02-28",
+    "not_included": [
+     "Luật 52/2026/QH16"
+    ],
+    "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+   }
+  },
+  "139": {
+   "article": 139,
+   "heading": "Điều 139. Nghỉ thai sản",
+   "article_title": "Nghỉ thai sản",
+   "chapter": "X",
+   "chapter_title": "NHỮNG QUY ĐỊNH RIÊNG ĐỐI VỚI LAO ĐỘNG NỮ VÀ BẢO ĐẢM BÌNH ĐẲNG GIỚI",
+   "intro": "",
+   "clauses": [
+    {
+     "chunk_id": "d139-k1",
+     "citation": "Khoản 1 Điều 139",
+     "clause": "1",
+     "content": "1. Lao động nữ được nghỉ thai sản trước và sau khi sinh con là 06 tháng; trường hợp sinh con thứ hai, lao động nữ được nghỉ thai sản trước và sau khi sinh con là 07 tháng; thời gian nghỉ trước khi sinh không quá 02 tháng.\nTrường hợp lao động nữ sinh đôi trở lên thì tính từ con thứ hai trở đi, cứ mỗi con, người mẹ được nghỉ thêm 01 tháng.",
+     "text_effective_from": "2026-07-01",
+     "change_type": "amended",
+     "amended_by": [
+      "khoản 1 Điều 29 của Luật Dân số số 113/2025/QH15"
+     ]
+    },
+    {
+     "chunk_id": "d139-k2",
+     "citation": "Khoản 2 Điều 139",
+     "clause": "2",
+     "content": "2. Trong thời gian nghỉ thai sản, lao động nữ được hưởng chế độ thai sản theo quy định của pháp luật về bảo hiểm xã hội.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d139-k3",
+     "citation": "Khoản 3 Điều 139",
+     "clause": "3",
+     "content": "3. Hết thời gian nghỉ thai sản theo quy định tại khoản 1 Điều này, nếu có nhu cầu, lao động nữ có thể nghỉ thêm một thời gian không hưởng lương sau khi thỏa thuận với người sử dụng lao động.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d139-k4",
+     "citation": "Khoản 4 Điều 139",
+     "clause": "4",
+     "content": "4. Trước khi hết thời gian nghỉ thai sản theo quy định tại khoản 1 Điều này, lao động nữ có thể trở lại làm việc khi đã nghỉ ít nhất được 04 tháng nhưng người lao động phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh có thẩm quyền về việc đi làm sớm không có hại cho sức khỏe của người lao động. Trong trường hợp này, ngoài tiền lương của những ngày làm việc do người sử dụng lao động trả, lao động nữ vẫn tiếp tục được hưởng trợ cấp thai sản theo quy định của pháp luật về bảo hiểm xã hội.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d139-k5",
+     "citation": "Khoản 5 Điều 139",
+     "clause": "5",
+     "content": "5. Lao động nam khi vợ sinh con, người lao động nhận nuôi con nuôi dưới 06 tháng tuổi, lao động nữ mang thai hộ và người lao động là người mẹ nhờ mang thai hộ được nghỉ việc hưởng chế độ thai sản theo quy định của pháp luật về bảo hiểm xã hội.",
      "text_effective_from": "2021-01-01",
      "change_type": null,
      "amended_by": []

@@ -9,6 +9,8 @@ export interface Citation {
   intro: string;
   content: string;
   text_effective_from: string;
+  change_type: "added" | "amended" | null;
+  amended_by: string[];
   source_page: string;
 }
 
@@ -29,6 +31,7 @@ export interface Answer {
   citations: Citation[];
   nearest: Citation[];
   warnings: string[];
+  retrieval: { chunk_id: string; status: string }[];
   answer_id: string;
   config_version?: string | null;
   from_cache: boolean;

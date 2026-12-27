@@ -73,9 +73,10 @@ export default function App({ api, start, sample }: AppProps) {
   useEffect(() => {
     if (state.kind === "done" || state.kind === "failed") {
       result.current?.querySelector<HTMLElement>("[data-outcome]")?.focus({ preventScroll: true });
-      if (!start) result.current?.scrollIntoView({ block: "start" });
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      result.current?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
     }
-  }, [state, start]);
+  }, [state]);
 
   const submit = (q: string) => {
     setQuestion(q);
@@ -95,7 +96,7 @@ export default function App({ api, start, sample }: AppProps) {
         <p>Mỗi câu trả lời đi kèm nguyên văn điều khoản để bạn đối chiếu.</p>
       </header>
 
-      <main className="page">
+      <main className={state.kind === "done" ? "page has-answer" : "page"}>
         <div className="ask-area">
           <AskForm
             question={question}

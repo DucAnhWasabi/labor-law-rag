@@ -27,6 +27,8 @@ const byState: Record<string, Answer> = {
   "canh-bao": answers.warning,
   "tu-choi": answers.refusal,
   "khong-co-van-ban": answers.version,
+  "da-sua-doi": answers.amended,
+  "thieu-loi-van-cu": answers["old-wording"],
   "tu-bo-nho-dem": { ...answers.answer, from_cache: true, cached_at: "2026-12-28T02:15:00Z" },
 };
 
@@ -48,7 +50,7 @@ export function sampleApi(state: string): Api {
       articles[n]
         ? Promise.resolve(articles[n])
         : Promise.reject(
-            new ApiFailure("ARTICLE_NOT_FOUND", "Dữ liệu mẫu chỉ có Điều 99, 102, 129 và 168."),
+            new ApiFailure("ARTICLE_NOT_FOUND", "Dữ liệu mẫu chỉ có Điều 99, 102, 129, 139 và 168."),
           ),
     meta: () => Promise.resolve(data.meta as Meta),
     feedback: () => Promise.resolve(),

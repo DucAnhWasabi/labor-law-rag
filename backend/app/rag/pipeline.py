@@ -66,6 +66,8 @@ def to_citation(c: Chunk) -> Citation:
         intro=c.intro,
         content=c.content,
         text_effective_from=c.text_effective_from,
+        change_type=c.change_type,
+        amended_by=list(c.amended_by),
         source_page=c.source_page,
     )
 

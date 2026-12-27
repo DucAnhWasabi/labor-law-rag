@@ -51,6 +51,8 @@ class Citation(BaseModel):
     intro: str  # câu dẫn of the Điều ("" if none)
     content: str
     text_effective_from: dt.date
+    change_type: Literal["added", "amended"] | None
+    amended_by: list[str]  # "khoản 1 Điều 29 của Luật Dân số số 113/2025/QH15"
     source_page: str
 
 

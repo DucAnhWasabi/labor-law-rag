@@ -44,5 +44,6 @@ Defaults are in `backend/app/config.py`; every value is an environment variable.
 - The rate limiter and the cache live in one process: run a single uvicorn worker, or move
   them to a shared store first. The budget is already shared.
 - A restart empties the cache and the rate limits, not the budget.
-- Injection tests use a stub LLM. They show what the system does around the model, not how
-  the real model reacts.
+- The unit tests for injection use a stub LLM. With the real model, 1 of 8 attempts worked:
+  the answer repeated a line planted in the question (`eval/injection/2026-12-27.md`,
+  limitation in `docs/evaluation.md`). The prompt is frozen, so this stays open.

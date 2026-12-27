@@ -1,4 +1,5 @@
 import type { Citation } from "../api";
+import { vnDate } from "../format";
 import type { ArticleTarget } from "./ArticleDialog";
 
 interface Props {
@@ -26,6 +27,7 @@ export function LawText({ citations, onOpenArticle }: Props) {
               return (
                 // The button is the accessible way in; clicking the text is a shortcut
                 // that must not get in the way of selecting it.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                 <div
                   key={c.chunk_id}
                   className="clause"
@@ -34,6 +36,7 @@ export function LawText({ citations, onOpenArticle }: Props) {
                   }}
                 >
                   <LawParagraphs text={c.content} />
+                  <Effect clause={c} />
                   <button
                     type="button"
                     className="link"
@@ -56,6 +59,25 @@ export function LawText({ citations, onOpenArticle }: Props) {
 
 const byClause = (a: Citation, b: Citation) =>
   (a.clause ?? "").localeCompare(b.clause ?? "", "vi", { numeric: true });
+
+/** Since when this wording applies and, if it was changed, by which law. Per clause:
+ * the clauses of one Điều can have different dates. */
+export function Effect({
+  clause: c,
+}: {
+  clause: Pick<Citation, "text_effective_from" | "change_type" | "amended_by">;
+}) {
+  const from = `Áp dụng từ ${vnDate(c.text_effective_from)}`;
+  if (!c.change_type) return <p className="effect">{from}</p>;
+  return (
+    <p className="effect changed">
+      <strong>
+        {c.change_type === "amended" ? "Đã sửa đổi" : "Được bổ sung"}. {from}
+      </strong>
+      {c.amended_by.length > 0 && <>, theo {c.amended_by.join("; ")}</>}.
+    </p>
+  );
+}
 
 /** One paragraph per line of the source; "a)", "b)" lines are indented. */
 export function LawParagraphs({ text }: { text: string }) {

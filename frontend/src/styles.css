@@ -320,6 +320,7 @@ button {
 
 .outcome-main {
   display: grid;
+  align-self: start; /* its own height, not that of the law column */
   gap: 1rem;
   align-content: start;
   min-width: 0;
@@ -456,8 +457,17 @@ button {
   outline-offset: -3px;
 }
 
-.chapter,
 .effect {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  margin-top: 0.375rem;
+}
+
+.effect.changed {
+  color: var(--ink);
+}
+
+.chapter {
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -467,6 +477,10 @@ button {
   border-radius: 6px;
   margin: 0.75rem -0.75rem 0.25rem;
   padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.article-body .clause:not(.marked) + .clause:not(.marked) {
+  margin-top: 1rem;
 }
 
 .mark-label {
@@ -589,20 +603,37 @@ button {
 
   .outcome.with-law {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
   }
 
-  .with-law .outcome-law {
-    grid-column: 2;
-    grid-row: 1 / 3;
+  .with-law .fits {
+    position: sticky;
+    top: 1rem;
   }
 
-  .with-law .feedback {
-    align-self: start;
+  .feedback {
+    max-width: 42rem;
   }
 
   .outcome:not(.with-law) {
     max-width: 42rem;
+  }
+}
+
+/* One column: once there is an answer, the general notes go to the end of the page. They
+   hold nothing focusable, so the tab order still matches what is seen. */
+@media (max-width: 55.99rem) {
+  .has-answer {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .has-answer .ask-area {
+    display: contents;
+  }
+
+  .has-answer .notes {
+    order: 1;
+    margin-top: 1.5rem;
   }
 }
 
