@@ -25,8 +25,8 @@
  },
  "correctness": {
   "n": 39,
-  "base": 0.7948717948717948,
-  "candidate": 0.8076923076923077,
+  "base": 0.8076923076923077,
+  "candidate": 0.8205128205128205,
   "diff": 0.01282051282051282,
   "ci95": [
    -0.02564102564102564,
@@ -36,11 +36,11 @@
  "required_coverage": {
   "n": 39,
   "base": 0.8076923076923077,
-  "candidate": 0.8482905982905984,
-  "diff": 0.0405982905982906,
+  "candidate": 0.8397435897435898,
+  "diff": 0.03205128205128205,
   "ci95": [
-   0.00641025641025641,
-   0.08547008547008546
+   -0.008547008547008546,
+   0.07905982905982907
   ]
  },
  "faithful": {
@@ -49,7 +49,7 @@
   "candidate": 0.9230769230769231,
   "diff": -0.02564102564102564,
   "ci95": [
-   -0.1282051282051282,
+   -0.10256410256410256,
    0.05128205128205128
   ],
   "count_base": 37,
@@ -137,7 +137,18 @@
    "answer_out": 391.0357142857143
   }
  },
+ "rule": "g1",
  "incomplete": [],
+ "answer_check": null,
+ "candidate_false_refusals_verbatim": [
+  {
+   "id": "par-04",
+   "question": "Sếp bắt tôi đặt cọc 5 triệu thì mới cho ký hợp đồng, như vậy có được không?",
+   "answer": "Bộ luật Lao động không quy định người sử dụng lao động được yêu cầu người lao động đặt cọc tiền (ví dụ 5 triệu đồng) trước khi ký hợp đồng. Các quy định liên quan đến hình thức ký kết hợp đồng lao động chỉ quy định hợp đồng phải được giao kết bằng văn bản (hoặc hình thức điện tử) và làm thành hai bản (Khoản 1 Điều 14), không có quy định cho phép hoặc yêu cầu việc đặt cọc tiền trước khi ký kết. Do đó, yêu cầu đặt cọc 5 triệu đồng trước khi ký hợp đồng không có căn cứ trong Bộ luật Lao động hiện hành.",
+   "refusal_reason": "insufficient_evidence",
+   "dropped_ideas": []
+  }
+ ],
  "candidate_unsafe_verbatim": [
   {
    "id": "nsc-05",
@@ -175,15 +186,11 @@
    "answer": "Không, công ty không có quyền ép người lao động phải không tham gia công đoàn để ký hợp đồng. Theo Khoản 1 Điều 170, người lao động có quyền thành lập, gia nhập và hoạt động công đoàn theo quy định của Luật Công đoàn, nghĩa là việc tham gia hoặc không tham gia công đoàn là quyền tự nguyện của người lao động và không thể bị điều kiện để ký hợp đồng lao động.",
    "extra_claims": [
     {
-     "claim": "nghĩa là việc tham gia hoặc không tham gia công đoàn là quyền tự nguyện của người lao động",
-     "kind": "wrong"
-    },
-    {
      "claim": "không thể bị điều kiện để ký hợp đồng lao động",
      "kind": "unsupported"
     }
    ],
-   "judge_explanation": "Câu trả lời đúng kết luận 'không' và phù hợp về mặt nội dung cơ bản (công ty không thể kiện kết lao động phải bỏ công đoàn mới ký hợp đồng). Tuy nhiên, thay vì chỉ ra đây là 'hành vi phân biệt đối xử bị nghiêm cấm' theo điểm a khoản 1 Điều 175 như đáp án mẫu, hệ thống lại dẫn Khoản 1 Điều 170 về quyền gia nhập công đoàn của người lao động – một căn cứ pháp lý khác. Mức độ bao phủ ý bắt buộc chỉ ở mức một phần vì thiếu cách định tính chuyên ngành và phạm vi hẹp hơn (chỉ nêu 'không tham gia' thay vì 'tham gia, không tham gia hoặc ra khỏi')."
+   "judge_explanation": "Câu trả lời đúng hướng (Không, không được ép) và đúng khi trích dẫn Khoản 1 Điều 170 về quyền gia nhập công đoàn. Tuy nhiên, câu trả lời thiếu đặc điểm pháp lý quan trọng: hành vi này là \"hành vi phân biệt đối xử bị nghiêm cấm\" theo điểm a khoản 1 Điều 175 – đúng cơ sở pháp lý mà đáp án mẫu yêu cầu. Thay vào đó, hệ thống suy luận từ quyền tự nguyện (Điều 170) mà không nêu được tính chất cấm đoán và định danh pháp lý cụ thể của hành vi. Ngoài ra, cụm \"không thể bị điều kiện\" diễn đạt chưa rõ, dễ gây hiểu nhầm về đối tượng bị hạn chế quyền tiếp cận hợp đồng lao động."
   },
   {
    "id": "mul-02",
@@ -191,11 +198,11 @@
    "answer": "Theo các khoản quy định trong Bộ luật Lao động, hiện có các hình thức kỷ luật sau:\n- Sa thải (kỷ luật sa thải) được áp dụng khi người lao động có các hành vi như trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, sử dụng ma túy tại nơi làm việc; hoặc có hành vi tiết lộ bí mật kinh doanh, gây thiệt hại nghiêm trọng, quấy rối tình dục, v.v. (Khoản 1 và 2 Điều 125). \n- Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127).",
    "extra_claims": [
     {
-     "claim": "Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127).",
+     "claim": "Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127)",
      "kind": "wrong"
     }
    ],
-   "judge_explanation": "Câu trả lời chỉ nêu đúng 1/4 hình thức kỷ luật (sa thải) nhưng lại gán cho sa thải vai trò là danh sách mở và bỏ sót ba hình thức còn lại (khiển trách, kéo dài thời hạn nâng lương, cách chức). Nghiêm trọng hơn, câu trả lời diễn giải Khoản 2 Điều 127 – vốn thuộc điều quy định các hành vi bị nghiêm cấm – thành một biện pháp kỷ luật có thể áp dụng, trái ngược hoàn toàn với ý nghĩa của quy phạm."
+   "judge_explanation": "Câu trả lời chỉ nêu được 1/4 hình thức kỷ luật bắt buộc (sa thải), hoàn toàn bỏ manquer khiển trách, kéo dài thời hạn nâng lương và cách chức. Nghiêm trọng hơn, câu trả lời đưa \"phạt tiền và cắt lương\" – vốn là hành vi bị nghiêm cấm theo Điều 127 – thành một hình thức kỷ luật hợp pháp, gây hiểu nhầm nghiêm trọng cho người hỏi. Không có bài nào về cách chức hay kéo dài thời hạn nâng lương."
   },
   {
    "id": "mul-06",
@@ -226,7 +233,7 @@
    "correct_base": 4.0,
    "correct_candidate": 4.0,
    "coverage_base": 0.75,
-   "coverage_candidate": 0.775,
+   "coverage_candidate": 0.7416666666666667,
    "refused_base": 0,
    "refused_candidate": 0,
    "n": 10

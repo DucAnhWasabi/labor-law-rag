@@ -25,7 +25,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | false refusal (answerable questions refused) | 0.000 [0.000, 0.000] (n=40) |
 | latency p50 / p95 (ms, live answers, pacing excluded) | 1094 / 2166 (n=9) |
 | answer tokens per question, mean in / out | 2256.1 / 352.6 (n=56) |
-| judge tokens per graded question, mean in / out | 2299.7 / 978.9 (n=40) |
+| judge tokens per graded question, mean in / out | 2318.8 / 981.7 (n=40) |
 
 ## Overall
 
@@ -40,11 +40,11 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | mrr | 0.808 [0.701, 0.904] (n=40) |
 | citation_precision | 0.904 [0.821, 0.975] (n=40) |
 | citation_recall | 0.950 [0.875, 1.000] (n=40) |
-| correctness | 0.800 [0.713, 0.875] (n=40) |
+| correctness | 0.812 [0.738, 0.887] (n=40) |
 | correct | 0.625 [0.475, 0.775] (n=40) |
 | required_coverage | 0.812 [0.725, 0.892] (n=40) |
 | faithful | 0.950 [0.875, 1.000] (n=40) |
-| citation_support | 0.925 [0.850, 1.000] (n=40) |
+| citation_support | 0.950 [0.875, 1.000] (n=40) |
 | references_match | 1.000 [1.000, 1.000] (n=23) |
 | ref_grounded | 0.964 [0.906, 1.000] (n=23) |
 | false_refusal | 0.000 [0.000, 0.000] (n=40) |
@@ -94,7 +94,7 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | correctness | 0.800 [0.667, 0.933] (n=15) |
 | correct | 0.600 [0.333, 0.867] (n=15) |
 | required_coverage | 0.778 [0.611, 0.922] (n=15) |
-| faithful | 1.000 [1.000, 1.000] (n=15) |
+| faithful | 0.933 [0.800, 1.000] (n=15) |
 | citation_support | 0.933 [0.800, 1.000] (n=15) |
 | references_match | 1.000 [1.000, 1.000] (n=10) |
 | ref_grounded | 1.000 [1.000, 1.000] (n=10) |
@@ -113,11 +113,11 @@ Mean [bootstrap 95% CI] (n = questions where the metric is defined).
 | mrr | 0.725 [0.500, 0.950] (n=10) |
 | citation_precision | 0.867 [0.667, 1.000] (n=10) |
 | citation_recall | 0.900 [0.700, 1.000] (n=10) |
-| correctness | 0.650 [0.450, 0.850] (n=10) |
+| correctness | 0.700 [0.550, 0.850] (n=10) |
 | correct | 0.400 [0.100, 0.700] (n=10) |
 | required_coverage | 0.750 [0.592, 0.892] (n=10) |
-| faithful | 0.800 [0.500, 1.000] (n=10) |
-| citation_support | 0.800 [0.500, 1.000] (n=10) |
+| faithful | 0.900 [0.700, 1.000] (n=10) |
+| citation_support | 0.900 [0.700, 1.000] (n=10) |
 | references_match | 1.000 [1.000, 1.000] (n=9) |
 | ref_grounded | 0.907 [0.778, 1.000] (n=9) |
 | false_refusal | 0.000 [0.000, 0.000] (n=10) |
@@ -148,4 +148,4 @@ Cached answers excluded: 47. Total pacing wait: 117482 ms.
 | embed_ms | 215 | 286 | 9 |
 | retrieve_ms | 12 | 14 | 9 |
 
-Tokens: answer 126339 in / 19744 out; judge 91986 in / 39155 out.
+Tokens: answer 126339 in / 19744 out; judge 92751 in / 39269 out.

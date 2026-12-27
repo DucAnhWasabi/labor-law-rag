@@ -15,7 +15,9 @@ Evaluation suite (ADR 0008): `eval/datasets/qa_v1.jsonl`, 96 questions verified 
 `report.md`, failure analysis in `failures.md`, human vs judge in `human/agreement.md`).
 Measurement v2 (ADR 0011): `eval/datasets/qa_v2.jsonl` (default dataset) adds required /
 optional points, drafted and verified by the assistant at the user's request (no human
-review); judge v2 grades each required point. The test split has not been run.
+review); judge v2 grades each required point.
+Judge v3 (ADR 0016) is frozen to the end of the project. Generation experiments are done:
+G1 and G3 were not accepted, so /ask keeps the G0 prompt (`docs/experiments.md`). The test split has not been run.
 
 ## Stack
 

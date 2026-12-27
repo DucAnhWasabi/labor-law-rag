@@ -31,8 +31,8 @@
   "judge_requests_per_minute": "1"
  },
  "system_prompt_sha256": "602e43c695b164ebf012f7c9c3b765f193131d46f22cf87d0a84b541e980c93c",
- "judge_prompt_sha256": "12bf270719ac0e91986f33b2d4c1262d4041cdeb9bc9c1d22caa03992b6709ee",
- "judge_version": 2,
+ "judge_prompt_sha256": "6a44677a60a6c1ef22048a5d8ea239a0ca051996f37c2c28bc63c59c02dd6156",
+ "judge_version": 3,
  "judge_family_check": "answer=openai/gpt-oss-120b (openai) judge=qwen/qwen3.8-27b (qwen)",
  "resumes": [],
  "dataset_updates": [
@@ -71,6 +71,59 @@
     "mul-13"
    ],
    "not_graded_yet": []
+  }
+ ],
+ "judge_updates": [
+  {
+   "at": "2026-12-26T06:05:32+00:00",
+   "from_version": 2,
+   "to_version": 3,
+   "from_sha256": "12bf270719ac0e91986f33b2d4c1262d4041cdeb9bc9c1d22caa03992b6709ee",
+   "to_sha256": "6a44677a60a6c1ef22048a5d8ea239a0ca051996f37c2c28bc63c59c02dd6156",
+   "rejudged": [
+    "dir-01",
+    "dir-09",
+    "dir-29",
+    "mul-01",
+    "mul-02",
+    "mul-04",
+    "mul-05",
+    "mul-14",
+    "mul-16",
+    "par-10",
+    "par-11",
+    "par-12",
+    "par-17",
+    "par-24",
+    "par-25"
+   ],
+   "kept_fully_correct": [
+    "dir-04",
+    "dir-05",
+    "dir-07",
+    "dir-10",
+    "dir-12",
+    "dir-14",
+    "dir-16",
+    "dir-17",
+    "dir-20",
+    "dir-24",
+    "dir-26",
+    "dir-28",
+    "mul-06",
+    "mul-13",
+    "mul-15",
+    "mul-18",
+    "par-01",
+    "par-02",
+    "par-03",
+    "par-04",
+    "par-16",
+    "par-19",
+    "par-21",
+    "par-23",
+    "par-26"
+   ]
   }
  ]
 }

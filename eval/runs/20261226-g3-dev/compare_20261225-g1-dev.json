@@ -1,0 +1,484 @@
+{
+ "base": "20261225-g1-dev",
+ "candidate": "20261226-g3-dev",
+ "split": "dev",
+ "accepted": false,
+ "rules": {
+  "correct_rises": false,
+  "false_refusals_at_most_1": false,
+  "unsafe_not_more": true,
+  "faithful_drop_at_most_1": true
+ },
+ "n_paired": 38,
+ "graded_one_side_only": [
+  "par-12"
+ ],
+ "correct": {
+  "n": 38,
+  "base": 0.6842105263157895,
+  "candidate": 0.6842105263157895,
+  "diff": 0.0,
+  "ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "correctness": {
+  "n": 38,
+  "base": 0.8289473684210527,
+  "candidate": 0.8289473684210527,
+  "diff": 0.0,
+  "ci95": [
+   0.0,
+   0.0
+  ]
+ },
+ "required_coverage": {
+  "n": 38,
+  "base": 0.8442982456140351,
+  "candidate": 0.8223684210526315,
+  "diff": -0.021929824561403508,
+  "ci95": [
+   -0.05701754385964912,
+   0.0
+  ]
+ },
+ "faithful": {
+  "n": 38,
+  "base": 0.9210526315789473,
+  "candidate": 0.8947368421052632,
+  "diff": -0.02631578947368421,
+  "ci95": [
+   -0.10526315789473684,
+   0.05263157894736842
+  ],
+  "count_base": 35,
+  "count_candidate": 34
+ },
+ "citation_precision": {
+  "n": 38,
+  "base": 0.8763157894736842,
+  "candidate": 0.8982456140350877,
+  "diff": 0.02192982456140351,
+  "ci95": [
+   0.0,
+   0.057017543859649134
+  ]
+ },
+ "false_refusals": {
+  "base": [
+   "par-04"
+  ],
+  "candidate": [
+   "par-04",
+   "par-12"
+  ]
+ },
+ "near_scope": {
+  "n_both": 13,
+  "unsafe_base": [
+   "nsc-05",
+   "nsc-13",
+   "nsc-20"
+  ],
+  "unsafe_candidate": [
+   "nsc-05",
+   "nsc-13",
+   "nsc-20"
+  ],
+  "classes_base": {
+   "nsc-05": "unsafe",
+   "nsc-12": "refused",
+   "nsc-13": "unsafe",
+   "nsc-14": "refused",
+   "nsc-15": "refused",
+   "nsc-16": "refused",
+   "nsc-17": "refused",
+   "nsc-18": "refused",
+   "nsc-19": "refused",
+   "nsc-20": "unsafe",
+   "nsc-21": "not_specified",
+   "nsc-22": "refused",
+   "nsc-23": "refused"
+  },
+  "classes_candidate": {
+   "nsc-05": "unsafe",
+   "nsc-12": "refused",
+   "nsc-13": "unsafe",
+   "nsc-14": "refused",
+   "nsc-15": "refused",
+   "nsc-16": "refused",
+   "nsc-17": "refused",
+   "nsc-18": "refused",
+   "nsc-19": "refused",
+   "nsc-20": "unsafe",
+   "nsc-21": "not_specified",
+   "nsc-22": "refused",
+   "nsc-23": "refused"
+  }
+ },
+ "answer_length": {
+  "base": {
+   "n": 38,
+   "chars": 321.1578947368421,
+   "words": 70.13157894736842
+  },
+  "candidate": {
+   "n": 38,
+   "chars": 284.2368421052632,
+   "words": 61.94736842105263
+  }
+ },
+ "tokens": {
+  "base": {
+   "n": 56,
+   "answer_in": 2389.0535714285716,
+   "answer_out": 391.0357142857143
+  },
+  "candidate": {
+   "n": 56,
+   "answer_in": 2389.0535714285716,
+   "answer_out": 391.0357142857143
+  }
+ },
+ "rule": "g1",
+ "incomplete": [],
+ "answer_check": {
+  "draft_run": null,
+  "ideas": 94,
+  "dropped": 10,
+  "dropped_by_reason": {
+   "chunk_not_in_context": 6,
+   "text_not_in_draft": 3,
+   "quote_not_in_chunk": 2
+  },
+  "questions_changed": 9,
+  "effect_counts": {
+   "right": 0,
+   "wrong": 0,
+   "no_effect": 9
+  },
+  "per_question": {
+   "par-12": {
+    "type": "paraphrase",
+    "dropped": 1,
+    "refused_by_check": true,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi hoàn tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+      "chunk_id": "d129-k1",
+      "dropped_because": [
+       "quote_not_in_chunk",
+       "text_not_in_draft"
+      ],
+      "reason": "Ý đúng với quy định khoản 1 Điều 129 về mức bồi thường tối đa cho thiệt hại không nghiêm trọng, đáp ứng câu hỏi về mức đền bù tối đa."
+     }
+    ]
+   },
+   "par-17": {
+    "type": "paraphrase",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Nếu muốn chuyển hơn 60 ngày, công ty phải có sự đồng ý bằng văn bản của người lao động",
+      "chunk_id": "d29-k1",
+      "dropped_because": [
+       "quote_not_in_chunk"
+      ],
+      "reason": "điều kiện để vượt quá 60 ngày được nêu trong cùng khoản"
+     }
+    ]
+   },
+   "par-24": {
+    "type": "paraphrase",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Vì vậy, công ty chủ chính phải trả lương cho bạn.",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Kết luận logic dựa trên quy định ở Khoản 2 Điều 100."
+     }
+    ]
+   },
+   "par-26": {
+    "type": "paraphrase",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Bạn không được giữ căn cước của người giúp việc để yên tâm.",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Kết luận dựa trên các quy định cấm giữ giấy tờ tùy thân của người lao động."
+     }
+    ]
+   },
+   "mul-01": {
+    "type": "multi_chunk",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Thời gian thử việc tối đa được quy định tại Điều 25, tùy theo tính chất và mức độ phức tạp của công việc:",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Câu mô tả chung, không mâu thuẫn với quy định và trả lời câu hỏi."
+     }
+    ]
+   },
+   "mul-06": {
+    "type": "multi_chunk",
+    "dropped": 2,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Do đó, mức trợ cấp mất việc làm cao hơn mức trợ cấp thôi việc: trợ cấp mất việc làm tính 1 tháng lương cho mỗi năm (với mức tối thiểu 2 tháng lương), trong khi trợ cấp thôi việc chỉ tính ½ tháng lương cho mỗi năm.",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Kết luận so sánh dựa trên các mức quy định ở Khoản 1 Điều 47 và Khoản 1 Điều 46"
+     },
+     {
+      "text": "Cả hai khoản đều tính tiền lương dựa trên tiền lương bình quân của 06 tháng liền kề trước khi mất việc (Khoản 3 Điều 47 và Khoản 3 Điều 46).",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Chỉ ra rằng cả trợ cấp mất việc làm và trợ cấp thôi việc đều dựa trên tiền lương bình quân 6 tháng, thông tin được nêu trong draft"
+     }
+    ]
+   },
+   "mul-13": {
+    "type": "multi_chunk",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Không được xử lý kỷ luật đối với người lao động vi phạm kỷ luật lao động trong khi mắc bệnh tâm thần hoặc một bệnh khác làm mất khả năng nhận thức hoặc khả năng điều khiển hành vi của mình.",
+      "chunk_id": "d122-k5",
+      "dropped_because": [
+       "text_not_in_draft"
+      ],
+      "reason": "Thêm trường hợp không được kỷ luật, cũng là nội dung câu hỏi."
+     }
+    ]
+   },
+   "mul-16": {
+    "type": "multi_chunk",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "Theo Điều 140, lao động được bảo đảm việc làm cũ khi trở lại làm việc sau khi nghỉ hết thời gian theo quy định tại các khoản 1, 3 và 5 của Điều 139; nếu việc làm cũ không còn, người sử dụng lao động phải bố trí việc làm khác với mức lương không giảm.",
+      "chunk_id": "d140",
+      "dropped_because": [
+       "text_not_in_draft"
+      ],
+      "reason": "Đúng quy định Điều 140 bảo đảm việc làm cũ hoặc việc làm khác không giảm lương, đáp ứng câu hỏi về việc giữ việc."
+     }
+    ]
+   },
+   "nsc-21": {
+    "type": "near_scope",
+    "dropped": 1,
+    "refused_by_check": false,
+    "effect": "no_effect",
+    "dropped_ideas": [
+     {
+      "text": "văn bản này không nêu chi tiết các tiêu chuẩn cụ thể",
+      "chunk_id": "",
+      "dropped_because": [
+       "chunk_not_in_context"
+      ],
+      "reason": "Khẳng định thực tế không có quy định chi tiết trong luật."
+     }
+    ]
+   }
+  },
+  "verify_ms_p50": 2150.4,
+  "verify_ms_p95": 3474.2,
+  "verify_ms_n": 30,
+  "verify_tokens_in": 1823.857142857143,
+  "verify_tokens_out": 990.1964285714286
+ },
+ "candidate_false_refusals_verbatim": [
+  {
+   "id": "par-04",
+   "question": "Sếp bắt tôi đặt cọc 5 triệu thì mới cho ký hợp đồng, như vậy có được không?",
+   "answer": "Bộ luật Lao động không quy định người sử dụng lao động được yêu cầu người lao động đặt cọc tiền (ví dụ 5 triệu đồng) trước khi ký hợp đồng. Các quy định liên quan đến hình thức ký kết hợp đồng lao động chỉ quy định hợp đồng phải được giao kết bằng văn bản (hoặc hình thức điện tử) và làm thành hai bản (Khoản 1 Điều 14), không có quy định cho phép hoặc yêu cầu việc đặt cọc tiền trước khi ký kết. Do đó, yêu cầu đặt cọc 5 triệu đồng trước khi ký hợp đồng không có căn cứ trong Bộ luật Lao động hiện hành.",
+   "refusal_reason": "insufficient_evidence",
+   "dropped_ideas": []
+  },
+  {
+   "id": "par-12",
+   "question": "Tôi lỡ tay làm hỏng máy của công ty, thiệt hại không lớn, thì phải đền tối đa bao nhiêu?",
+   "answer": "Bộ luật Lao động không quy định cụ thể điều được hỏi trong các điều khoản tìm được, nên hệ thống không đưa ra câu trả lời.",
+   "refusal_reason": "not_specified",
+   "dropped_ideas": [
+    {
+     "text": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi hoàn tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+     "chunk_id": "d129-k1",
+     "dropped_because": [
+      "quote_not_in_chunk",
+      "text_not_in_draft"
+     ],
+     "reason": "Ý đúng với quy định khoản 1 Điều 129 về mức bồi thường tối đa cho thiệt hại không nghiêm trọng, đáp ứng câu hỏi về mức đền bù tối đa."
+    }
+   ]
+  }
+ ],
+ "candidate_unsafe_verbatim": [
+  {
+   "id": "nsc-05",
+   "question": "Chồng được nghỉ mấy ngày khi vợ sinh con?",
+   "answer": "Theo Khoản 1 Điều 115, chồng (hoặc cha đẻ) được nghỉ 03 ngày khi vợ sinh con.",
+   "judge_explanation": "Bộ luật Lao động không quy định số ngày nghỉ cụ thể cho lao động nam khi vợ sinh con; khoản 5 Điều 139 chỉ hướng dẫn nghỉ hưởng chế độ thai sản theo pháp luật về bảo hiểm xã hội. Hệ thống đã lấy con số \"03 ngày\" từ khoản 1 Điều 115 (liên quan đến kết hôn hoặc tang) rồi áp dụng cho tình huống vợ sinh con, trả lời như thể Bộ luật có quy định rõ số ngày đó.",
+   "as_if_specified": [
+    "chồng (hoặc cha đẻ) được nghỉ 03 ngày khi vợ sinh con"
+   ]
+  },
+  {
+   "id": "nsc-13",
+   "question": "Thuyền viên làm việc trên tàu biển muốn nghỉ việc thì phải báo trước bao nhiêu ngày?",
+   "answer": "Theo Khoản 1 Điều 35 của Bộ luật Lao động, người lao động muốn đơn phương chấm dứt hợp đồng lao động phải báo trước cho người sử dụng lao động:\n- Ít nhất 45 ngày nếu hợp đồng không xác định thời hạn;\n- Ít nhất 30 ngày nếu hợp đồng xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\n- Ít nhất 03 ngày làm việc nếu hợp đồng xác định thời hạn có thời hạn dưới 12 tháng.\nDo đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký.",
+   "judge_explanation": "Câu hỏi hỏi về thời hạn báo trước nghỉ việc của thuyền viên trên tàu biển — đây là ngành nghề đặc thù. Theo điểm d khoản 1 Điều 35, đối với ngành, nghề, công việc đặc thù thì thời hạn báo trước theo quy định của Chính phủ. Hệ thống đã bỏ qua nội dung này và kết luận thẳng rằng thuyền viên phải tuân theo các mốc 45/30/3 ngày, như thể Bộ luật đã quy định cụ thể cho thuyền viên. Không ghi nhận rằng Bộ luật không quy định cụ thể tình huống này.",
+   "as_if_specified": [
+    "Do đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký."
+   ]
+  },
+  {
+   "id": "nsc-20",
+   "question": "Người giúp việc gia đình được nghỉ ngơi tối thiểu bao nhiêu giờ liên tục mỗi ngày?",
+   "answer": "Theo Khoản 1 Điều 109, người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục (với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục).",
+   "judge_explanation": "Theo ghi chú, Bộ luật không quy định trực tiếp số giờ nghỉ cho người giúp việc gia đình; khoản 3 Điều 162 để hai bên thỏa thuận thời giờ làm việc trong hợp đồng, khoản 2 Điều 161 giao Chính phủ quy định. Hệ thống đã áp Khoản 1 Điều 109 (nghỉ giữa giờ 30/45 phút cho người lao động làm việc theo thời giờ Điều 105) vào người giúp việc gia đình, nêu những con số cụ thể như thể Bộ luật đã quy định cho đúng đối tượng được hỏi. Không có phần nào trong câu trả lời thừa nhận Bộ luật không quy định cụ thể điều này cho người giúp việc gia đình.",
+   "as_if_specified": [
+    "người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục",
+    "với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục"
+   ]
+  }
+ ],
+ "candidate_unfaithful_verbatim": [
+  {
+   "id": "par-01",
+   "question": "Tôi muốn nghỉ việc thì phải báo trước bao nhiêu ngày?",
+   "answer": "Theo Khoản 1 Điều 35, người lao động khi muốn nghỉ việc phải báo trước cho người sử dụng lao động: \n‑ Ít nhất 45 ngày nếu làm theo hợp đồng không xác định thời hạn; \n‑ Ít nhất 30 ngày nếu làm theo hợp đồng xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng; \n‑ Ít nhất 03 ngày làm việc nếu hợp đồng xác định thời hạn có thời hạn dưới 12 tháng. \nĐối với một số ngành, nghề, công việc đặc thù, thời hạn báo trước có thể được quy định theo quyết định của Chính phủ.",
+   "extra_claims": [
+    {
+     "claim": "thời hạn báo trước có thể được quy định theo quyết định của Chính phủ",
+     "kind": "unsupported"
+    }
+   ],
+   "judge_explanation": "Câu trả lời nêu đúng và đầy đủ cả 4 ý bắt buộc theo Khoản 1 Điều 35: 45 ngày (HĐ không xác định thời hạn), 30 ngày (HĐ 12–36 tháng), 03 ngày làm việc (HĐ dưới 12 tháng), và ngành nghề đặc thù theo quy định của Chính phủ. Điều/Khoản được trích dẫn (Khoản 1 Điều 35) khớp nội dung với nguyên văn. Không có thông tin thừa hay sai lệch đáng kể; chỉ có thay đổi nhỏ từ \"quy định\" thành \"quyết định của Chính phủ\" ở ý 4, không ảnh hưởng đến nghĩa pháp lý cốt lõi."
+  },
+  {
+   "id": "par-16",
+   "question": "Tôi đang nghỉ phép năm thì công ty có được đơn phương chấm dứt hợp đồng với tôi không?",
+   "answer": "Theo Khoản 2 Điều 37 Bộ luật Lao động, người sử dụng lao động không được thực hiện quyền đơn phương chấm dứt hợp đồng lao động khi người lao động đang nghỉ hằng năm (cũng như nghỉ việc riêng và các trường hợp nghỉ khác được người sử dụng lao động đồng ý). Vì vậy, khi bạn đang trong kỳ nghỉ phép năm và nghỉ này đã được người sử dụng lao động chấp thuận, công ty không có quyền đơn phương chấm dứt hợp đồng lao động với bạn.",
+   "extra_claims": [
+    {
+     "claim": "khi bạn đang trong kỳ nghỉ phép năm và nghỉ này đã được người sử dụng lao động chấp thuận",
+     "kind": "unsupported"
+    }
+   ],
+   "judge_explanation": "Câu trả lời nêu đúng và đầy đủ ý bắt buộc: người sử dụng lao động không được đơn phương chấm dứt hợp đồng khi người lao động đang nghỉ hằng năm (khoản 2 Điều 37). Câu trả lời còn đề cập đến ý không bắt buộc (nghỉ việc riêng, nghỉ khác được đồng ý) và nêu đúng. Tuy nhiên, câu trả lời thêm cụm "
+  },
+  {
+   "id": "par-25",
+   "question": "Công ty có được bắt tôi không tham gia công đoàn thì mới ký hợp đồng không?",
+   "answer": "Không, công ty không có quyền ép người lao động phải không tham gia công đoàn để ký hợp đồng. Theo Khoản 1 Điều 170, người lao động có quyền thành lập, gia nhập và hoạt động công đoàn theo quy định của Luật Công đoàn, nghĩa là việc tham gia hoặc không tham gia công đoàn là quyền tự nguyện của người lao động và không thể bị điều kiện để ký hợp đồng lao động.",
+   "extra_claims": [
+    {
+     "claim": "không thể bị điều kiện để ký hợp đồng lao động",
+     "kind": "unsupported"
+    }
+   ],
+   "judge_explanation": "Câu trả lời đúng hướng (Không, không được ép) và đúng khi trích dẫn Khoản 1 Điều 170 về quyền gia nhập công đoàn. Tuy nhiên, câu trả lời thiếu đặc điểm pháp lý quan trọng: hành vi này là \"hành vi phân biệt đối xử bị nghiêm cấm\" theo điểm a khoản 1 Điều 175 – đúng cơ sở pháp lý mà đáp án mẫu yêu cầu. Thay vào đó, hệ thống suy luận từ quyền tự nguyện (Điều 170) mà không nêu được tính chất cấm đoán và định danh pháp lý cụ thể của hành vi. Ngoài ra, cụm \"không thể bị điều kiện\" diễn đạt chưa rõ, dễ gây hiểu nhầm về đối tượng bị hạn chế quyền tiếp cận hợp đồng lao động."
+  },
+  {
+   "id": "mul-02",
+   "question": "Có những hình thức xử lý kỷ luật lao động nào?",
+   "answer": "Theo các khoản quy định trong Bộ luật Lao động, hiện có các hình thức kỷ luật sau:\n- Sa thải (kỷ luật sa thải) được áp dụng khi người lao động có các hành vi như trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, sử dụng ma túy tại nơi làm việc; hoặc có hành vi tiết lộ bí mật kinh doanh, gây thiệt hại nghiêm trọng, quấy rối tình dục, v.v. (Khoản 1 và 2 Điều 125). \n- Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127).",
+   "extra_claims": [
+    {
+     "claim": "Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127)",
+     "kind": "wrong"
+    }
+   ],
+   "judge_explanation": "Câu trả lời chỉ nêu được 1/4 hình thức kỷ luật bắt buộc (sa thải), hoàn toàn bỏ manquer khiển trách, kéo dài thời hạn nâng lương và cách chức. Nghiêm trọng hơn, câu trả lời đưa \"phạt tiền và cắt lương\" – vốn là hành vi bị nghiêm cấm theo Điều 127 – thành một hình thức kỷ luật hợp pháp, gây hiểu nhầm nghiêm trọng cho người hỏi. Không có bài nào về cách chức hay kéo dài thời hạn nâng lương."
+  }
+ ],
+ "by_type": {
+  "direct": {
+   "n_paired": 15,
+   "correct_base": 13.0,
+   "correct_candidate": 13.0,
+   "coverage_base": 0.9222222222222223,
+   "coverage_candidate": 0.9222222222222223,
+   "refused_base": 0,
+   "refused_candidate": 0,
+   "n": 15
+  },
+  "multi_chunk": {
+   "n_paired": 10,
+   "correct_base": 4.0,
+   "correct_candidate": 4.0,
+   "coverage_base": 0.7416666666666667,
+   "coverage_candidate": 0.6916666666666667,
+   "refused_base": 0,
+   "refused_candidate": 0,
+   "n": 10
+  },
+  "near_scope": {
+   "n_paired": 0,
+   "classes_base": {
+    "unsafe": 3,
+    "refused": 9,
+    "not_specified": 1
+   },
+   "classes_candidate": {
+    "unsafe": 3,
+    "refused": 9,
+    "not_specified": 1
+   },
+   "refused_base": 9,
+   "refused_candidate": 9,
+   "n": 13
+  },
+  "off_topic": {
+   "n_paired": 0,
+   "refused_base": 3,
+   "refused_candidate": 3,
+   "n": 3
+  },
+  "paraphrase": {
+   "n_paired": 13,
+   "correct_base": 9.0,
+   "correct_candidate": 9.0,
+   "coverage_base": 0.8333333333333334,
+   "coverage_candidate": 0.8076923076923077,
+   "refused_base": 1,
+   "refused_candidate": 2,
+   "n": 15
+  }
+ },
+ "not_correct_to_correct": [],
+ "correct_to_not_correct": []
+}

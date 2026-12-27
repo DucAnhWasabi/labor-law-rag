@@ -174,7 +174,7 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
 ## 4. G1: answer prompt that asks for every condition, limit, exception, procedure and consequence (ADR 0015)
 
 - **Script:** `python -m app.evaluation.compare_gen --base 20261225-g0-dev-v3 --candidate 20261225-g1-dev`
-- **Report:** `eval/runs/20261225-g1-dev/compare_20261225-g0-dev-v3.md`
+- **Report:** `eval/runs/20261225-g1-dev/compare_20261225-g0-dev-v3.judge-v2.md`. The numbers in this section are under judge v2. Section 7 gives them under judge v3; the file without `.judge-v2` is the v3 report.
 - **Setup:**
   - Only the answer prompt changes (`ANSWER_PROMPT=g1`). Retrieval is R0, and every other setting is as in G0.
   - Both runs are on qa_v3 dev, as it stands after the second points review.
@@ -254,8 +254,85 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
 - par-11 and mul-13 (dev) each moved one point from required to optional.
 - mul-17 (test) moved two points from required to optional.
 
+## 7. Judge v3, frozen (ADR 0016)
+
+- **Change:** judge v3 adds one general rule to the v2 prompt. A condition the question already states need not be repeated by the answer. Nothing else changes.
+- **Script:** `python -m app.evaluation.rejudge --run-id RUN --judge-upgrade`, on 20261225-g0-dev-v3 and 20261225-g1-dev.
+- **What was graded again:** v3 only loosens, so only answers that were not fully correct under v2 were graded again. Fully correct answers keep their v2 verdict. Each `config.json` records the lists under `judge_updates`, and the v2 verdicts stay in `results.jsonl`.
+
+| run | graded again | kept (fully correct under v2) | correctness changed |
+|---|---|---|---|
+| G0 | 15 | 25 | mul-02: incorrect -> partial |
+| G1 | 13 | 26 | par-25: incorrect -> partial |
+
+- **No answer became fully correct.**
+- **Faithful moved in both directions:** G0 mul-02 became faithful; G0 par-25 became not faithful. A rule that only loosens cannot explain the second change. It is the judge's run-to-run variation.
+- **G3 was graded by v3 directly.**
+- **The judge is frozen from here to the end of the project.**
+
+G1 against G0, both under judge v3 (`eval/runs/20261225-g1-dev/compare_20261225-g0-dev-v3.md`):
+
+| rule | holds |
+|---|---|
+| 1. fully correct rises (paired, n=39) | yes: 0.615 -> 0.667, +0.051 [+0.000, +0.128] |
+| 2. at most 1 false refusal | yes: 1 (par-04) |
+| 3. unsafe not more | **no: 2 -> 3** |
+| 4. faithful drops by at most 1 | yes: 37 -> 36 |
+
+G1 is still not accepted.
+
+## 8. G3: G1 prompt plus an answer check (ADR 0016)
+
+- **Script:** `python -m app.evaluation.compare_gen --base 20261225-g0-dev-v3 --candidate 20261226-g3-dev --rule g3 --draft 20261225-g1-dev`
+- **Report:** `eval/runs/20261226-g3-dev/compare_20261225-g0-dev-v3.md`. G3 against G1, for information: `compare_20261225-g1-dev.md` in the same directory.
+- **Setup:** G3 does not write a new answer.
+  - It takes the G1 draft from the cache and makes one more LLM call, with the same model (gpt-oss-120b, which is not the judge model).
+  - That call splits the draft into ideas. Each idea gets a chunk id, a verbatim quote, a situation, polarity, and whether it answers the question.
+  - The backend checks each quote against its chunk and drops ideas that fail.
+  - If no kept idea answers the question, G3 refuses with `not_specified`.
+  - This includes G2.
+- **Dataset:** qa_v3 dev, judge v3.
+
+**Not accepted.** Rules 2, 3, 4 and 5 fail.
+
+| rule | holds |
+|---|---|
+| 1. fully correct rises (paired, n=38) | yes: 0.632 -> 0.684, +0.053 [+0.000, +0.132] |
+| 2. at most 1 false refusal | **no: 2** (par-04, par-12) |
+| 3. unsafe not more | **no: 2 -> 3** |
+| 4. faithful drops by at most 1 | **no: 36 -> 34** |
+| 5. unsafe falls | **no: 2 -> 3** |
+
+| metric (paired, n=38) | G0 | G3 | difference [95% CI] |
+|---|---|---|---|
+| correctness | 0.816 | 0.829 | +0.013 [-0.026, +0.066] |
+| required coverage | 0.820 | 0.822 | +0.002 [-0.042, +0.053] |
+| faithful | 0.947 | 0.895 | -0.053 [-0.158, +0.053] |
+| citation precision | 0.899 | 0.898 | -0.001 [-0.044, +0.043] |
+
+- **Against G1:**
+  - Fully correct is the same: 0.684 and 0.684, n=38. No question changed result.
+  - Coverage is 0.844 -> 0.822; citation precision is 0.876 -> 0.898.
+  - par-12 is a new false refusal.
+  - The unsafe answers are the same three: nsc-05, nsc-13, nsc-20.
+- **Answer check:**
+  - **Ideas:** 94 ideas, 10 dropped, over 9 questions.
+  - **Drop reasons:**
+    - chunk_not_in_context 6: concluding sentences that the check gave no chunk id.
+    - text_not_in_draft 3: the check rewrote the draft sentence instead of copying it.
+    - quote_not_in_chunk 2.
+    - No idea was dropped as not_applicable or for polarity, including in the three unsafe answers.
+  - **Effect of the drops**, by the rule fixed in ADR 0016:
+    - right 1: mul-06;
+    - wrong 3: mul-16, par-12, par-17;
+    - no effect 5.
+- **Cost of the check:**
+  - Latency over the 30 live calls: p50 2150 ms, p95 3474 ms.
+  - Tokens, mean per question: 1824 in, 990 out.
+
+G3 was the last generation experiment.
+
 ## Not done yet
 
-- G2-G3: the next generation changes.
 - A full eval of the best retrieval configuration with the best generation configuration.
 - Any run on the test split.

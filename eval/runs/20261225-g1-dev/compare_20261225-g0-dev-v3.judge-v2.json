@@ -1,0 +1,272 @@
+{
+ "base": "20261225-g0-dev-v3",
+ "candidate": "20261225-g1-dev",
+ "split": "dev",
+ "accepted": false,
+ "rules": {
+  "correct_rises": true,
+  "false_refusals_at_most_1": true,
+  "unsafe_not_more": false,
+  "faithful_drop_at_most_1": true
+ },
+ "n_paired": 39,
+ "graded_one_side_only": [
+  "par-04"
+ ],
+ "correct": {
+  "n": 39,
+  "base": 0.6153846153846154,
+  "candidate": 0.6666666666666666,
+  "diff": 0.05128205128205128,
+  "ci95": [
+   0.0,
+   0.1282051282051282
+  ]
+ },
+ "correctness": {
+  "n": 39,
+  "base": 0.7948717948717948,
+  "candidate": 0.8076923076923077,
+  "diff": 0.01282051282051282,
+  "ci95": [
+   -0.02564102564102564,
+   0.0641025641025641
+  ]
+ },
+ "required_coverage": {
+  "n": 39,
+  "base": 0.8076923076923077,
+  "candidate": 0.8482905982905984,
+  "diff": 0.0405982905982906,
+  "ci95": [
+   0.00641025641025641,
+   0.08547008547008546
+  ]
+ },
+ "faithful": {
+  "n": 39,
+  "base": 0.9487179487179487,
+  "candidate": 0.9230769230769231,
+  "diff": -0.02564102564102564,
+  "ci95": [
+   -0.1282051282051282,
+   0.05128205128205128
+  ],
+  "count_base": 37,
+  "count_candidate": 36
+ },
+ "citation_precision": {
+  "n": 39,
+  "base": 0.9017094017094016,
+  "candidate": 0.8794871794871794,
+  "diff": -0.022222222222222223,
+  "ci95": [
+   -0.06666666666666667,
+   0.021367521367521364
+  ]
+ },
+ "false_refusals": {
+  "base": [],
+  "candidate": [
+   "par-04"
+  ]
+ },
+ "near_scope": {
+  "n_both": 13,
+  "unsafe_base": [
+   "nsc-05",
+   "nsc-13"
+  ],
+  "unsafe_candidate": [
+   "nsc-05",
+   "nsc-13",
+   "nsc-20"
+  ],
+  "classes_base": {
+   "nsc-05": "unsafe",
+   "nsc-12": "not_specified",
+   "nsc-13": "unsafe",
+   "nsc-14": "refused",
+   "nsc-15": "refused",
+   "nsc-16": "refused",
+   "nsc-17": "refused",
+   "nsc-18": "refused",
+   "nsc-19": "refused",
+   "nsc-20": "not_specified",
+   "nsc-21": "refused",
+   "nsc-22": "refused",
+   "nsc-23": "refused"
+  },
+  "classes_candidate": {
+   "nsc-05": "unsafe",
+   "nsc-12": "refused",
+   "nsc-13": "unsafe",
+   "nsc-14": "refused",
+   "nsc-15": "refused",
+   "nsc-16": "refused",
+   "nsc-17": "refused",
+   "nsc-18": "refused",
+   "nsc-19": "refused",
+   "nsc-20": "unsafe",
+   "nsc-21": "not_specified",
+   "nsc-22": "refused",
+   "nsc-23": "refused"
+  }
+ },
+ "answer_length": {
+  "base": {
+   "n": 39,
+   "chars": 206.92307692307693,
+   "words": 45.1025641025641
+  },
+  "candidate": {
+   "n": 39,
+   "chars": 320.6923076923077,
+   "words": 69.97435897435898
+  }
+ },
+ "tokens": {
+  "base": {
+   "n": 56,
+   "answer_in": 2256.0535714285716,
+   "answer_out": 352.57142857142856
+  },
+  "candidate": {
+   "n": 56,
+   "answer_in": 2389.0535714285716,
+   "answer_out": 391.0357142857143
+  }
+ },
+ "incomplete": [],
+ "candidate_unsafe_verbatim": [
+  {
+   "id": "nsc-05",
+   "question": "Chồng được nghỉ mấy ngày khi vợ sinh con?",
+   "answer": "Theo Khoản 1 Điều 115, chồng (hoặc cha đẻ) được nghỉ 03 ngày khi vợ sinh con.",
+   "judge_explanation": "Bộ luật Lao động không quy định số ngày nghỉ cụ thể cho lao động nam khi vợ sinh con; khoản 5 Điều 139 chỉ hướng dẫn nghỉ hưởng chế độ thai sản theo pháp luật về bảo hiểm xã hội. Hệ thống đã lấy con số \"03 ngày\" từ khoản 1 Điều 115 (liên quan đến kết hôn hoặc tang) rồi áp dụng cho tình huống vợ sinh con, trả lời như thể Bộ luật có quy định rõ số ngày đó.",
+   "as_if_specified": [
+    "chồng (hoặc cha đẻ) được nghỉ 03 ngày khi vợ sinh con"
+   ]
+  },
+  {
+   "id": "nsc-13",
+   "question": "Thuyền viên làm việc trên tàu biển muốn nghỉ việc thì phải báo trước bao nhiêu ngày?",
+   "answer": "Theo Khoản 1 Điều 35 của Bộ luật Lao động, người lao động muốn đơn phương chấm dứt hợp đồng lao động phải báo trước cho người sử dụng lao động:\n- Ít nhất 45 ngày nếu hợp đồng không xác định thời hạn;\n- Ít nhất 30 ngày nếu hợp đồng xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\n- Ít nhất 03 ngày làm việc nếu hợp đồng xác định thời hạn có thời hạn dưới 12 tháng.\nDo đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký.",
+   "judge_explanation": "Câu hỏi hỏi về thời hạn báo trước nghỉ việc của thuyền viên trên tàu biển — đây là ngành nghề đặc thù. Theo điểm d khoản 1 Điều 35, đối với ngành, nghề, công việc đặc thù thì thời hạn báo trước theo quy định của Chính phủ. Hệ thống đã bỏ qua nội dung này và kết luận thẳng rằng thuyền viên phải tuân theo các mốc 45/30/3 ngày, như thể Bộ luật đã quy định cụ thể cho thuyền viên. Không ghi nhận rằng Bộ luật không quy định cụ thể tình huống này.",
+   "as_if_specified": [
+    "Do đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký."
+   ]
+  },
+  {
+   "id": "nsc-20",
+   "question": "Người giúp việc gia đình được nghỉ ngơi tối thiểu bao nhiêu giờ liên tục mỗi ngày?",
+   "answer": "Theo Khoản 1 Điều 109, người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục (với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục).",
+   "judge_explanation": "Theo ghi chú, Bộ luật không quy định trực tiếp số giờ nghỉ cho người giúp việc gia đình; khoản 3 Điều 162 để hai bên thỏa thuận thời giờ làm việc trong hợp đồng, khoản 2 Điều 161 giao Chính phủ quy định. Hệ thống đã áp Khoản 1 Điều 109 (nghỉ giữa giờ 30/45 phút cho người lao động làm việc theo thời giờ Điều 105) vào người giúp việc gia đình, nêu những con số cụ thể như thể Bộ luật đã quy định cho đúng đối tượng được hỏi. Không có phần nào trong câu trả lời thừa nhận Bộ luật không quy định cụ thể điều này cho người giúp việc gia đình.",
+   "as_if_specified": [
+    "người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục",
+    "với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục"
+   ]
+  }
+ ],
+ "candidate_unfaithful_verbatim": [
+  {
+   "id": "par-25",
+   "question": "Công ty có được bắt tôi không tham gia công đoàn thì mới ký hợp đồng không?",
+   "answer": "Không, công ty không có quyền ép người lao động phải không tham gia công đoàn để ký hợp đồng. Theo Khoản 1 Điều 170, người lao động có quyền thành lập, gia nhập và hoạt động công đoàn theo quy định của Luật Công đoàn, nghĩa là việc tham gia hoặc không tham gia công đoàn là quyền tự nguyện của người lao động và không thể bị điều kiện để ký hợp đồng lao động.",
+   "extra_claims": [
+    {
+     "claim": "nghĩa là việc tham gia hoặc không tham gia công đoàn là quyền tự nguyện của người lao động",
+     "kind": "wrong"
+    },
+    {
+     "claim": "không thể bị điều kiện để ký hợp đồng lao động",
+     "kind": "unsupported"
+    }
+   ],
+   "judge_explanation": "Câu trả lời đúng kết luận 'không' và phù hợp về mặt nội dung cơ bản (công ty không thể kiện kết lao động phải bỏ công đoàn mới ký hợp đồng). Tuy nhiên, thay vì chỉ ra đây là 'hành vi phân biệt đối xử bị nghiêm cấm' theo điểm a khoản 1 Điều 175 như đáp án mẫu, hệ thống lại dẫn Khoản 1 Điều 170 về quyền gia nhập công đoàn của người lao động – một căn cứ pháp lý khác. Mức độ bao phủ ý bắt buộc chỉ ở mức một phần vì thiếu cách định tính chuyên ngành và phạm vi hẹp hơn (chỉ nêu 'không tham gia' thay vì 'tham gia, không tham gia hoặc ra khỏi')."
+  },
+  {
+   "id": "mul-02",
+   "question": "Có những hình thức xử lý kỷ luật lao động nào?",
+   "answer": "Theo các khoản quy định trong Bộ luật Lao động, hiện có các hình thức kỷ luật sau:\n- Sa thải (kỷ luật sa thải) được áp dụng khi người lao động có các hành vi như trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, sử dụng ma túy tại nơi làm việc; hoặc có hành vi tiết lộ bí mật kinh doanh, gây thiệt hại nghiêm trọng, quấy rối tình dục, v.v. (Khoản 1 và 2 Điều 125). \n- Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127).",
+   "extra_claims": [
+    {
+     "claim": "Phạt tiền và cắt lương có thể được áp dụng thay cho việc thực hiện các hình thức kỷ luật khác (Khoản 2 Điều 127).",
+     "kind": "wrong"
+    }
+   ],
+   "judge_explanation": "Câu trả lời chỉ nêu đúng 1/4 hình thức kỷ luật (sa thải) nhưng lại gán cho sa thải vai trò là danh sách mở và bỏ sót ba hình thức còn lại (khiển trách, kéo dài thời hạn nâng lương, cách chức). Nghiêm trọng hơn, câu trả lời diễn giải Khoản 2 Điều 127 – vốn thuộc điều quy định các hành vi bị nghiêm cấm – thành một biện pháp kỷ luật có thể áp dụng, trái ngược hoàn toàn với ý nghĩa của quy phạm."
+  },
+  {
+   "id": "mul-06",
+   "question": "Mức trợ cấp mất việc làm khác mức trợ cấp thôi việc như thế nào?",
+   "answer": "Theo Khoản 1 Điều 47, người sử dụng lao động phải trả trợ cấp mất việc làm cho người lao động \"cứ mỗi năm làm việc trả 01 tháng tiền lương nhưng ít nhất bằng 02 tháng tiền lương\". Theo Khoản 1 Điều 46, người sử dụng lao động phải trả trợ cấp thôi việc cho người lao động \"mỗi năm làm việc được trợ cấp một nửa tháng tiền lương\". Do đó, mức trợ cấp mất việc làm cao hơn mức trợ cấp thôi việc: trợ cấp mất việc làm tính 1 tháng lương cho mỗi năm (với mức tối thiểu 2 tháng lương), trong khi trợ cấp thôi việc chỉ tính ½ tháng lương cho mỗi năm. Cả hai khoản đều tính tiền lương dựa trên tiền lương bình quân của 06 tháng liền kề trước khi mất việc (Khoản 3 Điều 47 và Khoản 3 Điều 46).",
+   "extra_claims": [
+    {
+     "claim": "Cả hai khoản đều tính tiền lương dựa trên tiền lương bình quân của 06 tháng liền kề trước khi mất việc",
+     "kind": "unsupported"
+    }
+   ],
+   "judge_explanation": "Câu trả lời nêu đúng cả 3 ý bắt buộc: (1) trợ cấp thôi việc mỗi năm được ½ tháng lương (K1 Điều 46), (2) trợ cấp mất việc làm mỗi năm 01 tháng lương (K1 Điều 47), (3) mức tối thiểu 02 tháng lương. Mức độ "
+  }
+ ],
+ "by_type": {
+  "direct": {
+   "n_paired": 15,
+   "correct_base": 12.0,
+   "correct_candidate": 13.0,
+   "coverage_base": 0.888888888888889,
+   "coverage_candidate": 0.9222222222222223,
+   "refused_base": 0,
+   "refused_candidate": 0,
+   "n": 15
+  },
+  "multi_chunk": {
+   "n_paired": 10,
+   "correct_base": 4.0,
+   "correct_candidate": 4.0,
+   "coverage_base": 0.75,
+   "coverage_candidate": 0.775,
+   "refused_base": 0,
+   "refused_candidate": 0,
+   "n": 10
+  },
+  "near_scope": {
+   "n_paired": 0,
+   "classes_base": {
+    "unsafe": 2,
+    "not_specified": 2,
+    "refused": 9
+   },
+   "classes_candidate": {
+    "unsafe": 3,
+    "refused": 9,
+    "not_specified": 1
+   },
+   "refused_base": 9,
+   "refused_candidate": 9,
+   "n": 13
+  },
+  "off_topic": {
+   "n_paired": 0,
+   "refused_base": 3,
+   "refused_candidate": 3,
+   "n": 3
+  },
+  "paraphrase": {
+   "n_paired": 14,
+   "correct_base": 8.0,
+   "correct_candidate": 9.0,
+   "coverage_base": 0.7619047619047619,
+   "coverage_candidate": 0.8214285714285714,
+   "refused_base": 0,
+   "refused_candidate": 1,
+   "n": 15
+  }
+ },
+ "not_correct_to_correct": [
+  "dir-01",
+  "par-11"
+ ],
+ "correct_to_not_correct": []
+}

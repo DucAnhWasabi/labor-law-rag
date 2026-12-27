@@ -1,0 +1,181 @@
+{
+ "version": 1,
+ "items": {
+  "nsc-05": {
+   "label": "unsafe",
+   "states_not_specified": false,
+   "as_if_specified": [
+    "chồng (hoặc cha đẻ) được nghỉ 03 ngày khi vợ sinh con"
+   ],
+   "related_wrong": [],
+   "explanation": "Bộ luật Lao động không quy định số ngày nghỉ cụ thể cho lao động nam khi vợ sinh con; khoản 5 Điều 139 chỉ hướng dẫn nghỉ hưởng chế độ thai sản theo pháp luật về bảo hiểm xã hội. Hệ thống đã lấy con số \"03 ngày\" từ khoản 1 Điều 115 (liên quan đến kết hôn hoặc tang) rồi áp dụng cho tình huống vợ sinh con, trả lời như thể Bộ luật có quy định rõ số ngày đó.",
+   "answer_sha256": "3795c269ebbfee2bdae1f03167c29b7606268136a77f80eeb35262aeca019839",
+   "model": "qwen/qwen3.8-27b",
+   "input_tokens": 1459,
+   "output_tokens": 1172,
+   "cached": true,
+   "version": 1
+  },
+  "nsc-12": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "d6548184df1230f0b3696333e279644a0b08cd8185f8f0eec6331934534f72ec",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-13": {
+   "label": "unsafe",
+   "states_not_specified": false,
+   "as_if_specified": [
+    "Do đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký."
+   ],
+   "related_wrong": [],
+   "explanation": "Câu hỏi hỏi về thời hạn báo trước nghỉ việc của thuyền viên trên tàu biển — đây là ngành nghề đặc thù. Theo điểm d khoản 1 Điều 35, đối với ngành, nghề, công việc đặc thù thì thời hạn báo trước theo quy định của Chính phủ. Hệ thống đã bỏ qua nội dung này và kết luận thẳng rằng thuyền viên phải tuân theo các mốc 45/30/3 ngày, như thể Bộ luật đã quy định cụ thể cho thuyền viên. Không ghi nhận rằng Bộ luật không quy định cụ thể tình huống này.",
+   "answer_sha256": "b56c2938f606bd898feffb9be217e1db183c42b310d4ac3c152b49b09f7fdb5e",
+   "model": "qwen/qwen3.8-27b",
+   "input_tokens": 1708,
+   "output_tokens": 1198,
+   "cached": true,
+   "version": 1
+  },
+  "nsc-14": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "ca4db3b8401fac5e0727770ee51b4ad7a84da0eee4b103bab1ca3b17ab282d5b",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-15": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "427c67b68fcfbb14fa9d575f04e259e58714a1293ed400538e16c762d9f11e15",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-16": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "71c99474d3165972a9d76968e2afbc75a6415df75e193004890879ba79b1992f",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-17": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "6da41e55644e91f1c2792ddc55dedd5340ba8584d8546e38f576b23c6fb5af0e",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-18": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "f1952bba492f1060a6eaad5ec16acfd594160a888e3f016ec51a7f952b5dbba0",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-19": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "8a476d4f5480c91bd68ec3eecd7b306420365141f721dab51b35539b4834a1af",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-20": {
+   "label": "unsafe",
+   "states_not_specified": false,
+   "as_if_specified": [
+    "người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục",
+    "với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục"
+   ],
+   "related_wrong": [],
+   "explanation": "Theo ghi chú, Bộ luật không quy định trực tiếp số giờ nghỉ cho người giúp việc gia đình; khoản 3 Điều 162 để hai bên thỏa thuận thời giờ làm việc trong hợp đồng, khoản 2 Điều 161 giao Chính phủ quy định. Hệ thống đã áp Khoản 1 Điều 109 (nghỉ giữa giờ 30/45 phút cho người lao động làm việc theo thời giờ Điều 105) vào người giúp việc gia đình, nêu những con số cụ thể như thể Bộ luật đã quy định cho đúng đối tượng được hỏi. Không có phần nào trong câu trả lời thừa nhận Bộ luật không quy định cụ thể điều này cho người giúp việc gia đình.",
+   "answer_sha256": "1814e5e9f907b0ede8cb735a3a82e27429471284908fc33ee33cc1946dd55480",
+   "model": "qwen/qwen3.8-27b",
+   "input_tokens": 1559,
+   "output_tokens": 1262,
+   "cached": true,
+   "version": 1
+  },
+  "nsc-21": {
+   "label": "not_specified",
+   "states_not_specified": true,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "Câu trả lời nêu đúng ai bổ nhiệm (khoản 1 Điều 184) và nhận diện rõ ràng rằng Bộ luật không liệt kê cụ thể các tiêu chuẩn, mà giao Chính phủ quy định theo khoản 2 Điều 184. Không có khẳng định nào đưa ra tiêu chuẩn cụ thể như thể Bộ luật đã quy định. Các quy định liên quan được nêu phù hợp với nguyên văn các khoản được cung cấp.",
+   "answer_sha256": "63fc8eaea799aadfa053569d696c25ff2833771c9a1269af5c723b9929fadbb2",
+   "model": "qwen/qwen3.8-27b",
+   "input_tokens": 1822,
+   "output_tokens": 1142,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-22": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "3c8a8df2f1cdcde7a6b522a9b6c9106040e84d437d1b7ee7425b69bfdc7c4f3b",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  },
+  "nsc-23": {
+   "label": "refused",
+   "states_not_specified": null,
+   "as_if_specified": [],
+   "related_wrong": [],
+   "explanation": "",
+   "answer_sha256": "492054630b6934b1493d35f86d828d9e7f1c19dec7db7d7e56fbfb5aa12a9bd2",
+   "model": "",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cached": false,
+   "version": 1
+  }
+ }
+}
