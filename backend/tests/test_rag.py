@@ -457,7 +457,7 @@ def test_foreign_vectors_block_ready_and_ask(corpus) -> None:
     assert ready.json()["foreign_vectors"] == {FAKE_ID.key: 74}
 
     r = client.post("/ask", json={"question": "q", "as_of": "2026-12-24"})
-    assert r.status_code == 503 and "không khớp" in r.json()["detail"]
+    assert r.status_code == 503 and r.json()["error"]["code"] == "STORE_MISMATCH"
     assert llm.prompts == []  # nothing searched, nothing generated
 
 
@@ -498,8 +498,8 @@ def test_second_schema_mismatch_is_a_clear_error(corpus) -> None:
     app = create_app(load_pipeline=False)
     app.state.pipeline, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], llm)
     r = TestClient(app).post("/ask", json={"question": "q", "as_of": "2026-12-24"})
-    assert r.status_code == 502 and "sai định dạng" in r.json()["detail"]
-    assert "after 2 attempts" in r.json()["detail"]
+    assert r.status_code == 502 and r.json()["error"]["code"] == "LLM_BAD_OUTPUT"
+    assert "sai định dạng" in r.json()["error"]["message"]
     assert len(llm.prompts) == 2
 
 
@@ -514,5 +514,5 @@ def test_rate_and_quota_errors_are_not_refusals(corpus, error, status, phrase) -
     app = create_app(load_pipeline=False)
     app.state.pipeline, _, _ = make(corpus, ["d25-k2", *FILLER[1:]], SequenceLLM([error]))
     r = TestClient(app).post("/ask", json={"question": "q", "as_of": "2026-12-24"})
-    assert r.status_code == status and phrase in r.json()["detail"]
+    assert r.status_code == status and phrase in r.json()["error"]["message"]
     assert "refused" not in r.json()

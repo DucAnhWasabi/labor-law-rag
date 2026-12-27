@@ -45,6 +45,9 @@ MSG_NO_VALID_CITATION = (
 )
 MSG_LLM_REFUSAL = "Hệ thống không thể trả lời câu hỏi này."
 
+# Clauses shown with a refusal for lack of grounds.
+NEAREST_SHOWN = 3
+
 # Retries after an LLM answer that does not match the schema.
 SCHEMA_RETRIES = 1
 
@@ -160,13 +163,22 @@ class AskPipeline:
         if rejected:
             log.warning("rejected citations not in context: %s", rejected)
 
+        nearest = [to_citation(h.chunk) for h in decision.kept[:NEAREST_SHOWN]]
         if out.refused:
             return refuse(
-                "insufficient_evidence", out.answer, rejected_citations=rejected, **common
+                "insufficient_evidence",
+                out.answer,
+                nearest=nearest,
+                rejected_citations=rejected,
+                **common,
             )
         if not valid:
             return refuse(
-                "no_valid_citation", MSG_NO_VALID_CITATION, rejected_citations=rejected, **common
+                "no_valid_citation",
+                MSG_NO_VALID_CITATION,
+                nearest=nearest,
+                rejected_citations=rejected,
+                **common,
             )
         if self.verifier is not None:
             t = time.perf_counter()

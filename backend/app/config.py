@@ -71,6 +71,30 @@ class Settings(BaseSettings):
     # Number of chunks retrieved per question (exact cosine search).
     retrieval_top_k: int = 8
 
+    # --- /ask in production (ADR 0019). None of these changes a prompt or an answer. ---
+    # Whole request, and how long to wait for a free worker.
+    ask_timeout_seconds: float = 45.0
+    ask_queue_timeout_seconds: float = 5.0
+    ask_max_concurrency: int = 4
+    # Per LLM call on /ask, instead of LLM_TIMEOUT_SECONDS / LLM_MAX_RETRIES / ..._WAIT,
+    # which are sized for batch runs.
+    ask_llm_timeout_seconds: float = 30.0
+    ask_llm_max_retries: int = 1
+    ask_llm_max_retry_wait_seconds: float = 5.0
+    # Per IP; 0 = off.
+    ask_rate_per_minute: int = 5
+    ask_rate_per_day: int = 40
+    read_rate_per_minute: int = 60
+    feedback_rate_per_minute: int = 10
+    # Proxies in front of the API that append to X-Forwarded-For (0: header is ignored).
+    trusted_proxy_count: int = 0
+    max_body_bytes: int = 65536
+    # Last 24 hours, all users. Groq free tier: 200K tokens and 100 requests (ADR 0007).
+    llm_daily_token_budget: int = 150_000
+    llm_daily_request_budget: int = 80
+    answer_cache_ttl_seconds: float = 86400.0  # 0 = off
+    answer_cache_max_entries: int = 500
+
     reranker_provider: str = "fake"
     reranker_model: str = ""
     # Pinned Hugging Face commit of the reranker (required by bge-reranker-v2-m3).

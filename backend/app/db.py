@@ -15,7 +15,13 @@ class Base(DeclarativeBase):
 
 @lru_cache
 def get_engine() -> Engine:
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    return create_engine(
+        get_settings().database_url,
+        pool_pre_ping=True,
+        pool_timeout=10,
+        connect_args={"connect_timeout": 5},  # an unreachable database is an error, not a hang
+        hide_parameters=True,  # never put stored values into exception texts
+    )
 
 
 def get_session() -> Iterator[Session]:

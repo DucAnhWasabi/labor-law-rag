@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
+import uuid
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import AfterValidator, BaseModel, StringConstraints
+from pydantic_core import PydanticCustomError
 
 RefusalReason = Literal[
     "version_unavailable",  # as_of needs a text version the store does not have
@@ -17,7 +19,21 @@ RefusalReason = Literal[
 ]
 
 
-Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+MAX_QUESTION_CHARS = 500
+
+
+def _has_words(q: str) -> str:
+    # "???", zero-width characters: nothing to look up.
+    if not any(c.isalnum() for c in q):
+        raise PydanticCustomError("question_empty", "question has no letters or digits")
+    return q
+
+
+Question = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_QUESTION_CHARS),
+    AfterValidator(_has_words),
+]
 
 
 class AskRequest(BaseModel):
@@ -61,7 +77,7 @@ class LLMUsage(BaseModel):
     model: str  # model id reported by the API
     input_tokens: int
     output_tokens: int
-    cached: bool = False  # answer from the smoke/eval cache (never on /ask)
+    cached: bool = False  # from the smoke/eval LLM cache; /ask reports `from_cache` instead
 
 
 class AskResponse(BaseModel):
@@ -74,11 +90,19 @@ class AskResponse(BaseModel):
     # Ids the LLM cited that were not in its context (removed from `citations`).
     rejected_citations: list[str] = []
     warnings: list[str] = []
+    # On a refusal for lack of grounds: the best-ranked clauses the LLM was given. They
+    # are what was found, not grounds for an answer.
+    nearest: list[Citation] = []
     retrieval: list[RetrievedHit] = []
     latency_ms: Latency
     llm_usage: LLMUsage | None = None
     verify_usage: LLMUsage | None = None  # answer check call (G3)
     verification: dict | None = None  # ideas of the draft and what was kept (G3)
+    # Set by the API only (app/api/ask.py).
+    answer_id: uuid.UUID | None = None  # new for every response; names it in /feedback
+    config_version: str | None = None  # hash of everything that decides an answer
+    from_cache: bool = False  # an earlier answer to the same question, date and config
+    cached_at: dt.datetime | None = None
 
 
 class LLMAnswer(BaseModel):

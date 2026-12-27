@@ -20,6 +20,9 @@ Judge v3 (ADR 0016) is frozen to the end of the project. Generation experiments 
 G1 and G3 were not accepted, so /ask keeps the G0 prompt (`docs/experiments.md`). Final configuration R0 + G0 + judge v3,
 frozen at git tag `eval-freeze-v1` (ADR 0017); the test split was run once
 (`eval/runs/20261227-test-final/`), results and limitations in `docs/evaluation.md`.
+Stage 4 (product): API limits, budget, cache, /articles, /meta, /feedback (ADR 0018, 0019).
+Retrieval, answer prompt, model and frozen settings must not change; prove it with
+`app.evaluation.parity`. Never run the test split again.
 
 ## Stack
 
@@ -32,7 +35,7 @@ frozen at git tag `eval-freeze-v1` (ADR 0017); the test split was run once
 ```
 backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, tests
   app/
-    api/         HTTP routes (/health, /ready, /ask)
+    api/         HTTP routes (/health, /ready, /ask, /articles, /meta, /feedback), errors, limits, runtime
     providers/   Embedding / LLM / reranker interfaces + config-driven factory
     law/         .docx parser (Chương > Mục > Điều > Khoản > Điểm), integrity check, chunks
     rag/         ingestion, retrieval, as_of rules, context, prompt, /ask pipeline
@@ -88,6 +91,7 @@ python -m app.evaluation.quiz_audit [--run-id ID] [--apply] [--reopen]   # timin
 python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark unusable mode B grades
 python -m app.evaluation.human export-by-type --run-id ID     # test-run sample: 12 by type + answered near_scope
 python -m app.evaluation.human correct --run-id ID --item ID --step refusal --value yes --reason "..."
+python -m app.evaluation.parity       # dev questions through POST /ask vs the frozen run; needs bge-m3 + db, no LLM
 python -m app.evaluation.freeze write | check --run-id ID     # eval freeze before the test run (ADR 0017)
 
 # Law source (from repo root)
