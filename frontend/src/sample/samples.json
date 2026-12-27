@@ -1,0 +1,354 @@
+{
+ "answers": {
+  "answer": {
+   "question": "Công ty có được trừ lương khi nhân viên làm hỏng thiết bị không?",
+   "as_of": "2026-12-28",
+   "answer": "Có, nhưng chỉ để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của công ty (Khoản 1 Điều 102).\nNếu thiệt hại không nghiêm trọng, do sơ suất và có giá trị không quá 10 tháng lương tối thiểu vùng thì mức bồi thường nhiều nhất là 03 tháng tiền lương (Khoản 1 Điều 129).\nMỗi tháng không được trừ quá 30% tiền lương thực trả sau khi trích nộp bảo hiểm và thuế thu nhập cá nhân (Khoản 3 Điều 102).",
+   "refused": false,
+   "refusal_reason": null,
+   "citations": [
+    {
+     "chunk_id": "d102-k1",
+     "citation": "Khoản 1 Điều 102",
+     "article": 102,
+     "clause": "1",
+     "article_title": "Khấu trừ tiền lương",
+     "intro": "",
+     "content": "1. Người sử dụng lao động chỉ được khấu trừ tiền lương của người lao động để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của người sử dụng lao động theo quy định tại Điều 129 của Bộ luật này.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    },
+    {
+     "chunk_id": "d129-k1",
+     "citation": "Khoản 1 Điều 129",
+     "article": 129,
+     "clause": "1",
+     "article_title": "Bồi thường thiệt hại",
+     "intro": "",
+     "content": "1. Người lao động làm hư hỏng dụng cụ, thiết bị hoặc có hành vi khác gây thiệt hại tài sản của người sử dụng lao động thì phải bồi thường theo quy định của pháp luật hoặc nội quy lao động của người sử dụng lao động.\nTrường hợp người lao động gây thiệt hại không nghiêm trọng do sơ suất với giá trị không quá 10 tháng lương tối thiểu vùng do Chính phủ công bố được áp dụng tại nơi người lao động làm việc thì người lao động phải bồi thường nhiều nhất là 03 tháng tiền lương và bị khấu trừ hằng tháng vào lương theo quy định tại khoản 3 Điều 102 của Bộ luật này.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    },
+    {
+     "chunk_id": "d102-k3",
+     "citation": "Khoản 3 Điều 102",
+     "article": 102,
+     "clause": "3",
+     "article_title": "Khấu trừ tiền lương",
+     "intro": "",
+     "content": "3. Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    }
+   ],
+   "rejected_citations": [],
+   "warnings": [],
+   "nearest": [],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000000",
+   "from_cache": false,
+   "cached_at": null
+  },
+  "warning": {
+   "question": "Công ty tạm ngừng việc vì mất điện thì trả lương thế nào?",
+   "as_of": "2027-03-15",
+   "answer": "Hai bên thỏa thuận về tiền lương ngừng việc. Nếu ngừng việc từ 14 ngày làm việc trở xuống thì tiền lương được thỏa thuận không thấp hơn mức lương tối thiểu (Khoản 3 Điều 99).",
+   "refused": false,
+   "refusal_reason": null,
+   "citations": [
+    {
+     "chunk_id": "d99-k3",
+     "citation": "Khoản 3 Điều 99",
+     "article": 99,
+     "clause": "3",
+     "article_title": "Tiền lương ngừng việc",
+     "intro": "Trường hợp phải ngừng việc, người lao động được trả lương như sau:",
+     "content": "3. Nếu vì sự cố về điện, nước mà không do lỗi của người sử dụng lao động hoặc do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, địch họa, di dời địa điểm hoạt động theo yêu cầu của cơ quan nhà nước có thẩm quyền hoặc vì lý do kinh tế thì hai bên thỏa thuận về tiền lương ngừng việc như sau:\na) Trường hợp ngừng việc từ 14 ngày làm việc trở xuống thì tiền lương ngừng việc được thỏa thuận không thấp hơn mức lương tối thiểu;\nb) Trường hợp phải ngừng việc trên 14 ngày làm việc thì tiền lương ngừng việc do hai bên thỏa thuận nhưng phải bảo đảm tiền lương ngừng việc trong 14 ngày đầu tiên không thấp hơn mức lương tối thiểu.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    }
+   ],
+   "rejected_citations": [],
+   "warnings": [
+    "Ngày áp dụng 15/03/2027 sau ngày 28/02/2027: dữ liệu chưa gồm Luật 52/2026/QH16. Nội dung trả lời có thể đã bị sửa đổi."
+   ],
+   "nearest": [],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000001",
+   "from_cache": false,
+   "cached_at": null
+  },
+  "refusal": {
+   "question": "Mức đóng bảo hiểm xã hội bắt buộc là bao nhiêu phần trăm tiền lương?",
+   "as_of": "2026-12-28",
+   "answer": "Bộ luật Lao động chỉ quy định người sử dụng lao động và người lao động phải tham gia bảo hiểm xã hội bắt buộc, không nêu tỷ lệ phần trăm phải đóng.",
+   "refused": true,
+   "refusal_reason": "insufficient_evidence",
+   "citations": [],
+   "rejected_citations": [],
+   "warnings": [],
+   "nearest": [
+    {
+     "chunk_id": "d102-k3",
+     "citation": "Khoản 3 Điều 102",
+     "article": 102,
+     "clause": "3",
+     "article_title": "Khấu trừ tiền lương",
+     "intro": "",
+     "content": "3. Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    },
+    {
+     "chunk_id": "d168-k1",
+     "citation": "Khoản 1 Điều 168",
+     "article": 168,
+     "clause": "1",
+     "article_title": "Tham gia bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp",
+     "intro": "",
+     "content": "1. Người sử dụng lao động, người lao động phải tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp; người lao động được hưởng các chế độ theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế và bảo hiểm thất nghiệp.\nKhuyến khích người sử dụng lao động, người lao động tham gia các hình thức bảo hiểm khác đối với người lao động.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    },
+    {
+     "chunk_id": "d168-k3",
+     "citation": "Khoản 3 Điều 168",
+     "article": 168,
+     "clause": "3",
+     "article_title": "Tham gia bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp",
+     "intro": "",
+     "content": "3. Đối với người lao động không thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp thì người sử dụng lao động có trách nhiệm chi trả thêm cùng lúc với kỳ trả lương một khoản tiền cho người lao động tương đương với mức người sử dụng lao động đóng bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp.",
+     "text_effective_from": "2021-01-01",
+     "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+    }
+   ],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000002",
+   "from_cache": false,
+   "cached_at": null
+  },
+  "version": {
+   "question": "Công ty tạm ngừng việc vì mất điện thì trả lương thế nào?",
+   "as_of": "2020-06-01",
+   "answer": "Hệ thống chỉ có Bộ luật Lao động số 45/2019/QH14, có hiệu lực từ ngày 01/01/2021. Không có văn bản áp dụng tại ngày 01/06/2020.",
+   "refused": true,
+   "refusal_reason": "version_unavailable",
+   "citations": [],
+   "rejected_citations": [],
+   "warnings": [],
+   "nearest": [],
+   "verify_usage": null,
+   "verification": null,
+   "answer_id": "00000000-0000-4000-8000-000000000003",
+   "from_cache": false,
+   "cached_at": null
+  }
+ },
+ "articles": {
+  "99": {
+   "article": 99,
+   "heading": "Điều 99. Tiền lương ngừng việc",
+   "article_title": "Tiền lương ngừng việc",
+   "chapter": "VI",
+   "chapter_title": "TIỀN LƯƠNG",
+   "intro": "Trường hợp phải ngừng việc, người lao động được trả lương như sau:",
+   "clauses": [
+    {
+     "chunk_id": "d99-k1",
+     "citation": "Khoản 1 Điều 99",
+     "clause": "1",
+     "content": "1. Nếu do lỗi của người sử dụng lao động thì người lao động được trả đủ tiền lương theo hợp đồng lao động;",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d99-k2",
+     "citation": "Khoản 2 Điều 99",
+     "clause": "2",
+     "content": "2. Nếu do lỗi của người lao động thì người đó không được trả lương; những người lao động khác trong cùng đơn vị phải ngừng việc thì được trả lương theo mức do hai bên thỏa thuận nhưng không được thấp hơn mức lương tối thiểu;",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d99-k3",
+     "citation": "Khoản 3 Điều 99",
+     "clause": "3",
+     "content": "3. Nếu vì sự cố về điện, nước mà không do lỗi của người sử dụng lao động hoặc do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm, địch họa, di dời địa điểm hoạt động theo yêu cầu của cơ quan nhà nước có thẩm quyền hoặc vì lý do kinh tế thì hai bên thỏa thuận về tiền lương ngừng việc như sau:\na) Trường hợp ngừng việc từ 14 ngày làm việc trở xuống thì tiền lương ngừng việc được thỏa thuận không thấp hơn mức lương tối thiểu;\nb) Trường hợp phải ngừng việc trên 14 ngày làm việc thì tiền lương ngừng việc do hai bên thỏa thuận nhưng phải bảo đảm tiền lương ngừng việc trong 14 ngày đầu tiên không thấp hơn mức lương tối thiểu.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    }
+   ],
+   "source": {
+    "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+    "document_number": "45/2019/QH14",
+    "consolidated_number": "18/VBHN-VPQH",
+    "consolidated_date": "2026-02-12",
+    "effective_from": "2021-01-01",
+    "coverage_until": "2027-02-28",
+    "not_included": [
+     "Luật 52/2026/QH16"
+    ],
+    "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+   }
+  },
+  "102": {
+   "article": 102,
+   "heading": "Điều 102. Khấu trừ tiền lương",
+   "article_title": "Khấu trừ tiền lương",
+   "chapter": "VI",
+   "chapter_title": "TIỀN LƯƠNG",
+   "intro": "",
+   "clauses": [
+    {
+     "chunk_id": "d102-k1",
+     "citation": "Khoản 1 Điều 102",
+     "clause": "1",
+     "content": "1. Người sử dụng lao động chỉ được khấu trừ tiền lương của người lao động để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của người sử dụng lao động theo quy định tại Điều 129 của Bộ luật này.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d102-k2",
+     "citation": "Khoản 2 Điều 102",
+     "clause": "2",
+     "content": "2. Người lao động có quyền được biết lý do khấu trừ tiền lương của mình.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d102-k3",
+     "citation": "Khoản 3 Điều 102",
+     "clause": "3",
+     "content": "3. Mức khấu trừ tiền lương hằng tháng không được quá 30% tiền lương thực trả hằng tháng của người lao động sau khi trích nộp các khoản bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp, thuế thu nhập cá nhân.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    }
+   ],
+   "source": {
+    "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+    "document_number": "45/2019/QH14",
+    "consolidated_number": "18/VBHN-VPQH",
+    "consolidated_date": "2026-02-12",
+    "effective_from": "2021-01-01",
+    "coverage_until": "2027-02-28",
+    "not_included": [
+     "Luật 52/2026/QH16"
+    ],
+    "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+   }
+  },
+  "129": {
+   "article": 129,
+   "heading": "Điều 129. Bồi thường thiệt hại",
+   "article_title": "Bồi thường thiệt hại",
+   "chapter": "VIII",
+   "chapter_title": "KỶ LUẬT LAO ĐỘNG, TRÁCH NHIỆM VẬT CHẤT",
+   "intro": "",
+   "clauses": [
+    {
+     "chunk_id": "d129-k1",
+     "citation": "Khoản 1 Điều 129",
+     "clause": "1",
+     "content": "1. Người lao động làm hư hỏng dụng cụ, thiết bị hoặc có hành vi khác gây thiệt hại tài sản của người sử dụng lao động thì phải bồi thường theo quy định của pháp luật hoặc nội quy lao động của người sử dụng lao động.\nTrường hợp người lao động gây thiệt hại không nghiêm trọng do sơ suất với giá trị không quá 10 tháng lương tối thiểu vùng do Chính phủ công bố được áp dụng tại nơi người lao động làm việc thì người lao động phải bồi thường nhiều nhất là 03 tháng tiền lương và bị khấu trừ hằng tháng vào lương theo quy định tại khoản 3 Điều 102 của Bộ luật này.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d129-k2",
+     "citation": "Khoản 2 Điều 129",
+     "clause": "2",
+     "content": "2. Người lao động làm mất dụng cụ, thiết bị, tài sản của người sử dụng lao động hoặc tài sản khác do người sử dụng lao động giao hoặc tiêu hao vật tư quá định mức cho phép thì phải bồi thường thiệt hại một phần hoặc toàn bộ theo thời giá thị trường hoặc nội quy lao động; trường hợp có hợp đồng trách nhiệm thì phải bồi thường theo hợp đồng trách nhiệm; trường hợp do thiên tai, hỏa hoạn, địch họa, dịch bệnh nguy hiểm, thảm họa, sự kiện xảy ra khách quan không thể lường trước được và không thể khắc phục được mặc dù đã áp dụng mọi biện pháp cần thiết và khả năng cho phép thì không phải bồi thường.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    }
+   ],
+   "source": {
+    "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+    "document_number": "45/2019/QH14",
+    "consolidated_number": "18/VBHN-VPQH",
+    "consolidated_date": "2026-02-12",
+    "effective_from": "2021-01-01",
+    "coverage_until": "2027-02-28",
+    "not_included": [
+     "Luật 52/2026/QH16"
+    ],
+    "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+   }
+  },
+  "168": {
+   "article": 168,
+   "heading": "Điều 168. Tham gia bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp",
+   "article_title": "Tham gia bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp",
+   "chapter": "XII",
+   "chapter_title": "BẢO HIỂM XÃ HỘI, BẢO HIỂM Y TẾ, BẢO HIỂM THẤT NGHIỆP",
+   "intro": "",
+   "clauses": [
+    {
+     "chunk_id": "d168-k1",
+     "citation": "Khoản 1 Điều 168",
+     "clause": "1",
+     "content": "1. Người sử dụng lao động, người lao động phải tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp; người lao động được hưởng các chế độ theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế và bảo hiểm thất nghiệp.\nKhuyến khích người sử dụng lao động, người lao động tham gia các hình thức bảo hiểm khác đối với người lao động.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d168-k2",
+     "citation": "Khoản 2 Điều 168",
+     "clause": "2",
+     "content": "2. Trong thời gian người lao động nghỉ việc hưởng chế độ bảo hiểm xã hội thì người sử dụng lao động không phải trả lương cho người lao động, trừ trường hợp hai bên có thỏa thuận khác.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    },
+    {
+     "chunk_id": "d168-k3",
+     "citation": "Khoản 3 Điều 168",
+     "clause": "3",
+     "content": "3. Đối với người lao động không thuộc đối tượng tham gia bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp thì người sử dụng lao động có trách nhiệm chi trả thêm cùng lúc với kỳ trả lương một khoản tiền cho người lao động tương đương với mức người sử dụng lao động đóng bảo hiểm xã hội bắt buộc, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động theo quy định của pháp luật về bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp.",
+     "text_effective_from": "2021-01-01",
+     "change_type": null,
+     "amended_by": []
+    }
+   ],
+   "source": {
+    "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+    "document_number": "45/2019/QH14",
+    "consolidated_number": "18/VBHN-VPQH",
+    "consolidated_date": "2026-02-12",
+    "effective_from": "2021-01-01",
+    "coverage_until": "2027-02-28",
+    "not_included": [
+     "Luật 52/2026/QH16"
+    ],
+    "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+   }
+  }
+ },
+ "meta": {
+  "source": {
+   "title": "Bộ luật Lao động (Văn bản hợp nhất)",
+   "document_number": "45/2019/QH14",
+   "consolidated_number": "18/VBHN-VPQH",
+   "consolidated_date": "2026-02-12",
+   "effective_from": "2021-01-01",
+   "coverage_until": "2027-02-28",
+   "not_included": [
+    "Luật 52/2026/QH16"
+   ],
+   "source_page": "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-18-vbhn-vpqh-468971.htm"
+  },
+  "max_question_chars": 500
+ }
+}

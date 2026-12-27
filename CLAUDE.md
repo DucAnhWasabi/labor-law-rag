@@ -106,6 +106,9 @@ docker compose run --rm api python -m app.rag.ingest   # after `up`; EMBEDDING_P
 npm install
 npm run dev                   # http://localhost:5173, proxies /api -> :8000
 npm run build
+npm run e2e                   # Playwright on the installed Chrome; SHOTS=../docs/screenshots saves pictures
+# Sample screens, no server needed: http://localhost:5173/?mau=tra-loi (states: src/sample/sampleApi.ts)
+backend/.venv/Scripts/python scripts/make_ui_samples.py   # from repo root: sample data from the parsed Code
 ```
 
 ## Rules
