@@ -200,7 +200,7 @@ def _matrix(m: dict, cols) -> list[str]:
 def to_markdown(a: dict) -> str:
     p, c, f, n = a["points"], a["correctness"], a["faithful"], a["near_scope"]
     lines = [
-        f"# User vs judge v2: {a['run_id']}",
+        f"# User vs judge v{a.get('judge_version', 2)}: {a['run_id']}",
         "",
         "Produced by `python -m app.evaluation.agreement_v2` from the user's blind mode B "
         "grades (`human/quiz_grades.json`), the judge verdicts in `results.jsonl` (newest "
@@ -323,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
     except AgreementError as e:
         print(f"refused: {e}")
         return 1
+    a["judge_version"] = config.get("judge_version", 2)
     out = human.human_dir(run_dir)
     (out / "agreement_v2.json").write_text(
         json.dumps(a, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"

@@ -370,4 +370,8 @@ G3 was the last generation experiment.
 - **Human check:** `python -m app.evaluation.human export-by-type --run-id 20261227-test-final` drew the sample without reading the judge.
   - 12 answerable items, 4 per type.
   - The 2 near_scope items the system answered.
-- **Results:** not reported until the user has graded the sample blind.
+- **Results:** reported after the user graded the sample blind. They are in `docs/evaluation.md` section 5, next to the dev numbers. On test, fully correct is 0.675 [0.525, 0.825] (n=40); near_scope unsafe is 1 of 13 (nsc-34); there are no false refusals.
+- **Human vs judge v3 on the test sample:**
+  - Points agree 20 of 24 (kappa 0.55).
+  - Correctness agrees 10 of 12 (kappa 0.67).
+  - Source: `eval/runs/20261227-test-final/human/agreement_v2.md`.

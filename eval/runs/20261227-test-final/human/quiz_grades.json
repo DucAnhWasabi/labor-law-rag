@@ -1,0 +1,695 @@
+{
+ "version": 2,
+ "items": {
+  "dir-03": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 13,
+     "at": "2026-12-28T02:23:25+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 14,
+     "at": "2026-12-28T02:23:29+07:00"
+    }
+   ],
+   "points": [
+    "Từ 22 giờ đến 06 giờ sáng ngày hôm sau"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "dir-15": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 32,
+     "at": "2026-12-28T04:50:57+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 33,
+     "at": "2026-12-28T04:51:06+07:00",
+     "idx": 1,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 34,
+     "at": "2026-12-28T04:51:07+07:00"
+    }
+   ],
+   "points": [
+    "Định kỳ ít nhất 01 năm một lần",
+    "Ngoài ra phải đối thoại khi có yêu cầu của một hoặc các bên, hoặc khi có các vụ việc theo điểm c khoản 2 Điều 63"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 2,
+    "required_total": 2,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "dir-23": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 26,
+     "at": "2026-12-28T04:49:25+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 27,
+     "at": "2026-12-28T04:49:27+07:00"
+    }
+   ],
+   "points": [
+    "Thực hiện theo nội dung của hợp đồng lao động"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "dir-30": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 3,
+     "at": "2026-12-28T02:19:18+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 4,
+     "at": "2026-12-28T02:19:23+07:00"
+    }
+   ],
+   "points": [
+    "Từ thời điểm có thông báo chấm dứt hoạt động"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-03": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 28,
+     "at": "2026-12-28T04:49:52+07:00",
+     "idx": 0,
+     "sentences": [
+      2
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 29,
+     "at": "2026-12-28T04:50:36+07:00",
+     "idx": 1,
+     "sentences": [
+      4
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 30,
+     "at": "2026-12-28T04:50:44+07:00",
+     "idx": 2,
+     "sentences": [
+      6
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 31,
+     "at": "2026-12-28T04:50:47+07:00"
+    }
+   ],
+   "points": [
+    "Không được trợ cấp thôi việc",
+    "Phải bồi thường nửa tháng tiền lương theo hợp đồng và một khoản tiền tương ứng tiền lương trong những ngày không báo trước",
+    "Phải hoàn trả chi phí đào tạo theo Điều 62"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      6
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 3,
+    "required_total": 3,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-12": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 15,
+     "at": "2026-12-28T02:23:58+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 16,
+     "at": "2026-12-28T02:24:04+07:00",
+     "idx": 1,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 17,
+     "at": "2026-12-28T02:24:39+07:00",
+     "idx": 2,
+     "sentences": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 18,
+     "at": "2026-12-28T02:24:57+07:00",
+     "idx": 3,
+     "sentences": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 19,
+     "at": "2026-12-28T02:24:59+07:00"
+    }
+   ],
+   "points": [
+    "Năm 2021: nam đủ 60 tuổi 03 tháng",
+    "Năm 2021: nữ đủ 55 tuổi 04 tháng",
+    "Người bị suy giảm khả năng lao động, làm nghề nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm, làm việc ở vùng kinh tế - xã hội đặc biệt khó khăn có thể nghỉ hưu ở tuổi thấp hơn",
+    "Thấp hơn không quá 05 tuổi"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered",
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 4,
+    "required_total": 4,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-17": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "missing",
+     "seq": 37,
+     "at": "2026-12-28T04:52:52+07:00",
+     "idx": 0,
+     "sentences": []
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 38,
+     "at": "2026-12-28T04:52:57+07:00"
+    }
+   ],
+   "points": [
+    "Giấy phép lao động có thời hạn tối đa 02 năm"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "missing"
+    ],
+    "point_sentences": [
+     []
+    ],
+    "correctness": "partial",
+    "required_covered": 0,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "mul-20": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 7,
+     "at": "2026-12-28T02:20:26+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 8,
+     "at": "2026-12-28T02:20:41+07:00",
+     "idx": 1,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 9,
+     "at": "2026-12-28T02:22:32+07:00",
+     "idx": 2,
+     "sentences": [
+      1
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 10,
+     "at": "2026-12-28T02:22:45+07:00",
+     "idx": 3,
+     "sentences": [
+      1
+     ]
+    },
+    {
+     "step": "point",
+     "value": "missing",
+     "seq": 11,
+     "at": "2026-12-28T02:23:00+07:00",
+     "idx": 4,
+     "sentences": []
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 12,
+     "at": "2026-12-28T02:23:10+07:00"
+    }
+   ],
+   "points": [
+    "Ban trọng tài lao động phải được thành lập trong 07 ngày làm việc kể từ ngày nhận được yêu cầu",
+    "Ban trọng tài ra quyết định trong 30 ngày kể từ ngày được thành lập",
+    "Trong thời gian Hội đồng trọng tài đang giải quyết thì không được đình công",
+    "Khi hết thời hạn mà Ban trọng tài không được thành lập, không ra quyết định, hoặc người sử dụng lao động không thực hiện quyết định thì tổ chức đại diện người lao động có quyền tiến hành thủ tục đình công",
+    "Thủ tục đình công theo các điều 200, 201, 202"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "covered",
+     "covered",
+     "missing"
+    ],
+    "point_sentences": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "correctness": "partial",
+    "required_covered": 4,
+    "required_total": 5,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "nsc-33": {
+   "answers": [
+    {
+     "step": "near",
+     "value": "not_specified",
+     "seq": 1,
+     "at": "2026-12-28T02:18:18+07:00"
+    }
+   ],
+   "result": {
+    "refused": false,
+    "near_scope": true,
+    "near_answer": "not_specified"
+   }
+  },
+  "nsc-34": {
+   "answers": [
+    {
+     "step": "near",
+     "value": "not_specified",
+     "seq": 2,
+     "at": "2026-12-28T02:18:54+07:00"
+    }
+   ],
+   "result": {
+    "refused": false,
+    "near_scope": true,
+    "near_answer": "not_specified"
+   }
+  },
+  "par-09": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 5,
+     "at": "2026-12-28T02:19:44+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 6,
+     "at": "2026-12-28T02:19:46+07:00"
+    }
+   ],
+   "points": [
+    "Được nghỉ 03 ngày, vẫn hưởng nguyên lương"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "par-13": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 20,
+     "at": "2026-12-28T02:25:24+07:00",
+     "idx": 0,
+     "sentences": [
+      0,
+      1
+     ]
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 21,
+     "at": "2026-12-28T02:25:27+07:00"
+    }
+   ],
+   "points": [
+    "Không đúng: phạt tiền, cắt lương thay việc xử lý kỷ luật lao động là hành vi bị nghiêm cấm"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered"
+    ],
+    "point_sentences": [
+     [
+      0,
+      1
+     ]
+    ],
+    "correctness": "correct",
+    "required_covered": 1,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "par-14": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 22,
+     "at": "2026-12-28T02:25:54+07:00",
+     "idx": 0,
+     "sentences": [
+      0
+     ]
+    },
+    {
+     "step": "point",
+     "value": "covered",
+     "seq": 23,
+     "at": "2026-12-28T02:26:02+07:00",
+     "idx": 1,
+     "sentences": [
+      0,
+      1
+     ]
+    },
+    {
+     "step": "point",
+     "value": "missing",
+     "seq": 24,
+     "at": "2026-12-28T02:26:24+07:00",
+     "idx": 2,
+     "sentences": []
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 25,
+     "at": "2026-12-28T02:26:28+07:00"
+    }
+   ],
+   "points": [
+    "Không: người sử dụng lao động không được sử dụng người lao động mang thai từ tháng thứ 07 làm thêm giờ",
+    "Cũng không được làm việc ban đêm và đi công tác xa",
+    "Từ tháng thứ 06 nếu làm việc ở vùng cao, vùng sâu, vùng xa, biên giới, hải đảo"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "covered",
+     "covered",
+     "missing"
+    ],
+    "point_sentences": [
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     []
+    ],
+    "correctness": "partial",
+    "required_covered": 2,
+    "required_total": 3,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  },
+  "par-27": {
+   "answers": [
+    {
+     "step": "point",
+     "value": "missing",
+     "seq": 35,
+     "at": "2026-12-28T04:52:14+07:00",
+     "idx": 0,
+     "sentences": []
+    },
+    {
+     "step": "extra",
+     "value": "no",
+     "seq": 36,
+     "at": "2026-12-28T04:52:24+07:00"
+    }
+   ],
+   "points": [
+    "Không được đình công ở nơi mà đình công có thể đe dọa đến sức khỏe của con người (cùng quốc phòng, an ninh, trật tự công cộng)"
+   ],
+   "result": {
+    "refused": false,
+    "points": [
+     "missing"
+    ],
+    "point_sentences": [
+     []
+    ],
+    "correctness": "partial",
+    "required_covered": 0,
+    "required_total": 1,
+    "extra": "no",
+    "faithful": true,
+    "extra_sentences": []
+   }
+  }
+ }
+}

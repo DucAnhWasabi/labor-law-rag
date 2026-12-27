@@ -111,10 +111,13 @@ Mode A on the items reopened in qa_v3 (`qa_v3.review.json`, the new log only) an
 |---|---|---|---|---|---|
 | A (reopened, qa_v3) | 67 | {'required': 63, 'optional': 4} | 5.0 | 17 | 4 chosen, 4 kept |
 | B (20261225-g1-dev) | 30 | {'point:covered': 16, 'extra:no': 8, 'near:unsafe': 2, 'point:missing': 1, 'refusal:no': 1, 'point:incomplete': 1, 'near:not_specified': 1} | 11.0 | 6 | n/a (blind) |
+| B (20261227-test-final) | 38 | {'point:covered': 20, 'extra:no': 12, 'point:missing': 4, 'near:not_specified': 2} | 14.0 | 4 | n/a (blind) |
 
 Mode A: the assistant proposed {'required': 67}. Median time per point decision, reading included: 11.5 s. Clicked positions: {'point': {1: 16, 2: 12, 3: 24, 4: 15}, 'missing': {1: 15, 2: 6}, 'confirm': {1: 5, 2: 16}}.
 
 Mode B 20261225-g1-dev: 12 items, 2026-12-26T05:35:35+07:00 to 2026-12-26T05:46:15+07:00; seconds per item (reading included) 12, 16, 19, 26, 31, 34, 36, 44, 82, 134, 201, 605; median 35.0 s. Clicked positions: {'point': {1: 5, 2: 8, 3: 4}, 'extra': {1: 3, 2: 1, 3: 1, 4: 3}, 'refusal': {1: 1}, 'near': {1: 2, 3: 1}, 'sentence': {'not mentioned': 1, 'sentence': 17}}.
+
+Mode B 20261227-test-final: 14 items, 2026-12-28T02:18:18+07:00 to 2026-12-28T04:52:57+07:00; seconds per item (reading included) 19, 20, 23, 28, 29, 33, 36, 61, 77, 80, 90, 204, 600, 602; median 48.5 s. Clicked positions: {'point': {1: 9, 2: 6, 3: 5}, 'extra': {1: 4, 2: 2, 3: 3, 4: 3}, 'near': {2: 2}, 'sentence': {'not mentioned': 4, 'sentence': 20}}.
 
 Mode A rule (unchanged): flagged 4 of 21 items: mul-02, mul-14, mul-15, mul-19.
 

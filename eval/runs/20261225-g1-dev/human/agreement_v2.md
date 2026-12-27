@@ -1,4 +1,4 @@
-# User vs judge v2: 20261225-g1-dev
+# User vs judge v3: 20261225-g1-dev
 
 Produced by `python -m app.evaluation.agreement_v2` from the user's blind mode B grades (`human/quiz_grades.json`), the judge verdicts in `results.jsonl` (newest record per item) and `near_scope.json`. A small sample: the percentages are counts, not estimates.
 

@@ -167,7 +167,7 @@ def positions_b(quiz: dict, run_id: str) -> dict[str, dict]:
     }
     out: dict[str, Counter] = {k: Counter() for k in (*opts, "sentence")}
     for item_id, m in quiz["items"].items():
-        for a in m["answers"]:
+        for a in _clicks(m):
             step = a["step"]
             if step == "point":
                 out["sentence"]["not mentioned" if a["value"] == "missing" else "sentence"] += 1
@@ -179,11 +179,16 @@ def positions_b(quiz: dict, run_id: str) -> dict[str, dict]:
     return {k: dict(sorted(v.items(), key=str)) for k, v in out.items() if v}
 
 
+def _clicks(item: dict) -> list[dict]:
+    """The answers clicked on the page: a later correction (`human correct`) is not one."""
+    return [a for a in item["answers"] if "correction" not in a]
+
+
 def item_times_b(quiz: dict) -> dict[str, float]:
     """Seconds per graded item: from the previous saved answer (reading, capped at
     MAX_LEAD_SECONDS) to the item's last answer."""
     answers = sorted(
-        ({**a, "item": i} for i, m in quiz["items"].items() for a in m["answers"]),
+        ({**a, "item": i} for i, m in quiz["items"].items() for a in _clicks(m)),
         key=lambda a: (a["at"], a["seq"]),
     )
     out: dict[str, float] = {}
@@ -203,7 +208,7 @@ def item_times_b(quiz: dict) -> dict[str, float]:
 # ----- mode B -------------------------------------------------------------------------
 def mode_b(quiz: dict) -> dict:
     """`quiz`: the whole quiz_grades.json of a run."""
-    answers = [{**a, "item": i} for i, m in quiz["items"].items() for a in m["answers"]]
+    answers = [{**a, "item": i} for i, m in quiz["items"].items() for a in _clicks(m)]
     out = _summary(answers, lambda e: f"{e['step']}:{e['value']}")
     out["invalid"] = quiz.get("invalid")
     return out

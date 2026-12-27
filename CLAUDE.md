@@ -18,7 +18,8 @@ optional points, drafted and verified by the assistant at the user's request (no
 review); judge v2 grades each required point.
 Judge v3 (ADR 0016) is frozen to the end of the project. Generation experiments are done:
 G1 and G3 were not accepted, so /ask keeps the G0 prompt (`docs/experiments.md`). Final configuration R0 + G0 + judge v3,
-frozen at git tag `eval-freeze-v1` (ADR 0017) before the single test run.
+frozen at git tag `eval-freeze-v1` (ADR 0017); the test split was run once
+(`eval/runs/20261227-test-final/`), results and limitations in `docs/evaluation.md`.
 
 ## Stack
 

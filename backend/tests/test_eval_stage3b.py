@@ -482,3 +482,24 @@ def test_resume_of_old_runs_and_answer_check_cache_validator() -> None:
     assert run._valid_answer('{"ideas": []}')
     assert run._valid_answer('{"answer": "a", "citations": [], "refused": true}')
     assert not run._valid_answer('{"x": 1}')
+
+
+def test_mode_b_audit_leaves_out_later_corrections() -> None:
+    quiz = {
+        "items": {
+            "x": {
+                "answers": [
+                    {"step": "refusal", "value": "no", "seq": 1, "at": "2026-12-26T05:00:00+07:00"},
+                    {
+                        "step": "refusal",
+                        "value": "yes",
+                        "seq": 2,
+                        "at": "2026-12-27T15:00:00+07:00",
+                        "correction": {"replaces_seq": 1, "previous": "no", "reason": "r"},
+                    },
+                ]
+            }
+        }
+    }
+    assert qa.item_times_b(quiz) == {"x": qa.MAX_LEAD_SECONDS}
+    assert qa.mode_b(quiz)["options"] == {"refusal:no": 1}

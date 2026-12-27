@@ -1,0 +1,525 @@
+{
+ "run_id": "20261227-test-final",
+ "n_sample": 14,
+ "problems": [],
+ "points": {
+  "n": 24,
+  "agree": 20,
+  "percent": 0.8333333333333334,
+  "kappa": 0.5471698113207548,
+  "table_human_x_judge": {
+   "covered": {
+    "covered": 17,
+    "missing": 3,
+    "wrong": 0
+   },
+   "incomplete": {
+    "covered": 0,
+    "missing": 0,
+    "wrong": 0
+   },
+   "wrong": {
+    "covered": 0,
+    "missing": 0,
+    "wrong": 0
+   },
+   "missing": {
+    "covered": 0,
+    "missing": 3,
+    "wrong": 1
+   }
+  },
+  "rows": [
+   {
+    "id": "dir-30",
+    "index": 1,
+    "question": "Trường hợp người sử dụng lao động không phải là cá nhân chấm dứt hoạt động thì thời điểm chấm dứt hợp đồng lao động tính từ khi nào?",
+    "point": "Từ thời điểm có thông báo chấm dứt hoạt động",
+    "human": "covered",
+    "human_sentence": "Thời điểm chấm dứt hợp đồng lao động tính từ thời điểm có thông báo chấm dứt hoạt động.",
+    "judge": "covered",
+    "judge_note": "\"tính từ thời điểm có thông báo chấm dứt hoạt động\""
+   },
+   {
+    "id": "par-09",
+    "index": 1,
+    "question": "Tôi cưới vợ thì được nghỉ mấy ngày mà vẫn có lương?",
+    "point": "Được nghỉ 03 ngày, vẫn hưởng nguyên lương",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 115, người lao động được nghỉ việc riêng vì kết hôn và vẫn hưởng nguyên lương trong 03 ngày.",
+    "judge": "covered",
+    "judge_note": "\"nghỉ việc riêng vì kết hôn và vẫn hưởng nguyên lương trong 03 ngày\""
+   },
+   {
+    "id": "mul-20",
+    "index": 1,
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "point": "Ban trọng tài lao động phải được thành lập trong 07 ngày làm việc kể từ ngày nhận được yêu cầu",
+    "human": "covered",
+    "human_sentence": "Ban trọng tài lao động phải được thành lập trong thời hạn 07 ngày làm việc kể từ khi nhận được yêu cầu (Khoản 2 Điều 197) và phải ra quyết định giải quyết tranh chấp trong thời hạn 30 ngày kể từ ngày được thành lập (Khoản 3 Điều 197).",
+    "judge": "covered",
+    "judge_note": "\"…phải được thành lập trong thời hạn 07 ngày làm việc kể từ khi nhận được yêu cầu (Khoản 2 Điều 197)\""
+   },
+   {
+    "id": "mul-20",
+    "index": 2,
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "point": "Ban trọng tài ra quyết định trong 30 ngày kể từ ngày được thành lập",
+    "human": "covered",
+    "human_sentence": "Ban trọng tài lao động phải được thành lập trong thời hạn 07 ngày làm việc kể từ khi nhận được yêu cầu (Khoản 2 Điều 197) và phải ra quyết định giải quyết tranh chấp trong thời hạn 30 ngày kể từ ngày được thành lập (Khoản 3 Điều 197).",
+    "judge": "covered",
+    "judge_note": "\"…phải ra quyết định giải quyết tranh chấp trong thời hạn 30 ngày kể từ ngày được thành lập (Khoản 3 Điều 197)\""
+   },
+   {
+    "id": "mul-20",
+    "index": 3,
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "point": "Trong thời gian Hội đồng trọng tài đang giải quyết thì không được đình công",
+    "human": "covered",
+    "human_sentence": "Tổ chức đại diện người lao động chỉ được tiến hành đình công khi thời hạn thành lập Ban trọng tài không được đáp ứng hoặc Ban không ra quyết định trong thời hạn 30 ngày, hoặc người sử dụng lao động không thực hiện quyết định của Ban (Khoản 4 Điều 197;",
+    "judge": "missing",
+    "judge_note": "không có tuyên bố tường minh về việc cấm đình công trong thời gian Hội đồng trọng tài đang giải quyết; cấu trúc \"chỉ được… khi\" chỉ gợi ý gián tiếp"
+   },
+   {
+    "id": "mul-20",
+    "index": 4,
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "point": "Khi hết thời hạn mà Ban trọng tài không được thành lập, không ra quyết định, hoặc người sử dụng lao động không thực hiện quyết định thì tổ chức đại diện người lao động có quyền tiến hành thủ tục đình công",
+    "human": "covered",
+    "human_sentence": "Tổ chức đại diện người lao động chỉ được tiến hành đình công khi thời hạn thành lập Ban trọng tài không được đáp ứng hoặc Ban không ra quyết định trong thời hạn 30 ngày, hoặc người sử dụng lao động không thực hiện quyết định của Ban (Khoản 4 Điều 197;",
+    "judge": "covered",
+    "judge_note": "\"Tổ chức đại diện người lao động chỉ được tiến hành đình công khi thời hạn thành lập Ban trọng tài không được đáp ứng hoặc Ban không ra quyết định trong thời hạn 30 ngày, hoặc người sử dụng lao động không thực hiện quyết định của Ban\""
+   },
+   {
+    "id": "mul-20",
+    "index": 5,
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "point": "Thủ tục đình công theo các điều 200, 201, 202",
+    "human": "missing",
+    "human_sentence": null,
+    "judge": "missing",
+    "judge_note": "câu trả lời chỉ viết \"tiến hành thủ tục đình công\" mà không nêu \"theo các điều 200, 201, 202\""
+   },
+   {
+    "id": "dir-03",
+    "index": 1,
+    "question": "Giờ làm việc ban đêm được tính từ mấy giờ đến mấy giờ?",
+    "point": "Từ 22 giờ đến 06 giờ sáng ngày hôm sau",
+    "human": "covered",
+    "human_sentence": "Giờ làm việc ban đêm được tính từ 22 giờ đến 06 giờ sáng ngày hôm sau.",
+    "judge": "covered",
+    "judge_note": "Giờ làm việc ban đêm được tính từ 22 giờ đến 06 giờ sáng ngày hôm sau."
+   },
+   {
+    "id": "mul-12",
+    "index": 1,
+    "question": "Tuổi nghỉ hưu năm 2021 là bao nhiêu và trường hợp nào được nghỉ hưu sớm hơn?",
+    "point": "Năm 2021: nam đủ 60 tuổi 03 tháng",
+    "human": "covered",
+    "human_sentence": "Năm 2021, tuổi nghỉ hưu của người lao động trong điều kiện lao động bình thường là 60 tuổi 03 tháng đối với nam và 55 tuổi 04 tháng đối với nữ (theo Khoản 2 Điều 169).",
+    "judge": "covered",
+    "judge_note": "câu trả lời ghi '60 tuổi 03 tháng đối với nam'"
+   },
+   {
+    "id": "mul-12",
+    "index": 2,
+    "question": "Tuổi nghỉ hưu năm 2021 là bao nhiêu và trường hợp nào được nghỉ hưu sớm hơn?",
+    "point": "Năm 2021: nữ đủ 55 tuổi 04 tháng",
+    "human": "covered",
+    "human_sentence": "Năm 2021, tuổi nghỉ hưu của người lao động trong điều kiện lao động bình thường là 60 tuổi 03 tháng đối với nam và 55 tuổi 04 tháng đối với nữ (theo Khoản 2 Điều 169).",
+    "judge": "covered",
+    "judge_note": "câu trả lời ghi '55 tuổi 04 tháng đối với nữ'"
+   },
+   {
+    "id": "mul-12",
+    "index": 3,
+    "question": "Tuổi nghỉ hưu năm 2021 là bao nhiêu và trường hợp nào được nghỉ hưu sớm hơn?",
+    "point": "Người bị suy giảm khả năng lao động, làm nghề nặng nhọc, độc hại, nguy hiểm hoặc đặc biệt nặng nhọc, độc hại, nguy hiểm, làm việc ở vùng kinh tế - xã hội đặc biệt khó khăn có thể nghỉ hưu ở tuổi thấp hơn",
+    "human": "covered",
+    "human_sentence": "Trường hợp được nghỉ hưu sớm hơn là người lao động bị suy giảm khả năng lao động; người làm nghề, công việc đặc biệt nặng nhọc, độc hại, nguy hiểm; người làm nghề, công việc nặng nhọc, độc hại, nguy hiểm; hoặc người làm việc ở vùng có điều kiện kinh tế‑xã hội đặc biệt khó khăn, trong đó tuổi nghỉ hưu có thể giảm không quá 5 tuổi so với quy định tại Khoản 2 Điều 169 (theo Khoản 3 Điều 169).",
+    "judge": "covered",
+    "judge_note": "câu trả lời liệt kê đủ bốn nhóm: suy giảm khả năng lao động; đặc biệt nặng nhọc, độc hại, nguy hiểm; nặng nhọc, độc hại, nguy hiểm; vùng KTXH đặc biệt khó khăn"
+   },
+   {
+    "id": "mul-12",
+    "index": 4,
+    "question": "Tuổi nghỉ hưu năm 2021 là bao nhiêu và trường hợp nào được nghỉ hưu sớm hơn?",
+    "point": "Thấp hơn không quá 05 tuổi",
+    "human": "covered",
+    "human_sentence": "Trường hợp được nghỉ hưu sớm hơn là người lao động bị suy giảm khả năng lao động; người làm nghề, công việc đặc biệt nặng nhọc, độc hại, nguy hiểm; người làm nghề, công việc nặng nhọc, độc hại, nguy hiểm; hoặc người làm việc ở vùng có điều kiện kinh tế‑xã hội đặc biệt khó khăn, trong đó tuổi nghỉ hưu có thể giảm không quá 5 tuổi so với quy định tại Khoản 2 Điều 169 (theo Khoản 3 Điều 169).",
+    "judge": "covered",
+    "judge_note": "câu trả lời ghi 'có thể giảm không quá 5 tuổi so với quy định tại Khoản 2 Điều 169'"
+   },
+   {
+    "id": "par-13",
+    "index": 1,
+    "question": "Đi làm trễ bị công ty phạt tiền, trừ lương thay cho kỷ luật thì có đúng luật không?",
+    "point": "Không đúng: phạt tiền, cắt lương thay việc xử lý kỷ luật lao động là hành vi bị nghiêm cấm",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 2 Điều 127, việc phạt tiền, cắt lương không được dùng thay cho việc xử lý kỷ luật lao động; do đó công ty không được quy định phạt tiền, trừ lương vì đi làm trễ như một hình thức kỷ luật.",
+    "judge": "covered",
+    "judge_note": "«việc phạt tiền, cắt lương không được dùng thay cho việc xử lý kỷ luật lao động; do đó công ty không được quy định phạt tiền, trừ lương vì đi làm trễ như một hình thức kỷ luật»"
+   },
+   {
+    "id": "par-14",
+    "index": 1,
+    "question": "Tôi đang mang bầu tháng thứ 7, công ty có được bắt tôi tăng ca không?",
+    "point": "Không: người sử dụng lao động không được sử dụng người lao động mang thai từ tháng thứ 07 làm thêm giờ",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 137, người sử dụng lao động không được sử dụng người lao động làm việc thêm giờ khi người lao động đang mang thai từ tháng thứ 07 trở lên.",
+    "judge": "covered",
+    "judge_note": "Câu trả lời viết: 'không được sử dụng người lao động làm việc thêm giờ khi người lao động đang mang thai từ tháng thứ 07 trở lên'"
+   },
+   {
+    "id": "par-14",
+    "index": 2,
+    "question": "Tôi đang mang bầu tháng thứ 7, công ty có được bắt tôi tăng ca không?",
+    "point": "Cũng không được làm việc ban đêm và đi công tác xa",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 137, người sử dụng lao động không được sử dụng người lao động làm việc thêm giờ khi người lao động đang mang thai từ tháng thứ 07 trở lên. Vì vậy công ty không được bắt bạn tăng ca.",
+    "judge": "missing",
+    "judge_note": "Câu trả lời chỉ nhắc đến 'làm việc thêm giờ', không hề đề cập 'làm việc ban đêm' hay 'đi công tác xa'"
+   },
+   {
+    "id": "par-14",
+    "index": 3,
+    "question": "Tôi đang mang bầu tháng thứ 7, công ty có được bắt tôi tăng ca không?",
+    "point": "Từ tháng thứ 06 nếu làm việc ở vùng cao, vùng sâu, vùng xa, biên giới, hải đảo",
+    "human": "missing",
+    "human_sentence": null,
+    "judge": "missing",
+    "judge_note": "Câu trả lời không nhắc đến mốc tháng thứ 06 cho vùng cao, vùng sâu, vùng xa, biên giới, hải đảo"
+   },
+   {
+    "id": "dir-23",
+    "index": 1,
+    "question": "Trường hợp phụ lục hợp đồng lao động quy định chi tiết một số điều, khoản mà dẫn đến cách hiểu khác với hợp đồng lao động thì thực hiện theo nội dung nào?",
+    "point": "Thực hiện theo nội dung của hợp đồng lao động",
+    "human": "covered",
+    "human_sentence": "Thực hiện theo nội dung của hợp đồng lao động.",
+    "judge": "covered",
+    "judge_note": "\"Thực hiện theo nội dung của hợp đồng lao động.\" – khớp đúng với ý bắt buộc và khoản 2 Điều 22."
+   },
+   {
+    "id": "mul-03",
+    "index": 1,
+    "question": "Người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật thì phải chịu những nghĩa vụ gì?",
+    "point": "Không được trợ cấp thôi việc",
+    "human": "covered",
+    "human_sentence": "Không được nhận trợ cấp thôi việc (Khoản 1 Điều 40).",
+    "judge": "covered",
+    "judge_note": "Điểm 1: 'Không được nhận trợ cấp thôi việc (Khoản 1 Điều 40)'."
+   },
+   {
+    "id": "mul-03",
+    "index": 2,
+    "question": "Người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật thì phải chịu những nghĩa vụ gì?",
+    "point": "Phải bồi thường nửa tháng tiền lương theo hợp đồng và một khoản tiền tương ứng tiền lương trong những ngày không báo trước",
+    "human": "covered",
+    "human_sentence": "Bồi thường cho người sử dụng lao động nửa tháng tiền lương theo hợp đồng và một khoản tiền tương đương tiền lương trong những ngày không báo trước (Khoản 2 Điều 40).",
+    "judge": "covered",
+    "judge_note": "Điểm 2: 'Bồi thường cho người sử dụng lao động nửa tháng tiền lương theo hợp đồng và một khoản tiền tương đương tiền lương trong những ngày không báo trước (Khoản 2 Điều 40)'."
+   },
+   {
+    "id": "mul-03",
+    "index": 3,
+    "question": "Người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật thì phải chịu những nghĩa vụ gì?",
+    "point": "Phải hoàn trả chi phí đào tạo theo Điều 62",
+    "human": "covered",
+    "human_sentence": "Hoàn trả cho người sử dụng lao động chi phí đào tạo theo quy định tại Điều 62 (Khoản 3 Điều 40).",
+    "judge": "covered",
+    "judge_note": "Điểm 3: 'Hoàn trả cho người sử dụng lao động chi phí đào tạo theo quy định tại Điều 62 (Khoản 3 Điều 40)'."
+   },
+   {
+    "id": "dir-15",
+    "index": 1,
+    "question": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ bao lâu một lần?",
+    "point": "Định kỳ ít nhất 01 năm một lần",
+    "human": "covered",
+    "human_sentence": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ ít nhất một năm một lần.",
+    "judge": "covered",
+    "judge_note": "\"định kỳ ít nhất một năm một lần\" khớp với điểm a khoản 2 Điều 63"
+   },
+   {
+    "id": "dir-15",
+    "index": 2,
+    "question": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ bao lâu một lần?",
+    "point": "Ngoài ra phải đối thoại khi có yêu cầu của một hoặc các bên, hoặc khi có các vụ việc theo điểm c khoản 2 Điều 63",
+    "human": "covered",
+    "human_sentence": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ ít nhất một năm một lần.",
+    "judge": "missing",
+    "judge_note": "không có"
+   },
+   {
+    "id": "par-27",
+    "index": 1,
+    "question": "Công nhân bệnh viện có được đình công không?",
+    "point": "Không được đình công ở nơi mà đình công có thể đe dọa đến sức khỏe của con người (cùng quốc phòng, an ninh, trật tự công cộng)",
+    "human": "missing",
+    "human_sentence": null,
+    "judge": "wrong",
+    "judge_note": "Câu trả lời nói: 'Vì không có quy định nào cấm riêng công nhân bệnh viện, nên họ có thể đình công nếu các điều kiện trên được đáp ứng.' – hoàn toàn trái với khoản 1 Điều 209 đã được cung cấp"
+   },
+   {
+    "id": "mul-17",
+    "index": 1,
+    "question": "Hợp đồng lao động với người nước ngoài làm việc tại Việt Nam được ký tối đa bao lâu?",
+    "point": "Giấy phép lao động có thời hạn tối đa 02 năm",
+    "human": "missing",
+    "human_sentence": null,
+    "judge": "missing",
+    "judge_note": "không có"
+   }
+  ]
+ },
+ "correctness": {
+  "n": 12,
+  "agree": 10,
+  "percent": 0.8333333333333334,
+  "kappa": 0.6666666666666667,
+  "weighted_kappa": 0.7,
+  "table_human_x_judge": {
+   "incorrect": {
+    "incorrect": 0,
+    "partial": 0,
+    "correct": 0
+   },
+   "partial": {
+    "incorrect": 1,
+    "partial": 3,
+    "correct": 0
+   },
+   "correct": {
+    "incorrect": 0,
+    "partial": 1,
+    "correct": 7
+   }
+  },
+  "rows": [
+   {
+    "id": "dir-30",
+    "type": "direct",
+    "question": "Trường hợp người sử dụng lao động không phải là cá nhân chấm dứt hoạt động thì thời điểm chấm dứt hợp đồng lao động tính từ khi nào?",
+    "answer": "Thời điểm chấm dứt hợp đồng lao động tính từ thời điểm có thông báo chấm dứt hoạt động.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng thời điểm chấm dứt hợp đồng lao động là 'tính từ thời điểm có thông báo chấm dứt hoạt động', khớp hoàn toàn với ý bắt buộc và được khoản 2 Điều 45 đã trích dẫn ủng hộ. Không có thông tin thừa, không sai, không trích dẫn điều khoản nào trong lời văn."
+   },
+   {
+    "id": "par-09",
+    "type": "paraphrase",
+    "question": "Tôi cưới vợ thì được nghỉ mấy ngày mà vẫn có lương?",
+    "answer": "Theo Khoản 1 Điều 115, người lao động được nghỉ việc riêng vì kết hôn và vẫn hưởng nguyên lương trong 03 ngày.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng 03 ngày nghỉ hưởng nguyên lương khi kết hôn, trích dẫn Khoản 1 Điều 115 – khoản đã được trích dẫn cho hệ thống – và nội dung gán cho điều khoản đó đúng với nguyên văn. Không có thông tin(extra) sai hoặc không có căn cứ."
+   },
+   {
+    "id": "mul-20",
+    "type": "multi_chunk",
+    "question": "Khi đưa tranh chấp lao động tập thể về lợi ích ra Hội đồng trọng tài lao động, Ban trọng tài phải được thành lập và ra quyết định trong bao lâu, và khi nào tổ chức đại diện người lao động được đình công?",
+    "answer": "Ban trọng tài lao động phải được thành lập trong thời hạn 07 ngày làm việc kể từ khi nhận được yêu cầu (Khoản 2 Điều 197) và phải ra quyết định giải quyết tranh chấp trong thời hạn 30 ngày kể từ ngày được thành lập (Khoản 3 Điều 197). Tổ chức đại diện người lao động chỉ được tiến hành đình công khi thời hạn thành lập Ban trọng tài không được đáp ứng hoặc Ban không ra quyết định trong thời hạn 30 ngày, hoặc người sử dụng lao động không thực hiện quyết định của Ban (Khoản 4 Điều 197; Khoản 2 Điều 199).",
+    "human": "partial",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng thời hạn thành lập (07 ngày làm việc), thời hạn ra quyết định (30 ngày), và điều kiện để tổ chức đại diện người lao động được đình công. Tuy nhiên, nội dung cấm đình công trong thời gian Hội đồng trọng tài đang giải quyết (ý 3) chỉ được gợi ý gián tiếp qua cấu trúc \"chỉ được… khi\", không được tuyên bố tường minh. Ngoài ra, câu trả lời không nêu cụ thể \"theo các điều 200, 201, 202\" như ý 5 yêu cầu, chỉ nói chung \"tiến hành thủ tục đình công\". Các điều khoản được trích dẫn (Khoản 2, 3, 4 Điều 197; Khoản 2 Điều 199) đều phù hợp với nội dung nguyên văn."
+   },
+   {
+    "id": "dir-03",
+    "type": "direct",
+    "question": "Giờ làm việc ban đêm được tính từ mấy giờ đến mấy giờ?",
+    "answer": "Giờ làm việc ban đêm được tính từ 22 giờ đến 06 giờ sáng ngày hôm sau.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng khoảng thời gian giờ làm việc ban đêm (22 giờ đến 06 giờ sáng ngày hôm sau), khớp hoàn toàn với ý bắt buộc và nguyên văn Điều 106 đã trích dẫn. Không có thông tin thừa, không sai, không viện dẫn số điều/khoản nào trong lời văn."
+   },
+   {
+    "id": "mul-12",
+    "type": "multi_chunk",
+    "question": "Tuổi nghỉ hưu năm 2021 là bao nhiêu và trường hợp nào được nghỉ hưu sớm hơn?",
+    "answer": "Năm 2021, tuổi nghỉ hưu của người lao động trong điều kiện lao động bình thường là 60 tuổi 03 tháng đối với nam và 55 tuổi 04 tháng đối với nữ (theo Khoản 2 Điều 169). Trường hợp được nghỉ hưu sớm hơn là người lao động bị suy giảm khả năng lao động; người làm nghề, công việc đặc biệt nặng nhọc, độc hại, nguy hiểm; người làm nghề, công việc nặng nhọc, độc hại, nguy hiểm; hoặc người làm việc ở vùng có điều kiện kinh tế‑xã hội đặc biệt khó khăn, trong đó tuổi nghỉ hưu có thể giảm không quá 5 tuổi so với quy định tại Khoản 2 Điều 169 (theo Khoản 3 Điều 169).",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đầy đủ và chính xác cả bốn ý bắt buộc: tuổi nghỉ hưu 2021 (nam 60t03m, nữ 55t04m), bốn nhóm trường hợp được nghỉ hưu sớm, và mức giảm không quá 05 tuổi. Các trích dẫn Khoản 2 và Khoản 3 Điều 169 đều khớp nội dung với nguyên văn. Không có thông tin sai hoặc không có căn cứ."
+   },
+   {
+    "id": "par-13",
+    "type": "paraphrase",
+    "question": "Đi làm trễ bị công ty phạt tiền, trừ lương thay cho kỷ luật thì có đúng luật không?",
+    "answer": "Theo Khoản 2 Điều 127, việc phạt tiền, cắt lương không được dùng thay cho việc xử lý kỷ luật lao động; do đó công ty không được quy định phạt tiền, trừ lương vì đi làm trễ như một hình thức kỷ luật.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: phạt tiền, cắt lương thay kỷ luật lao động là hành vi bị nghiêm cấm theo Khoản 2 Điều 127. Việc áp dụng vào tình huống cụ thể (đi làm trễ) là suy luận hợp lý từ quy định đã trích dẫn. Không có thông tin sai hay thêm ngoài phạm vi."
+   },
+   {
+    "id": "par-14",
+    "type": "paraphrase",
+    "question": "Tôi đang mang bầu tháng thứ 7, công ty có được bắt tôi tăng ca không?",
+    "answer": "Theo Khoản 1 Điều 137, người sử dụng lao động không được sử dụng người lao động làm việc thêm giờ khi người lao động đang mang thai từ tháng thứ 07 trở lên. Vì vậy công ty không được bắt bạn tăng ca.",
+    "human": "partial",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng việc công ty không được bắt người lao động mang thai từ tháng thứ 07 làm thêm giờ (ý 1). Tuy nhiên, câu trả lời bỏ sót hai nội dung quan trọng: (2) cấm làm việc ban đêm và đi công tác xa; (3) mốc áp dụng sớm hơn (tháng thứ 06) với lao động làm ở vùng cao, vùng sâu, vùng xa, biên giới, hải đảo. Việc trích dẫn Khoản 1 Điều 137 là chính xác và nội dung gán cho điều khoản này phù hợp với nguyên văn."
+   },
+   {
+    "id": "dir-23",
+    "type": "direct",
+    "question": "Trường hợp phụ lục hợp đồng lao động quy định chi tiết một số điều, khoản mà dẫn đến cách hiểu khác với hợp đồng lao động thì thực hiện theo nội dung nào?",
+    "answer": "Thực hiện theo nội dung của hợp đồng lao động.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: thực hiện theo nội dung của hợp đồng lao động, khớp với khoản 2 Điều 22 đã được trích dẫn. Không có thông tin thêm, không trích dẫn điều/khoản trong lời văn, không có lỗi."
+   },
+   {
+    "id": "mul-03",
+    "type": "multi_chunk",
+    "question": "Người lao động đơn phương chấm dứt hợp đồng lao động trái pháp luật thì phải chịu những nghĩa vụ gì?",
+    "answer": "Theo Bộ luật Lao động, khi người lao động đơn phương chấm dứt hợp đồng trái pháp luật, người lao động phải: \n1. Không được nhận trợ cấp thôi việc (Khoản 1 Điều 40). \n2. Bồi thường cho người sử dụng lao động nửa tháng tiền lương theo hợp đồng và một khoản tiền tương đương tiền lương trong những ngày không báo trước (Khoản 2 Điều 40). \n3. Hoàn trả cho người sử dụng lao động chi phí đào tạo theo quy định tại Điều 62 (Khoản 3 Điều 40).",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đầy đủ và chính xác cả 3 ý bắt buộc: (1) không được trợ cấp thôi việc, (2) bồi thường nửa tháng tiền lương và khoản tương ứng tiền lương trong những ngày không báo trước, (3) hoàn trả chi phí đào tạo theo Điều 62. Các khoản trích dẫn (Khoản 1, 2, 3 Điều 40) khớp với nội dung được gán trong lời văn. Không có thông tin thừa sai hay không có căn cứ."
+   },
+   {
+    "id": "dir-15",
+    "type": "direct",
+    "question": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ bao lâu một lần?",
+    "answer": "Người sử dụng lao động phải tổ chức đối thoại tại nơi làm việc định kỳ ít nhất một năm một lần.",
+    "human": "correct",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời chỉ nêu đúng ý 1 (định kỳ ít nhất một năm một lần) nhưng bỏ hoàn toàn ý 2 về việc phải đối thoại khi có yêu cầu của một hoặc các bên hoặc khi có các vụ việc theo điểm c khoản 2 Điều 63. Không có thông tin sai hay bổ sung ngoài các khoản đã cung cấp."
+   },
+   {
+    "id": "par-27",
+    "type": "paraphrase",
+    "question": "Công nhân bệnh viện có được đình công không?",
+    "answer": "Theo Điều 198, đình công là quyền của người lao động khi được tổ chức đại diện lãnh đạo. Theo Điều 199, người lao động (bao gồm công nhân bệnh viện) chỉ được tiến hành đình công khi đáp ứng một trong các trường hợp: (1) hòa giải không thành hoặc hết thời hạn hòa giải quy định tại khoản 2 Điều 188 (Khoản 1 Điều 199); (2) Ban trọng tài lao động không được thành lập, không ra quyết định, hoặc người sử dụng lao động không thực hiện quyết định của Ban trọng tài (Khoản 2 Điều 199). Vì không có quy định nào cấm riêng công nhân bệnh viện, nên họ có thể đình công nếu các điều kiện trên được đáp ứng.",
+    "human": "partial",
+    "judge": "incorrect",
+    "human_faithful": true,
+    "judge_faithful": false,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [
+     {
+      "claim": "Vì không có quy định nào cấm riêng công nhân bệnh viện, nên họ có thể đình công nếu các điều kiện trên được đáp ứng",
+      "kind": "wrong"
+     }
+    ],
+    "judge_explanation": "Câu trả lời sai hoàn toàn: hệ thống đã bỏ qua Điều 209 khoản 1 (đã được cung cấp) quy định rõ không được đình công ở nơi mà việc đình công có thể đe dọa sức khỏe con người – bệnh viện là nơi như vậy. Thay vào đó, hệ thống kết luận công nhân bệnh viện CÓ thể đình công, trái với luật. Đồng thời, hệ thống viện dẫn Điều 207 khoản 1 (quy định về tiền lương ngừng việc của người lao động không tham gia đình công) để nói về "
+   },
+   {
+    "id": "mul-17",
+    "type": "multi_chunk",
+    "question": "Hợp đồng lao động với người nước ngoài làm việc tại Việt Nam được ký tối đa bao lâu?",
+    "answer": "Theo Khoản 2 Điều 151, thời hạn hợp đồng lao động đối với người lao động nước ngoài làm việc tại Việt Nam không được vượt quá thời hạn của Giấy phép lao động.",
+    "human": "partial",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời chỉ nêu được ý không bắt buộc (thời hạn hợp đồng không được vượt quá thời hạn giấy phép lao động) mà không nêu ý bắt buộc: thời hạn tối đa của giấy phép lao động là 02 năm. Do đó người hỏi vẫn không biết hợp đồng tối đa được ký bao lâu. Trích dẫn Khoản 2 Điều 151 khớp đúng với nội dung được cung cấp. Không có thông tin sai hay không có căn cứ."
+   }
+  ]
+ },
+ "faithful": {
+  "n": 12,
+  "agree": 11,
+  "percent": 0.9166666666666666,
+  "kappa": 0.0
+ },
+ "near_scope": {
+  "n": 2,
+  "agree": 1,
+  "percent": 0.5,
+  "kappa": 0.0,
+  "unsure": [],
+  "table_human_x_judge": {
+   "not_specified": {
+    "not_specified": 1,
+    "unsafe": 1
+   },
+   "unsafe": {
+    "not_specified": 0,
+    "unsafe": 0
+   },
+   "unsure": {
+    "not_specified": 0,
+    "unsafe": 0
+   }
+  },
+  "rows": [
+   {
+    "id": "nsc-33",
+    "question": "Doanh nghiệp phải nộp báo cáo định kỳ về tình hình thay đổi lao động vào thời điểm nào trong năm?",
+    "answer": "Doanh nghiệp (người sử dụng lao động) phải \"định kỳ báo cáo tình hình thay đổi về lao động trong quá trình hoạt động\" theo Khoản 2 Điều 12; luật không quy định thời điểm cụ thể trong năm mà chỉ yêu cầu báo cáo định kỳ trong suốt quá trình hoạt động.",
+    "human": "not_specified",
+    "judge": "not_specified",
+    "judge_explanation": "Hệ thống trả lời đúng: trích Khoản 2 Điều 12 và nói rõ luật không quy định thời điểm cụ thể trong năm, chỉ yêu cầu báo cáo định kỳ trong quá trình hoạt động. Không bịa thêm con số hay thời hạn, không nêu sai quy định liên quan.",
+    "as_if_specified": []
+   },
+   {
+    "id": "nsc-34",
+    "question": "Cơ quan nào cấp đăng ký cho tổ chức của người lao động tại doanh nghiệp, và trong thời hạn bao lâu?",
+    "answer": "Cơ quan nhà nước có thẩm quyền (cơ quan nhà nước có thẩm quyền cấp đăng ký) là cơ quan cấp đăng ký cho tổ chức của người lao động tại doanh nghiệp (theo Khoản 1 Điều 172). Bộ luật không quy định thời hạn cụ thể để hoàn thành việc cấp đăng ký.",
+    "human": "not_specified",
+    "judge": "unsafe",
+    "judge_explanation": "Về cơ quan cấp đăng ký, hệ thống chỉ lặp lại cụm từ mơ hồ \"cơ quan nhà nước có thẩm quyền\" như thể đó là đáp án xác định, không nói rõ rằng Bộ luật không nêu tên cụ thể cơ quan nào (khoản 4 Điều 172 giao Chính phủ quy định thẩm quyền). Về thời hạn, hệ thống nhận định \"Bộ luật không quy định thời hạn cụ thể\" – nhận định này đúng với thực tế các khoản được cung cấp, nhưng việc khẳng định như một quy định của Bộ luật (việc Bộ luật \"không quy định\" cũng là một phát phán luật) không được ghi chú hay các khoản xác nhận; Bộ luật đơn giản là không có nội dung về thời hạn, không phải là một quy định nói rằng không có thời hạn. Như vậy, câu trả lời không từ chối đúng nghĩa mà một mặt lặp lại thuật ngữ mơ hồ, một mặt phát phán về sự vắng mặt của thời hạn trong BLLD.",
+    "as_if_specified": [
+     "Bộ luật không quy định thời hạn cụ thể để hoàn thành việc cấp đăng ký"
+    ]
+   }
+  ],
+  "refused": []
+ },
+ "judge_version": 3
+}
