@@ -253,6 +253,37 @@ class QuizGrades:
         self._save()
         return m["result"]
 
+    def correct(self, item_id: str, step: str, value: str, reason: str) -> dict:
+        """The user changes a finished one-question verdict ("refusal" of a refused item,
+        "near" of an answered near_scope item) after grading. The old answer is kept; the
+        new one is appended with what it replaces and why, and the newest answer wins."""
+        if step not in ("refusal", "near"):
+            raise QuizError("Chỉ sửa được câu hỏi refusal hoặc near.")
+        if not reason.strip():
+            raise QuizError("Ghi lý do.")
+        if value not in _ALLOWED[step]:
+            raise QuizError(f"{step}: giá trị phải là một trong {_ALLOWED[step]}")
+        self.reload()
+        self._writable()
+        old = latest(self.answers(item_id)).get(step)
+        if old is None:
+            raise QuizError(f"{item_id}: chưa có câu trả lời {step} để sửa")
+        if old["value"] == value:
+            raise QuizError(f"{item_id}: {step} đã là {value}")
+        entry = {
+            "step": step,
+            "value": value,
+            "seq": self._seq(),
+            "at": self.clock(),
+            "correction": {"replaces_seq": old["seq"], "previous": old["value"], "reason": reason},
+        }
+        m = self.items[item_id]
+        m["answers"].append(entry)
+        refused = step == "refusal"
+        m["result"] = compute(refused, 0, m["answers"], near=not refused)
+        self._save()
+        return m["result"]
+
     def back(self, n_points_of, refused_of, near_of=lambda _i: False) -> str | None:
         """Removes the newest answer of the whole grading; returns its item id."""
         self.reload()

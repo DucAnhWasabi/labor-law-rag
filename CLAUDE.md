@@ -17,7 +17,8 @@ Measurement v2 (ADR 0011): `eval/datasets/qa_v2.jsonl` (default dataset) adds re
 optional points, drafted and verified by the assistant at the user's request (no human
 review); judge v2 grades each required point.
 Judge v3 (ADR 0016) is frozen to the end of the project. Generation experiments are done:
-G1 and G3 were not accepted, so /ask keeps the G0 prompt (`docs/experiments.md`). The test split has not been run.
+G1 and G3 were not accepted, so /ask keeps the G0 prompt (`docs/experiments.md`). Final configuration R0 + G0 + judge v3,
+frozen at git tag `eval-freeze-v1` (ADR 0017) before the single test run.
 
 ## Stack
 
@@ -84,6 +85,9 @@ python -m app.evaluation.rejudge --run-id ID --judge-upgrade      # move a run t
 python -m app.evaluation.agreement_v2 --run-id ID                 # user (mode B) vs judge v2: per point, per answer, near_scope
 python -m app.evaluation.quiz_audit [--run-id ID] [--apply] [--reopen]   # timing audit of quiz modes A/B/C (ADR 0015)
 python -m app.evaluation.human invalidate --run-id ID --reason "..."   # mark unusable mode B grades
+python -m app.evaluation.human export-by-type --run-id ID     # test-run sample: 12 by type + answered near_scope
+python -m app.evaluation.human correct --run-id ID --item ID --step refusal --value yes --reason "..."
+python -m app.evaluation.freeze write | check --run-id ID     # eval freeze before the test run (ADR 0017)
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

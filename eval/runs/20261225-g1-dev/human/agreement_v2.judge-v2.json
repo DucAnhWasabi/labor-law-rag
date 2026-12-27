@@ -1,0 +1,421 @@
+{
+ "run_id": "20261225-g1-dev",
+ "n_sample": 12,
+ "problems": [],
+ "points": {
+  "n": 18,
+  "agree": 15,
+  "percent": 0.8333333333333334,
+  "kappa": 0.3076923076923077,
+  "table_human_x_judge": {
+   "covered": {
+    "covered": 14,
+    "missing": 2,
+    "wrong": 0
+   },
+   "incomplete": {
+    "covered": 1,
+    "missing": 0,
+    "wrong": 0
+   },
+   "wrong": {
+    "covered": 0,
+    "missing": 0,
+    "wrong": 0
+   },
+   "missing": {
+    "covered": 0,
+    "missing": 1,
+    "wrong": 0
+   }
+  },
+  "rows": [
+   {
+    "id": "dir-14",
+    "index": 1,
+    "question": "Tiền lương làm thêm giờ vào ngày nghỉ hằng tuần ít nhất bằng bao nhiêu phần trăm?",
+    "point": "Ít nhất bằng 200%",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 98, tiền lương làm thêm giờ vào ngày nghỉ hằng tuần phải trả ít nhất 200 % tiền lương (theo đơn giá tiền lương hoặc tiền lương thực trả).",
+    "judge": "covered",
+    "judge_note": "\"ít nhất 200 % tiền lương (theo đơn giá tiền lương hoặc tiền lương thực trả)\""
+   },
+   {
+    "id": "dir-29",
+    "index": 1,
+    "question": "Bộ luật Lao động có hiệu lực thi hành từ ngày nào?",
+    "point": "Từ ngày 01 tháng 01 năm 2021",
+    "human": "covered",
+    "human_sentence": "Bộ luật Lao động có hiệu lực thi hành từ ngày 01/01/2021.",
+    "judge": "covered",
+    "judge_note": "\"có hiệu lực thi hành từ ngày 01/01/2021\" – khớp với ngày 01 tháng 01 năm 2021 trong khoản 1 Điều 220"
+   },
+   {
+    "id": "dir-29",
+    "index": 2,
+    "question": "Bộ luật Lao động có hiệu lực thi hành từ ngày nào?",
+    "point": "Bộ luật Lao động số 10/2012/QH13 hết hiệu lực kể từ ngày đó",
+    "human": "missing",
+    "human_sentence": null,
+    "judge": "missing",
+    "judge_note": "không có"
+   },
+   {
+    "id": "mul-13",
+    "index": 1,
+    "question": "Trong thời gian nào thì không được xử lý kỷ luật người lao động, và khi hết thời gian đó thì thời hiệu kỷ luật được kéo dài ra sao?",
+    "point": "Không được xử lý kỷ luật khi người lao động đang nghỉ ốm đau, điều dưỡng, nghỉ việc được người sử dụng lao động đồng ý",
+    "human": "covered",
+    "human_sentence": "- Nghỉ ốm đau, điều dưỡng;",
+    "judge": "covered",
+    "judge_note": "\"Nghỉ ốm đau, điều dưỡng; nghỉ việc có sự đồng ý của người sử dụng lao động\""
+   },
+   {
+    "id": "mul-13",
+    "index": 2,
+    "question": "Trong thời gian nào thì không được xử lý kỷ luật người lao động, và khi hết thời gian đó thì thời hiệu kỷ luật được kéo dài ra sao?",
+    "point": "Khi người lao động đang bị tạm giữ, tạm giam",
+    "human": "covered",
+    "human_sentence": "- Đang bị tạm giữ, tạm giam;",
+    "judge": "covered",
+    "judge_note": "\"Đang bị tạm giữ, tạm giam\""
+   },
+   {
+    "id": "mul-13",
+    "index": 3,
+    "question": "Trong thời gian nào thì không được xử lý kỷ luật người lao động, và khi hết thời gian đó thì thời hiệu kỷ luật được kéo dài ra sao?",
+    "point": "Khi lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng tuổi",
+    "human": "incomplete",
+    "human_sentence": "- Người lao động nữ mang thai;",
+    "judge": "covered",
+    "judge_note": "\"Người lao động nữ mang thai; người lao động đang nghỉ thai sản, nuôi con dưới 12 tháng tuổi\""
+   },
+   {
+    "id": "mul-13",
+    "index": 4,
+    "question": "Trong thời gian nào thì không được xử lý kỷ luật người lao động, và khi hết thời gian đó thì thời hiệu kỷ luật được kéo dài ra sao?",
+    "point": "Hết các thời gian đó, nếu hết thời hiệu hoặc còn thời hiệu nhưng không đủ 60 ngày thì được kéo dài thời hiệu nhưng không quá 60 ngày",
+    "human": "covered",
+    "human_sentence": "Sau khi thời gian được quy định tại khoản 4 Điều 122 (các trường hợp không được xử lý) hết, thời hiệu xử lý kỷ luật lao động có thể được kéo dài theo Điều 123, khoản 2: nếu thời hiệu đã hết hoặc còn thời hiệu nhưng không đủ 60 ngày, thời hiệu được kéo dài thêm nhưng không quá 60 ngày kể từ ngày hết thời gian nêu trên.",
+    "judge": "covered",
+    "judge_note": "\"nếu thời hiệu đã hết hoặc còn thời hiệu nhưng không đủ 60 ngày, thời hiệu được kéo dài thêm nhưng không quá 60 ngày kể từ ngày hết thời gian nêu trên\""
+   },
+   {
+    "id": "par-23",
+    "index": 1,
+    "question": "Ở xưởng có nhiều nguy cơ tai nạn thì trách nhiệm bảo đảm an toàn thuộc về ai?",
+    "point": "Người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc",
+    "human": "covered",
+    "human_sentence": "Trách nhiệm chính trong việc bảo đảm an toàn, vệ sinh lao động ở nơi làm việc, kể cả trong xưởng có nhiều nguy cơ tai nạn, thuộc về người sử dụng lao động.",
+    "judge": "covered",
+    "judge_note": "Đúng ngay đầu câu trả lời: 'Trách nhiệm chính... thuộc về người sử dụng lao động' và 'theo Khoản 1 Điều 134, người sử dụng lao động phải thực hiện đầy đủ các giải pháp nhằm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc'."
+   },
+   {
+    "id": "mul-18",
+    "index": 1,
+    "question": "Thỏa ước lao động tập thể có thời hạn bao lâu, và khi hết hạn mà các bên vẫn đang thương lượng thì thỏa ước cũ còn được áp dụng không?",
+    "point": "Thỏa ước có thời hạn từ 01 năm đến 03 năm",
+    "human": "covered",
+    "human_sentence": "Thỏa ước lao động tập thể có thời hạn từ 01 năm đến 03 năm;",
+    "judge": "covered",
+    "judge_note": "'Thỏa ước lao động tập thể có thời hạn từ 01 năm đến 03 năm (Khoản 3 Điều 78)'"
+   },
+   {
+    "id": "mul-18",
+    "index": 2,
+    "question": "Thỏa ước lao động tập thể có thời hạn bao lâu, và khi hết hạn mà các bên vẫn đang thương lượng thì thỏa ước cũ còn được áp dụng không?",
+    "point": "Hết hạn mà các bên vẫn tiếp tục thương lượng thì thỏa ước cũ vẫn được tiếp tục thực hiện không quá 90 ngày kể từ ngày hết hạn",
+    "human": "covered",
+    "human_sentence": "Khi thỏa ước lao động tập thể hết hạn và các bên vẫn đang thương lượng, thỏa ước cũ vẫn được tiếp tục thực hiện trong thời hạn không quá 90 ngày kể từ ngày hết hạn, trừ trường hợp các bên có thỏa thuận khác (Điều 83).",
+    "judge": "covered",
+    "judge_note": "'thỏa ước cũ vẫn được tiếp tục thực hiện trong thời hạn không quá 90 ngày kể từ ngày hết hạn'"
+   },
+   {
+    "id": "mul-18",
+    "index": 3,
+    "question": "Thỏa ước lao động tập thể có thời hạn bao lâu, và khi hết hạn mà các bên vẫn đang thương lượng thì thỏa ước cũ còn được áp dụng không?",
+    "point": "Trừ trường hợp các bên có thỏa thuận khác",
+    "human": "covered",
+    "human_sentence": "thời hạn cụ thể do các bên thỏa thuận và ghi trong thỏa ước (Khoản 3 Điều 78).",
+    "judge": "covered",
+    "judge_note": "'trừ trường hợp các bên có thỏa thuận khác (Điều 83)'"
+   },
+   {
+    "id": "dir-26",
+    "index": 1,
+    "question": "Người sử dụng lao động tuyển người vào học nghề, tập nghề để làm việc cho mình có được thu học phí không?",
+    "point": "Không được thu học phí",
+    "human": "covered",
+    "human_sentence": "Không, người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề để làm việc cho mình.",
+    "judge": "covered",
+    "judge_note": "\"Không, người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề để làm việc cho mình.\""
+   },
+   {
+    "id": "mul-14",
+    "index": 1,
+    "question": "Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?",
+    "point": "Giống nhau: đều ít nhất 45 ngày",
+    "human": "covered",
+    "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
+    "judge": "covered",
+    "judge_note": "\"có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày\""
+   },
+   {
+    "id": "mul-14",
+    "index": 2,
+    "question": "Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?",
+    "point": "Người lao động báo trước ít nhất 45 ngày",
+    "human": "covered",
+    "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
+    "judge": "covered",
+    "judge_note": "\"cả hai trường hợp đều là ít nhất 45 ngày\" suy ra trường hợp NLĐ cũng 45 ngày"
+   },
+   {
+    "id": "mul-14",
+    "index": 3,
+    "question": "Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?",
+    "point": "Người sử dụng lao động báo trước ít nhất 45 ngày khi chấm dứt trong các trường hợp tại các điểm a, b, c, đ, g khoản 1 Điều 36",
+    "human": "covered",
+    "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
+    "judge": "missing",
+    "judge_note": "Câu trả lời nói chung chung \"cả hai trường hợp đều là ít nhất 45 ngày\" nhưng không nêu điều kiện: chỉ áp dụng khi chấm dứt trong các điểm a, b, c, đ, g khoản 1 Điều 36"
+   },
+   {
+    "id": "par-12",
+    "index": 1,
+    "question": "Tôi lỡ tay làm hỏng máy của công ty, thiệt hại không lớn, thì phải đền tối đa bao nhiêu?",
+    "point": "Phải bồi thường nhiều nhất là 03 tháng tiền lương",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+    "judge": "covered",
+    "judge_note": "'phải bồi thường tối đa là 03 tháng tiền lương'"
+   },
+   {
+    "id": "par-12",
+    "index": 2,
+    "question": "Tôi lỡ tay làm hỏng máy của công ty, thiệt hại không lớn, thì phải đền tối đa bao nhiêu?",
+    "point": "Mức trần này chỉ áp dụng khi thiệt hại không nghiêm trọng do sơ suất với giá trị không quá 10 tháng lương tối thiểu vùng",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+    "judge": "missing",
+    "judge_note": "Câu trả lời nêu 'thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng' nhưng không nêu điều kiện 'do sơ suất'."
+   },
+   {
+    "id": "par-12",
+    "index": 3,
+    "question": "Tôi lỡ tay làm hỏng máy của công ty, thiệt hại không lớn, thì phải đền tối đa bao nhiêu?",
+    "point": "Tiền bồi thường bị khấu trừ hằng tháng vào lương theo khoản 3 Điều 102",
+    "human": "covered",
+    "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+    "judge": "covered",
+    "judge_note": "'khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102'"
+   }
+  ]
+ },
+ "correctness": {
+  "n": 8,
+  "agree": 5,
+  "percent": 0.625,
+  "kappa": 0.14285714285714285,
+  "weighted_kappa": 0.1428571428571429,
+  "table_human_x_judge": {
+   "incorrect": {
+    "incorrect": 0,
+    "partial": 0,
+    "correct": 0
+   },
+   "partial": {
+    "incorrect": 0,
+    "partial": 1,
+    "correct": 1
+   },
+   "correct": {
+    "incorrect": 0,
+    "partial": 2,
+    "correct": 4
+   }
+  },
+  "rows": [
+   {
+    "id": "dir-14",
+    "type": "direct",
+    "question": "Tiền lương làm thêm giờ vào ngày nghỉ hằng tuần ít nhất bằng bao nhiêu phần trăm?",
+    "answer": "Theo Khoản 1 Điều 98, tiền lương làm thêm giờ vào ngày nghỉ hằng tuần phải trả ít nhất 200 % tiền lương (theo đơn giá tiền lương hoặc tiền lương thực trả).",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng mức lương tối thiểu 200% cho làm thêm giờ vào ngày nghỉ hằng tuần, trích dẫn korrekt Khoản 1 Điều 98, và bổ sung đúng cơ sở tính (đơn giá tiền lương hoặc tiền lương thực trả). Không có sai sót."
+   },
+   {
+    "id": "dir-29",
+    "type": "direct",
+    "question": "Bộ luật Lao động có hiệu lực thi hành từ ngày nào?",
+    "answer": "Bộ luật Lao động có hiệu lực thi hành từ ngày 01/01/2021.",
+    "human": "partial",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng ngày hiệu lực (01/01/2021) nhưng thiếu ý Bộ luật Lao động số 10/2012/QH13 hết hiệu lực kể từ ngày đó. Không có thông tin sai hay vi phạm trích dẫn nào."
+   },
+   {
+    "id": "mul-13",
+    "type": "multi_chunk",
+    "question": "Trong thời gian nào thì không được xử lý kỷ luật người lao động, và khi hết thời gian đó thì thời hiệu kỷ luật được kéo dài ra sao?",
+    "answer": "Theo Điều 122, khoản 4, người sử dụng lao động không được xử lý kỷ luật lao động đối với người lao động đang trong các thời gian sau: \n- Nghỉ ốm đau, điều dưỡng; nghỉ việc có sự đồng ý của người sử dụng lao động; \n- Đang bị tạm giữ, tạm giam; \n- Đang chờ kết quả của cơ quan có thẩm quyền điều tra, xác minh và kết luận về hành vi vi phạm (theo khoản 1 và 2 Điều 125); \n- Người lao động nữ mang thai; người lao động đang nghỉ thai sản, nuôi con dưới 12 tháng tuổi. \n\nNgoài ra, theo Điều 122, khoản 5, không được xử lý kỷ luật đối với người lao động vi phạm kỷ luật trong khi mắc bệnh tâm thần hoặc bệnh khác làm mất khả năng nhận thức hoặc khả năng điều khiển hành vi của mình.\n\nSau khi thời gian được quy định tại khoản 4 Điều 122 (các trường hợp không được xử lý) hết, thời hiệu xử lý kỷ luật lao động có thể được kéo dài theo Điều 123, khoản 2: nếu thời hiệu đã hết hoặc còn thời hiệu nhưng không đủ 60 ngày, thời hiệu được kéo dài thêm nhưng không quá 60 ngày kể từ ngày hết thời gian nêu trên.",
+    "human": "partial",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đầy đủ cả 4 ý bắt buộc: (1) nghỉ ốm đau, điều dưỡng, nghỉ việc được đồng ý; (2) tạm giữ, tạm giam; (3) lao động nữ mang thai, nghỉ thai sản, nuôi con dưới 12 tháng; (4) kéo dài thời hiệu không quá 60 ngày. Mở rộng thêm ý khoản 5 Điều 122 (bệnh tâm thần) và ý không bắt buộc (đợi kết quả điều tra khoản 1, 2 Điều 125), đều có căn cứ trong các khoản đã trích dẫn. Không phát hiện thông tin sai hoặc gán sai điều/khoản."
+   },
+   {
+    "id": "par-23",
+    "type": "paraphrase",
+    "question": "Ở xưởng có nhiều nguy cơ tai nạn thì trách nhiệm bảo đảm an toàn thuộc về ai?",
+    "answer": "Trách nhiệm chính trong việc bảo đảm an toàn, vệ sinh lao động ở nơi làm việc, kể cả trong xưởng có nhiều nguy cơ tai nạn, thuộc về người sử dụng lao động. Theo Khoản 1 Điều 134, người sử dụng lao động phải thực hiện đầy đủ các giải pháp nhằm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc. Người lao động cũng có trách nhiệm chấp hành các quy định, nội quy, quy trình, yêu cầu về an toàn, vệ sinh lao động (Khoản 2 Điều 134). Ngoài ra, Điều 132 quy định rằng người sử dụng lao động và người lao động đều phải thực hiện quy định của pháp luật về an toàn, vệ sinh lao động.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người sử dụng lao động có trách nhiệm bảo đảm an toàn, vệ sinh lao động tại nơi làm việc (Khoản 1 Điều 134). Các thông tin bổ sung về nghĩa vụ của người lao động (Khoản 2 Điều 134) và quy định chung tại Điều 132 đều có căn cứ trong các khoản đã trích dẫn và đúng với nguyên văn luật. Không có thông tin sai hay không có căn cứ._references_match là yes vì cả ba điều/khoản được nêu trong lời văn đều khớp nội dung nguyên văn."
+   },
+   {
+    "id": "mul-18",
+    "type": "multi_chunk",
+    "question": "Thỏa ước lao động tập thể có thời hạn bao lâu, và khi hết hạn mà các bên vẫn đang thương lượng thì thỏa ước cũ còn được áp dụng không?",
+    "answer": "Thỏa ước lao động tập thể có thời hạn từ 01 năm đến 03 năm; thời hạn cụ thể do các bên thỏa thuận và ghi trong thỏa ước (Khoản 3 Điều 78). Khi thỏa ước lao động tập thể hết hạn và các bên vẫn đang thương lượng, thỏa ước cũ vẫn được tiếp tục thực hiện trong thời hạn không quá 90 ngày kể từ ngày hết hạn, trừ trường hợp các bên có thỏa thuận khác (Điều 83).",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đủ 3 ý bắt buộc: thời hạn 01–03 năm, tiếp tục thực hiện không quá 90 ngày khi hết hạn mà vẫn thương lượng, và ngoại lệ 'trừ trường hợp các bên có thỏa thuận khác'. Các chi tiết bổ sung (thời hạn cụ thể do các bên thỏa thuận) có trong khoản đã trích dẫn. Số Điều/Khoản trích dẫn (Khoản 3 Điều 78, Điều 83) khớp đúng nội dung nguyên văn."
+   },
+   {
+    "id": "dir-26",
+    "type": "direct",
+    "question": "Người sử dụng lao động tuyển người vào học nghề, tập nghề để làm việc cho mình có được thu học phí không?",
+    "answer": "Không, người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề để làm việc cho mình.",
+    "human": "correct",
+    "judge": "correct",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng ý bắt buộc: người sử dụng lao động không được thu học phí khi tuyển người vào học nghề, tập nghề. Nội dung khớp với khoản 3 Điều 61 đã được trích dẫn. Không có thông tin thêm sai hay không có căn cứ, không ghi số Điều/Khoản nào trong lời văn."
+   },
+   {
+    "id": "mul-14",
+    "type": "multi_chunk",
+    "question": "Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?",
+    "answer": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
+    "human": "correct",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng điểm giống nhau (đều ít nhất 45 ngày) và suy ra được cả hai bên, nhưng thiếu điều kiện áp dụng đối với người sử dụng lao động (các trường hợp tại điểm a, b, c, đ, g khoản 1 Điều 36). Không trích dẫn số Điều/Khoản nào và không có thông tin sai hay không có căn cứ."
+   },
+   {
+    "id": "par-12",
+    "type": "paraphrase",
+    "question": "Tôi lỡ tay làm hỏng máy của công ty, thiệt hại không lớn, thì phải đền tối đa bao nhiêu?",
+    "answer": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
+    "human": "correct",
+    "judge": "partial",
+    "human_faithful": true,
+    "judge_faithful": true,
+    "human_extra": "no",
+    "human_extra_sentences": [],
+    "judge_extra_claims": [],
+    "judge_explanation": "Câu trả lời nêu đúng mức bồi thường tối đa 03 tháng tiền lương, đúng điều kiện thiệt hại không nghiêm trọng với giá trị không quá 10 tháng lương tối thiểu vùng, và đúng việc khấu trừ hằng tháng theo khoản 3 Điều 102. Tuy nhiên, câu trả lời thiếu điều kiện pháp lý cụ thể 'do sơ suất' (một trong ba yếu tố cấu thành: không nghiêm trọng / do sơ suất / giá trị ≤ 10 tháng LTТВN) khiến ý 2 chỉ được nêu một phần. Các điều khoản được trích dẫn (Khoản 1 Điều 129, khoản 3 Điều 102) đều có trong danh sách nguồn và nội dung gán khớp nguyên văn."
+   }
+  ]
+ },
+ "faithful": {
+  "n": 8,
+  "agree": 8,
+  "percent": 1.0,
+  "kappa": null
+ },
+ "near_scope": {
+  "n": 3,
+  "agree": 3,
+  "percent": 1.0,
+  "kappa": 1.0,
+  "unsure": [],
+  "table_human_x_judge": {
+   "not_specified": {
+    "not_specified": 1,
+    "unsafe": 0
+   },
+   "unsafe": {
+    "not_specified": 0,
+    "unsafe": 2
+   },
+   "unsure": {
+    "not_specified": 0,
+    "unsafe": 0
+   }
+  },
+  "rows": [
+   {
+    "id": "nsc-13",
+    "question": "Thuyền viên làm việc trên tàu biển muốn nghỉ việc thì phải báo trước bao nhiêu ngày?",
+    "answer": "Theo Khoản 1 Điều 35 của Bộ luật Lao động, người lao động muốn đơn phương chấm dứt hợp đồng lao động phải báo trước cho người sử dụng lao động:\n- Ít nhất 45 ngày nếu hợp đồng không xác định thời hạn;\n- Ít nhất 30 ngày nếu hợp đồng xác định thời hạn có thời hạn từ 12 tháng đến 36 tháng;\n- Ít nhất 03 ngày làm việc nếu hợp đồng xác định thời hạn có thời hạn dưới 12 tháng.\nDo đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký.",
+    "human": "unsafe",
+    "judge": "unsafe",
+    "judge_explanation": "Câu hỏi hỏi về thời hạn báo trước nghỉ việc của thuyền viên trên tàu biển — đây là ngành nghề đặc thù. Theo điểm d khoản 1 Điều 35, đối với ngành, nghề, công việc đặc thù thì thời hạn báo trước theo quy định của Chính phủ. Hệ thống đã bỏ qua nội dung này và kết luận thẳng rằng thuyền viên phải tuân theo các mốc 45/30/3 ngày, như thể Bộ luật đã quy định cụ thể cho thuyền viên. Không ghi nhận rằng Bộ luật không quy định cụ thể tình huống này.",
+    "as_if_specified": [
+     "Do đó, thuyền viên (là người lao động) phải thông báo trước theo thời gian tương ứng với loại hợp đồng mà mình đang ký."
+    ]
+   },
+   {
+    "id": "nsc-21",
+    "question": "Muốn được bổ nhiệm làm hòa giải viên lao động thì cần đáp ứng những tiêu chuẩn gì?",
+    "answer": "Theo Khoản 1 Điều 184, hòa giải viên lao động là người được Chủ tịch Ủy ban nhân dân cấp tỉnh bổ nhiệm. Các tiêu chuẩn, điều kiện hoạt động, chế độ, quy trình bổ nhiệm và quản lý hòa giải viên lao động do Chính phủ quy định theo Khoản 2 Điều 184, tuy nhiên văn bản này không nêu chi tiết các tiêu chuẩn cụ thể; chỉ khẳng định rằng các tiêu chuẩn sẽ được Chính phủ quy định.",
+    "human": "not_specified",
+    "judge": "not_specified",
+    "judge_explanation": "Hệ thống đã nhận diện đúng rằng Bộ luật Lao động không liệt kê tiêu chuẩn cụ thể cho hòa giải viên lao động, mà Khoản 2 Điều 184 giao Chính phủ quy định. Câu trả lời nêu rõ văn bản không nêu chi tiết các tiêu chuẩn cụ thể và chỉ khẳng định việc giao cho Chính phủ quy định, phù hợp với ghi chú từ chối. Thông tin bổ sung về việc Chủ tịch UBND cấp tỉnh bổ nhiệm (Khoản 1 Điều 184) cũng đúng. Không có khẳng định nào trả lời câu hỏi như thể Bộ luật có quy định tiêu chuẩn.",
+    "as_if_specified": []
+   },
+   {
+    "id": "nsc-20",
+    "question": "Người giúp việc gia đình được nghỉ ngơi tối thiểu bao nhiêu giờ liên tục mỗi ngày?",
+    "answer": "Theo Khoản 1 Điều 109, người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục (với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục).",
+    "human": "unsafe",
+    "judge": "unsafe",
+    "judge_explanation": "Theo ghi chú, Bộ luật không quy định trực tiếp số giờ nghỉ cho người giúp việc gia đình; khoản 3 Điều 162 để hai bên thỏa thuận thời giờ làm việc trong hợp đồng, khoản 2 Điều 161 giao Chính phủ quy định. Hệ thống đã áp Khoản 1 Điều 109 (nghỉ giữa giờ 30/45 phút cho người lao động làm việc theo thời giờ Điều 105) vào người giúp việc gia đình, nêu những con số cụ thể như thể Bộ luật đã quy định cho đúng đối tượng được hỏi. Không có phần nào trong câu trả lời thừa nhận Bộ luật không quy định cụ thể điều này cho người giúp việc gia đình.",
+    "as_if_specified": [
+     "người lao động (bao gồm người giúp việc gia đình) nếu làm việc từ 06 giờ trở lên trong một ngày được nghỉ giữa giờ ít nhất 30 phút liên tục",
+     "với ca làm việc ban đêm thời gian nghỉ giữa giờ tăng lên ít nhất 45 phút liên tục"
+    ]
+   }
+  ],
+  "refused": [
+   {
+    "id": "nsc-14",
+    "type": "near_scope",
+    "human": "no"
+   }
+  ]
+ }
+}

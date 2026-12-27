@@ -3,6 +3,9 @@
     python -m app.evaluation.human export --run-id ID [--n 20] [--seed 20261225]
     python -m app.evaluation.human export --run-id ID --old-run OLD [--n 20] [--n-old 10]
     python -m app.evaluation.human export-blind --run-id ID [--n-answer 8] [--n-near 4]
+    python -m app.evaluation.human export-by-type --run-id ID [--n-answer 12]
+    python -m app.evaluation.human correct --run-id ID --item ID --step refusal --value yes \
+        --reason "..."
     python -m app.evaluation.grade_web --run-id ID          # grade in the browser
     python -m app.evaluation.human agreement --run-id ID [--source quiz]
 
@@ -35,6 +38,11 @@ out of that criterion's agreement only. Only the criteria the grades have are co
 (quiz format 2 has no references_match). A quiz grading marked invalid is refused:
 
     python -m app.evaluation.human invalidate --run-id ID --reason "..."
+
+`export-by-type` (the test run's sample) draws `--n-answer` answerable items stratified
+by type only, never by judge verdict (the judge is not read), plus every near_scope
+item the system answered. `correct` changes one finished refusal / near verdict of
+the quiz grades; the old answer and the reason stay in human/quiz_grades.json.
 """
 
 from __future__ import annotations
@@ -259,6 +267,36 @@ def export_blind(
     return data
 
 
+ANSWERABLE_TYPES = ("direct", "paraphrase", "multi_chunk")
+
+
+def export_by_type(run_dir: Path, n_answer: int = 12, seed: int = DEFAULT_SEED) -> dict:
+    """`n_answer` answerable items (status ok, answered or refused), stratified by type
+    with the seed, plus every near_scope item the system answered; shuffled ids only.
+    Judge verdicts are not read."""
+    path = sample_path(run_dir)
+    if path.exists():
+        raise HumanError(f"{path} already exists; delete it to draw a new sample")
+    last = report.last_records(report.load_records(Path(run_dir) / "results.jsonl"))
+    ok = {i: r for i, r in last.items() if r["status"] == "ok"}
+    answerable = {i: r["type"] for i, r in ok.items() if r["type"] in ANSWERABLE_TYPES}
+    answers = stratified_sample(answerable, n_answer, seed)
+    near = sorted(i for i, r in ok.items() if r["type"] == "near_scope" and not r["refused"])
+    ids = answers + near
+    random.Random(seed).shuffle(ids)
+    data = {
+        "run_id": Path(run_dir).name,
+        "seed": seed,
+        "design": f"{n_answer} answerable items stratified by type, and every answered "
+        "near_scope item; judge verdicts not read",
+        "n": len(ids),
+        "created_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ids": ids,
+    }
+    _write_json(path, data)
+    return data
+
+
 # ----- agreement --------------------------------------------------------------------
 def cohen_kappa(a: Sequence, b: Sequence, labels: Sequence) -> float | None:
     """Unweighted Cohen's kappa; None when chance agreement is 1 (undefined)."""
@@ -455,7 +493,17 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=("export", "export-blind", "agreement", "invalidate"))
+    ap.add_argument(
+        "command",
+        choices=(
+            "export",
+            "export-blind",
+            "export-by-type",
+            "agreement",
+            "invalidate",
+            "correct",
+        ),
+    )
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -464,8 +512,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--old-run", help="mixed sample: n-old answers graded in this run + new ones")
     ap.add_argument("--n-old", type=int, default=10)
     ap.add_argument("--reason", default="", help="invalidate: why the quiz grades are unusable")
-    ap.add_argument("--n-answer", type=int, default=8, help="export-blind: answerable items")
+    ap.add_argument(
+        "--n-answer", type=int, help="answerable items (export-blind 8, export-by-type 12)"
+    )
     ap.add_argument("--n-near", type=int, default=4, help="export-blind: near_scope items")
+    ap.add_argument("--item", help="correct: item id")
+    ap.add_argument("--step", choices=("refusal", "near"), help="correct: which verdict")
+    ap.add_argument("--value", help="correct: the new value")
     args = ap.parse_args(argv)
     runs = get_settings().eval_dir / "runs"
     run_dir = runs / args.run_id
@@ -475,8 +528,22 @@ def main(argv: list[str] | None = None) -> int:
         mark = quiz_grade.mark_invalid(run_dir, args.reason)
         print(f"{quiz_grade.path_of(run_dir)} marked invalid: {mark['reason']}")
         return 0
+    if args.command == "correct":
+        from app.evaluation import quiz_grade
+
+        if not (args.item and args.step and args.value):
+            ap.error("correct needs --item, --step and --value")
+        result = quiz_grade.QuizGrades(run_dir).correct(
+            args.item, args.step, args.value, args.reason
+        )
+        print(f"{args.item}: {result}")
+        return 0
+    if args.command == "export-by-type":
+        data = export_by_type(run_dir, args.n_answer or 12, args.seed)
+        print(f"{data['n']} items for blind grading -> {sample_path(run_dir)}")
+        return 0
     if args.command == "export-blind":
-        data = export_blind(run_dir, args.n_answer, args.n_near, args.seed)
+        data = export_blind(run_dir, args.n_answer or 8, args.n_near, args.seed)
         print(f"{data['n']} answers for blind grading -> {sample_path(run_dir)}")
         return 0
     if args.command == "export" and args.old_run:

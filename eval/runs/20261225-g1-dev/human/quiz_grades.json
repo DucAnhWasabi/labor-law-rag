@@ -327,11 +327,22 @@
      "value": "no",
      "seq": 7,
      "at": "2026-12-26T05:39:35+07:00"
+    },
+    {
+     "step": "refusal",
+     "value": "yes",
+     "seq": 31,
+     "at": "2026-12-27T15:42:26+07:00",
+     "correction": {
+      "replaces_seq": 7,
+      "previous": "no",
+      "reason": "Người dùng xác nhận lại ngày 2026-12-27: từ chối là đúng. Khoản 3 Điều 143 giao danh mục công việc nhẹ cho Bộ trưởng Bộ Lao động – Thương binh và Xã hội, Bộ luật không liệt kê; giữ type near_scope."
+     }
     }
    ],
    "result": {
     "refused": true,
-    "refusal_correct": "no"
+    "refusal_correct": "yes"
    }
   },
   "nsc-20": {

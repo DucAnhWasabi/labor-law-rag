@@ -199,3 +199,32 @@ def test_a_point_may_name_several_sentences(tmp_path) -> None:
     assert r["point_sentences"] == [[0, 2]]
     old = {"step": "point", "idx": 0, "value": "covered", "sentence": 1}
     assert qg.sentences_of(old) == [1]  # answers saved with one sentence still read
+
+
+def test_correct_keeps_the_old_answer_and_the_reason(tmp_path) -> None:
+    g = qg.QuizGrades(tmp_path, clock=lambda: T0)
+    g.answer("nsc-14", True, 0, "refusal", "no")
+    r = g.correct("nsc-14", "refusal", "yes", "xem lại: từ chối là đúng")
+    assert r == {"refused": True, "refusal_correct": "yes"}
+    body = json.loads(qg.path_of(tmp_path).read_text("utf-8"))
+    answers = body["items"]["nsc-14"]["answers"]
+    assert [a["value"] for a in answers] == ["no", "yes"]
+    assert answers[1]["correction"] == {
+        "replaces_seq": answers[0]["seq"],
+        "previous": "no",
+        "reason": "xem lại: từ chối là đúng",
+    }
+    assert body["items"]["nsc-14"]["result"]["refusal_correct"] == "yes"
+
+
+def test_correct_refuses_without_reason_or_previous_answer(tmp_path) -> None:
+    g = qg.QuizGrades(tmp_path, clock=lambda: T0)
+    with pytest.raises(qg.QuizError):
+        g.correct("x", "refusal", "yes", "lý do")  # nothing to correct
+    g.answer("x", True, 0, "refusal", "no")
+    with pytest.raises(qg.QuizError):
+        g.correct("x", "refusal", "yes", " ")
+    with pytest.raises(qg.QuizError):
+        g.correct("x", "refusal", "no", "lý do")  # unchanged
+    with pytest.raises(qg.QuizError):
+        g.correct("x", "point", "covered", "lý do")

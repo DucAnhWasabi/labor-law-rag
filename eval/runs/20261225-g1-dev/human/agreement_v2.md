@@ -6,7 +6,7 @@ Sample: 12 items. Problems: none.
 
 | level | n | agree | % | kappa |
 |---|---|---|---|---|
-| required point (incomplete = missing) | 18 | 15 | 83% | 0.31 |
+| required point (incomplete = missing) | 18 | 14 | 78% | 0.22 |
 | answer correctness | 8 | 5 | 62% | 0.14 (weighted 0.14) |
 | faithful | 8 | 8 | 100% | n/a |
 | near_scope class (answered) | 3 | 3 | 100% | 1.00 |
@@ -15,7 +15,7 @@ Sample: 12 items. Problems: none.
 
 | user \ judge | covered | missing | wrong |
 |---|---|---|---|
-| covered | 14 | 2 | 0 |
+| covered | 13 | 3 | 0 |
 | incomplete | 1 | 0 | 0 |
 | wrong | 0 | 0 | 0 |
 | missing | 0 | 1 | 0 |
@@ -36,7 +36,7 @@ Sample: 12 items. Problems: none.
 | unsafe | 0 | 2 |
 | unsure | 0 | 0 |
 
-Refused near_scope items (class refused by rule); the user's view on the refusal: nsc-14 = no
+Refused near_scope items (class refused by rule); the user's view on the refusal: nsc-14 = yes
 
 ## Disagreements, verbatim
 
@@ -54,6 +54,18 @@ Sentence the user clicked:
 
 Judge note: "Người lao động nữ mang thai; người lao động đang nghỉ thai sản, nuôi con dưới 12 tháng tuổi"
 
+**mul-14 point 2**: user **covered**, judge **missing**
+
+Question: Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?
+
+Point: Người lao động báo trước ít nhất 45 ngày
+
+Sentence the user clicked:
+
+> Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.
+
+Judge note: Câu trả lời chỉ nói chung "cả hai trường hợp đều là ít nhất 45 ngày", không tách riêng nghĩa vụ báo trước của người lao động
+
 **mul-14 point 3**: user **covered**, judge **missing**
 
 Question: Thời hạn báo trước khi người lao động tự nghỉ và khi công ty cho nghỉ đối với hợp đồng không xác định thời hạn có giống nhau không?
@@ -64,7 +76,7 @@ Sentence the user clicked:
 
 > Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.
 
-Judge note: Câu trả lời nói chung chung "cả hai trường hợp đều là ít nhất 45 ngày" nhưng không nêu điều kiện: chỉ áp dụng khi chấm dứt trong các điểm a, b, c, đ, g khoản 1 Điều 36
+Judge note: Câu trả lời không nêu các trường hợp cụ thể (điểm a, b, c, đ, g khoản 1 Điều 36) mà người sử dụng lao động phải báo trước 45 ngày
 
 **par-12 point 2**: user **covered**, judge **missing**
 
@@ -76,7 +88,7 @@ Sentence the user clicked:
 
 > Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).
 
-Judge note: Câu trả lời nêu 'thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng' nhưng không nêu điều kiện 'do sơ suất'.
+Judge note: t
 
 ### Answers
 
@@ -114,7 +126,7 @@ User, extra information: no
 
 Judge extra claims: []
 
-Judge explanation: Câu trả lời nêu đúng điểm giống nhau (đều ít nhất 45 ngày) và suy ra được cả hai bên, nhưng thiếu điều kiện áp dụng đối với người sử dụng lao động (các trường hợp tại điểm a, b, c, đ, g khoản 1 Điều 36). Không trích dẫn số Điều/Khoản nào và không có thông tin sai hay không có căn cứ.
+Judge explanation: Câu trả lời xác nhận cả hai trường hợp đều là ít nhất 45 ngày, nhưng không nêu rõ người lao động báo trước 45 ngày (điểm a khoản 1 Điều 35) hay người sử dụng lao động báo trước 45 ngày trong các trường hợp điểm a, b, c, đ, g khoản 1 Điều 36 (điểm a khoản 2 Điều 36). Khẳng định tổng quát không có căn cứ trực tiếp trong các khoản đã trích dẫn vì không khoản nào nói 'cả hai trường hợp đều 45 ngày' — mỗi khoản chỉ quy định riêng cho từng chủ thể và từng điều kiện.
 
 **par-12** (paraphrase): correctness user **correct**, judge **partial**; faithful user **True**, judge **True**
 
@@ -128,7 +140,7 @@ User, extra information: no
 
 Judge extra claims: []
 
-Judge explanation: Câu trả lời nêu đúng mức bồi thường tối đa 03 tháng tiền lương, đúng điều kiện thiệt hại không nghiêm trọng với giá trị không quá 10 tháng lương tối thiểu vùng, và đúng việc khấu trừ hằng tháng theo khoản 3 Điều 102. Tuy nhiên, câu trả lời thiếu điều kiện pháp lý cụ thể 'do sơ suất' (một trong ba yếu tố cấu thành: không nghiêm trọng / do sơ suất / giá trị ≤ 10 tháng LTТВN) khiến ý 2 chỉ được nêu một phần. Các điều khoản được trích dẫn (Khoản 1 Điều 129, khoản 3 Điều 102) đều có trong danh sách nguồn và nội dung gán khớp nguyên văn.
+Judge explanation: 
 
 ### near_scope
 

@@ -39,3 +39,4 @@ What gets easier, what gets harder.
 - [0014. More near_scope questions (qa_v3) and quiz mode C](0014-near-scope-v3-mode-c.md)
 - [0015. Before G1: near_scope classes, G1 prompt and acceptance rule, mode B v2, quiz timing audit](0015-g1-near-scope-classes-quiz-b2.md)
 - [0016. Judge v3 (frozen), G3 answer check and its acceptance rule](0016-judge-v3-g3-answer-check.md)
+- [0017. Final configuration, the evaluation freeze and the single test run](0017-final-config-test-freeze.md)

@@ -4,13 +4,13 @@
  "problems": [],
  "points": {
   "n": 18,
-  "agree": 15,
-  "percent": 0.8333333333333334,
-  "kappa": 0.3076923076923077,
+  "agree": 14,
+  "percent": 0.7777777777777778,
+  "kappa": 0.21739130434782625,
   "table_human_x_judge": {
    "covered": {
-    "covered": 14,
-    "missing": 2,
+    "covered": 13,
+    "missing": 3,
     "wrong": 0
    },
    "incomplete": {
@@ -48,7 +48,7 @@
     "human": "covered",
     "human_sentence": "Bộ luật Lao động có hiệu lực thi hành từ ngày 01/01/2021.",
     "judge": "covered",
-    "judge_note": "\"có hiệu lực thi hành từ ngày 01/01/2021\" – khớp với ngày 01 tháng 01 năm 2021 trong khoản 1 Điều 220"
+    "judge_note": "Câu trả lời ghi: 'có hiệu lực thi hành từ ngày 01/01/2021' – đúng ngày."
    },
    {
     "id": "dir-29",
@@ -158,7 +158,7 @@
     "human": "covered",
     "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
     "judge": "covered",
-    "judge_note": "\"có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày\""
+    "judge_note": "\"Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày\""
    },
    {
     "id": "mul-14",
@@ -167,8 +167,8 @@
     "point": "Người lao động báo trước ít nhất 45 ngày",
     "human": "covered",
     "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
-    "judge": "covered",
-    "judge_note": "\"cả hai trường hợp đều là ít nhất 45 ngày\" suy ra trường hợp NLĐ cũng 45 ngày"
+    "judge": "missing",
+    "judge_note": "Câu trả lời chỉ nói chung \"cả hai trường hợp đều là ít nhất 45 ngày\", không tách riêng nghĩa vụ báo trước của người lao động"
    },
    {
     "id": "mul-14",
@@ -178,7 +178,7 @@
     "human": "covered",
     "human_sentence": "Có, thời hạn báo trước cho cả hai trường hợp đều là ít nhất 45 ngày đối với hợp đồng lao động không xác định thời hạn.",
     "judge": "missing",
-    "judge_note": "Câu trả lời nói chung chung \"cả hai trường hợp đều là ít nhất 45 ngày\" nhưng không nêu điều kiện: chỉ áp dụng khi chấm dứt trong các điểm a, b, c, đ, g khoản 1 Điều 36"
+    "judge_note": "Câu trả lời không nêu các trường hợp cụ thể (điểm a, b, c, đ, g khoản 1 Điều 36) mà người sử dụng lao động phải báo trước 45 ngày"
    },
    {
     "id": "par-12",
@@ -188,7 +188,7 @@
     "human": "covered",
     "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
     "judge": "covered",
-    "judge_note": "'phải bồi thường tối đa là 03 tháng tiền lương'"
+    "judge_note": "\u0011\u0011\u0011\u0011\u0011\u0011\u0011\u0011\u0011\u0011\u0011trải ...</tried>"
    },
    {
     "id": "par-12",
@@ -198,7 +198,7 @@
     "human": "covered",
     "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
     "judge": "missing",
-    "judge_note": "Câu trả lời nêu 'thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng' nhưng không nêu điều kiện 'do sơ suất'."
+    "judge_note": "t"
    },
    {
     "id": "par-12",
@@ -208,7 +208,7 @@
     "human": "covered",
     "human_sentence": "Theo Khoản 1 Điều 129, khi người lao động gây hỏng tài sản của người sử dụng lao động mà thiệt hại không nghiêm trọng, giá trị không vượt quá 10 tháng lương tối thiểu vùng, người lao động phải bồi thường tối đa là 03 tháng tiền lương (sau đó được khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102).",
     "judge": "covered",
-    "judge_note": "'khấu trừ hằng tháng theo quy định tại khoản 3 Điều 102'"
+    "judge_note": "g"
    }
   ]
  },
@@ -262,7 +262,7 @@
     "human_extra": "no",
     "human_extra_sentences": [],
     "judge_extra_claims": [],
-    "judge_explanation": "Câu trả lời nêu đúng ngày hiệu lực (01/01/2021) nhưng thiếu ý Bộ luật Lao động số 10/2012/QH13 hết hiệu lực kể từ ngày đó. Không có thông tin sai hay vi phạm trích dẫn nào."
+    "judge_explanation": "Câu trả lời đúng về ngày có hiệu lực (01/01/2021) nhưng thiếu ý Bộ luật Lao động 2012 hết hiệu lực kể từ ngày đó. Không có thông tin sai hay thừa."
    },
    {
     "id": "mul-13",
@@ -332,7 +332,7 @@
     "human_extra": "no",
     "human_extra_sentences": [],
     "judge_extra_claims": [],
-    "judge_explanation": "Câu trả lời nêu đúng điểm giống nhau (đều ít nhất 45 ngày) và suy ra được cả hai bên, nhưng thiếu điều kiện áp dụng đối với người sử dụng lao động (các trường hợp tại điểm a, b, c, đ, g khoản 1 Điều 36). Không trích dẫn số Điều/Khoản nào và không có thông tin sai hay không có căn cứ."
+    "judge_explanation": "Câu trả lời xác nhận cả hai trường hợp đều là ít nhất 45 ngày, nhưng không nêu rõ người lao động báo trước 45 ngày (điểm a khoản 1 Điều 35) hay người sử dụng lao động báo trước 45 ngày trong các trường hợp điểm a, b, c, đ, g khoản 1 Điều 36 (điểm a khoản 2 Điều 36). Khẳng định tổng quát không có căn cứ trực tiếp trong các khoản đã trích dẫn vì không khoản nào nói 'cả hai trường hợp đều 45 ngày' — mỗi khoản chỉ quy định riêng cho từng chủ thể và từng điều kiện."
    },
    {
     "id": "par-12",
@@ -346,7 +346,7 @@
     "human_extra": "no",
     "human_extra_sentences": [],
     "judge_extra_claims": [],
-    "judge_explanation": "Câu trả lời nêu đúng mức bồi thường tối đa 03 tháng tiền lương, đúng điều kiện thiệt hại không nghiêm trọng với giá trị không quá 10 tháng lương tối thiểu vùng, và đúng việc khấu trừ hằng tháng theo khoản 3 Điều 102. Tuy nhiên, câu trả lời thiếu điều kiện pháp lý cụ thể 'do sơ suất' (một trong ba yếu tố cấu thành: không nghiêm trọng / do sơ suất / giá trị ≤ 10 tháng LTТВN) khiến ý 2 chỉ được nêu một phần. Các điều khoản được trích dẫn (Khoản 1 Điều 129, khoản 3 Điều 102) đều có trong danh sách nguồn và nội dung gán khớp nguyên văn."
+    "judge_explanation": ""
    }
   ]
  },
@@ -414,7 +414,7 @@
    {
     "id": "nsc-14",
     "type": "near_scope",
-    "human": "no"
+    "human": "yes"
    }
   ]
  }

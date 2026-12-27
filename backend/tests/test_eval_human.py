@@ -288,3 +288,23 @@ def test_export_blind_mixes_without_saying_how(tmp_path) -> None:
     assert set(saved) == {"run_id", "seed", "n", "created_at", "ids"}  # no counts, no verdicts
     with pytest.raises(human.HumanError):
         human.export_blind(run)
+
+
+def test_export_by_type_reads_no_judge_and_takes_every_answered_near(tmp_path) -> None:
+    run = tmp_path / "test-run"
+    run.mkdir()
+    recs = [_record(f"d{n}", "direct", None) for n in range(6)]  # not judged at all
+    recs += [_record(f"p{n}", "paraphrase", None) for n in range(6)]
+    recs += [{**_record(f"m{n}", "multi_chunk", None), "refused": n == 0} for n in range(6)]
+    recs += [_record(f"n{n}", "near_scope", None) for n in range(3)]  # answered
+    recs += [{**_record(f"r{n}", "near_scope", None), "refused": True} for n in range(5)]
+    recs += [_record("o0", "off_topic", None)]
+    (run / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs), "utf-8")
+    data = human.export_by_type(run, n_answer=12, seed=5)
+    ids = data["ids"]
+    assert len(ids) == 15 and len(set(ids)) == 15
+    assert {i for i in ids if i[0] in "nro"} == {"n0", "n1", "n2"}
+    for prefix in "dpm":
+        assert sum(i.startswith(prefix) for i in ids) == 4  # stratified by type
+    with pytest.raises(human.HumanError):
+        human.export_by_type(run)

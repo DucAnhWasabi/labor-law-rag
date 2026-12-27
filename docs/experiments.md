@@ -218,7 +218,7 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
 ## 5. User vs judge v2 on 12 G1 answers
 
 - **Script:** `python -m app.evaluation.agreement_v2 --run-id 20261225-g1-dev`
-- **Report:** `eval/runs/20261225-g1-dev/human/agreement_v2.md`
+- **Report:** `eval/runs/20261225-g1-dev/human/agreement_v2.judge-v2.md`. The numbers in this section are against judge v2. The file without `.judge-v2` is the same script run again after judge v3 (section 7).
 - **Grades:** the user's blind mode B grades, `human/quiz_grades.json`, format 2. They were made after the second points review, against the current points.
 - **Sample:** 8 answerable answers and 4 near_scope items. A small sample, so these are counts, not estimates.
 
@@ -233,7 +233,15 @@ We grouped the 15 answers that were not fully correct by cause. This grouping wa
   - mul-13 point 3: the user said "thiếu", the judge said covered.
   - mul-14 point 3 and par-12 point 2: the user said "đủ", the judge said missing. The judge marked a condition as left out (the points of Điều 36; "do sơ suất").
 - **Correctness:** these three point disagreements are the three answer-level disagreements.
-- **Refused near_scope:** the user marked the refusal of nsc-14 as wrong. The near_scope class "refused" is given by rule, so it has no judge view to compare.
+- **Refused near_scope:** the user first marked the refusal of nsc-14 as wrong.
+  - On 2026-12-27 the user confirmed the refusal is right and nsc-14 stays near_scope.
+  - Reason: khoản 3 Điều 143 hands the list of light work to the Minister, and the Code does not list it.
+  - The change was made with `python -m app.evaluation.human correct`. The first answer stays in `human/quiz_grades.json`, and the new one records what it replaces and why.
+  - The near_scope class "refused" is given by rule, so it has no judge view to compare.
+- **Against judge v3** (after the upgrade of section 7, same script):
+  - Points agree 14 of 18, kappa 0.22. The new disagreement is mul-14 point 2: the user said "đủ", the judge said missing.
+  - Correctness still agrees 5 of 8.
+  - Judge v3's explanation of par-12 in G1 is empty, and its point note is the single letter "t". The judge is frozen, so this verdict stays as it is.
 
 ## 6. Who verified the points (qa_v3)
 
@@ -322,17 +330,32 @@ G1 is still not accepted.
     - text_not_in_draft 3: the check rewrote the draft sentence instead of copying it.
     - quote_not_in_chunk 2.
     - No idea was dropped as not_applicable or for polarity, including in the three unsafe answers.
+  - **Reasons add up to 11 for 10 dropped ideas.** One idea can fail more than one check. The par-12 idea failed two: quote_not_in_chunk and text_not_in_draft. It is counted once under each reason.
   - **Effect of the drops**, by the rule fixed in ADR 0016:
     - right 1: mul-06;
     - wrong 3: mul-16, par-12, par-17;
     - no effect 5.
+  - **mul-06 was not a right drop.** The rule counts it as right only because G1's verdict for mul-06 was "not faithful", and that verdict was a judge error.
+    - Both dropped ideas are supported by d46-k3 and d47-k3, which were in the context.
+    - They were dropped as chunk_not_in_context because the check gave them no chunk id.
+    - So by content the drops were: right 0, wrong 4 (mul-06, mul-16, par-12, par-17), no effect 5.
+- **Lesson:** the check ran on the same model as the answer (gpt-oss-120b), and it repeated the answer's mistakes.
+  - It found nothing wrong with the three unsafe answers, which apply a general clause to a case the Code leaves to another text.
+  - It kept the mul-02 idea that turns the ban of Điều 127 into a permitted form of discipline.
+  - What it did drop, it dropped for form: a missing chunk id, a reworded sentence, a misquoted quote.
+  - A check meant to catch the answer model's errors needs a different model, or a check that does not depend on a model's reading.
 - **Cost of the check:**
   - Latency over the 30 live calls: p50 2150 ms, p95 3474 ms.
   - Tokens, mean per question: 1824 in, 990 out.
 
 G3 was the last generation experiment.
 
-## Not done yet
+## 9. Final configuration and the test freeze (ADR 0017)
 
-- A full eval of the best retrieval configuration with the best generation configuration.
-- Any run on the test split.
+- **Final configuration:** R0 dense retrieval (bge-m3, top-k 8), the G0 answer prompt (`ANSWER_PROMPT=v1`, no answer check), judge v3.
+  - G1 and G3 were not accepted.
+  - The retrieval experiments end here, without a full eval of R1-R4 with generation.
+- **Freeze:** `python -m app.evaluation.freeze write`, file `eval/freeze/eval-freeze-v1.json`, git tag `eval-freeze-v1`.
+  - It records the sha256 of qa_v3, the answer prompt, judge v3, the near_scope judge and every pinned setting.
+  - It also records, for every run made before it, its split and how many test ids it holds. Every run was on dev and held none.
+- **Test run:** run once on the frozen configuration (section 10). After its results are seen, no code, prompt, gold or judge changes. A wrong label found then goes to the limitations only.
