@@ -359,3 +359,15 @@ G3 was the last generation experiment.
   - It records the sha256 of qa_v3, the answer prompt, judge v3, the near_scope judge and every pinned setting.
   - It also records, for every run made before it, its split and how many test ids it holds. Every run was on dev and held none.
 - **Test run:** run once on the frozen configuration (section 10). After its results are seen, no code, prompt, gold or judge changes. A wrong label found then goes to the limitations only.
+
+## 10. The test run (once, at eval-freeze-v1)
+
+- **Script:** `python -m app.evaluation.run --split test --allow-test --dataset /eval/datasets/qa_v3.jsonl --run-id 20261227-test-final`
+- **Run:** started at git tag `eval-freeze-v1`. All 56 verified test items were answered and judged, with 0 errors.
+  - The daily quota stopped it twice; it was resumed with the same run id.
+  - Nine items (par-09, par-13, par-15, par-30, mul-03, mul-07, mul-09, mul-10, mul-20) first stopped with an error. On resume, the answer was reused from the cache this same run had written, so no answer was generated twice.
+- **Check:** `python -m app.evaluation.freeze check --run-id 20261227-test-final` says the run matches the freeze. The first answer call of every test item was live (`llm_usage.cached` false), so no test question had been sent before.
+- **Human check:** `python -m app.evaluation.human export-by-type --run-id 20261227-test-final` drew the sample without reading the judge.
+  - 12 answerable items, 4 per type.
+  - The 2 near_scope items the system answered.
+- **Results:** not reported until the user has graded the sample blind.

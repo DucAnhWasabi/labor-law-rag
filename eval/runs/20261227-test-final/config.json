@@ -1,0 +1,73 @@
+{
+ "run_id": "20261227-test-final",
+ "created_at": "2026-12-27T08:48:27+00:00",
+ "split": "test",
+ "dataset": "datasets/qa_v3.jsonl",
+ "dataset_sha256": "3c473d374d03a2414007bde04559b19ae76090d0a4ee72be5b6fde52a0034558",
+ "as_of": "2026-12-24",
+ "git_commit": "6e3bc28fdc9103a9589a113183c17f22cc8ee09a",
+ "git_dirty": false,
+ "settings": {
+  "llm_provider": "openai_compatible",
+  "llm_model": "openai/gpt-oss-120b",
+  "llm_base_url": "https://api.groq.com/openai/v1",
+  "llm_effort": "medium",
+  "llm_max_tokens": "16000",
+  "answer_prompt": "v1",
+  "answer_verify": "False",
+  "verify_max_tokens": "16000",
+  "llm_json_strict": "True",
+  "llm_tokens_per_minute": "8000",
+  "llm_requests_per_minute": "10",
+  "embedding_provider": "bge-m3",
+  "embedding_model": "BAAI/bge-m3",
+  "embedding_model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "retrieval_top_k": "8",
+  "reranker_provider": "fake",
+  "judge_provider": "openai_compatible",
+  "judge_model": "qwen/qwen3.8-27b",
+  "judge_base_url": "https://api.groq.com/openai/v1",
+  "judge_effort": "medium",
+  "judge_max_tokens": "4000",
+  "judge_json_strict": "True",
+  "judge_tokens_per_minute": "8000",
+  "judge_requests_per_minute": "1"
+ },
+ "system_prompt_sha256": "602e43c695b164ebf012f7c9c3b765f193131d46f22cf87d0a84b541e980c93c",
+ "judge_prompt_sha256": "6a44677a60a6c1ef22048a5d8ea239a0ca051996f37c2c28bc63c59c02dd6156",
+ "verify_prompt_sha256": "",
+ "judge_version": 3,
+ "judge_family_check": "answer=openai/gpt-oss-120b (openai) judge=qwen/qwen3.8-27b (qwen)",
+ "resumes": [
+  {
+   "at": "2026-12-27T10:25:18+00:00",
+   "git_commit": "6e3bc28fdc9103a9589a113183c17f22cc8ee09a",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
+  },
+  {
+   "at": "2026-12-27T16:34:04+00:00",
+   "git_commit": "6e3bc28fdc9103a9589a113183c17f22cc8ee09a",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
+  },
+  {
+   "at": "2026-12-27T16:54:40+00:00",
+   "git_commit": "6e3bc28fdc9103a9589a113183c17f22cc8ee09a",
+   "pacing": {
+    "llm_tokens_per_minute": "8000",
+    "llm_requests_per_minute": "10",
+    "judge_tokens_per_minute": "8000",
+    "judge_requests_per_minute": "1"
+   }
+  }
+ ]
+}

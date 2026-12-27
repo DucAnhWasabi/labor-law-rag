@@ -1,0 +1,23 @@
+{
+ "run_id": "20261227-test-final",
+ "seed": 20261225,
+ "design": "12 answerable items stratified by type, and every answered near_scope item; judge verdicts not read",
+ "n": 14,
+ "created_at": "2026-12-27T23:56:41+07:00",
+ "ids": [
+  "nsc-33",
+  "nsc-34",
+  "dir-30",
+  "par-09",
+  "mul-20",
+  "dir-03",
+  "mul-12",
+  "par-13",
+  "par-14",
+  "dir-23",
+  "mul-03",
+  "dir-15",
+  "par-27",
+  "mul-17"
+ ]
+}
