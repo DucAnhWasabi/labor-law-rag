@@ -12,11 +12,14 @@ clauses that are not required: citing one is not a precision error, leaving it o
 not a recall error; retrieval metrics use `gold_chunks` only. Every run applies the law
 as of 2026-12-24 (stored in the run's `config.json`).
 
-- `datasets/qa_v2.jsonl` - the current dataset (default of every command): the 96
+- `datasets/qa_v3.jsonl` - the dataset of the final runs: qa_v2 plus 20 near_scope
+  questions, 16 of them kept (ADR 0014). Who checked what:
+  [docs/evaluation.md](../docs/evaluation.md#2-who-checked-what).
+- `datasets/qa_v2.jsonl` - the default dataset of every command: the 96
   items of v1 plus `required_points[]` and `optional_points[]` (ADR 0011). A point is
   required if, without it, the asker could misunderstand a right or an obligation.
-  Points drafted and, at the user's request, verified by the assistant (no human
-  review; ADR 0011). `qa_v2.draft.jsonl` is its frozen draft, `qa_v2.review.json`
+  Points drafted and first verified by the assistant (ADR 0011), later reviewed by the
+  user, except in 4 items. `qa_v2.draft.jsonl` is its frozen draft, `qa_v2.review.json`
   the review progress.
 - `datasets/qa_v1.jsonl` - v1, kept unchanged (used by the 20261225 baseline). 100 draft questions (30 direct, 30 paraphrase,
   20 multi_chunk, 14 near_scope, 6 off_topic), split 50/50 dev/test per type.
@@ -47,9 +50,9 @@ python -m app.evaluation.review_web       # web review UI on http://127.0.0.1:85
 python -m app.evaluation.review           # same review in the terminal
 python -m app.evaluation.quiz_web points [--dataset P] [--reopened]  # review points one by one (port 8503)
 python -m app.evaluation.quiz_web answers --run-id ID --dataset ../eval/datasets/qa_v2.jsonl
+                                          # grade sampled answers one question at a time (8504)
 python -m app.evaluation.quiz_web near   # mode C: can the Code answer each drafted near_scope question of qa_v3? (port 8505)
 python -m app.evaluation.near_review scan   # keyword table of the drafted near_scope questions -> qa_v3.near_scope.md
-                                          # grade sampled answers one question at a time (8504)
 python -m app.evaluation.review --id par-03
 python -m app.evaluation.run --split dev  # answer + judge verified dev questions
 python -m app.evaluation.run --split dev --run-id 20261224-1200-dev   # resume
