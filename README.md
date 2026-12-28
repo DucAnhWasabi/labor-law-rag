@@ -109,6 +109,12 @@ Then open <http://localhost:8088>, and <http://localhost:8088/grafana/> for moni
 More: [operations](docs/runbook.md), [development and tests](docs/development.md),
 [all decisions](docs/decisions/README.md).
 
+## License
+
+[MIT](LICENSE), for the code only. It does not cover the text of the law, which is an official
+document, or the two fonts, Be Vietnam Pro and Source Serif 4. The fonts come from npm under the
+SIL Open Font License 1.1, and the web image carries their licenses next to the font files.
+
 ---
 
 Built with the help of an AI coding assistant.

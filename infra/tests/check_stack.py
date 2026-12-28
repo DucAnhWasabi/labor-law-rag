@@ -106,6 +106,10 @@ def main() -> int:
     asset = body.split('src="')[1].split('"')[0]
     status, headers, _ = call(url + asset)
     check("assets carry the headers too", status == 200 and "Content-Security-Policy" in headers)
+    for font in ("be-vietnam-pro", "source-serif-4"):
+        status, _, text = call(f"{url}/assets/{font}-LICENSE.txt")
+        check(f"license of {font} is served",
+              status == 200 and "SIL OPEN FONT LICENSE" in text, status)  # fmt: skip
 
     status, headers, body = call(url + "/api/meta")
     check("API behind the proxy", status == 200 and "source" in body, status)

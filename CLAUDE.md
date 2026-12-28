@@ -25,8 +25,10 @@ Retrieval, answer prompt, model and frozen settings must not change; prove it wi
 `app.evaluation.parity`. Never run the test split again.
 Stage 5 (production on one machine, ADR 0020): output filter, `compose.prod.yml`, nginx, Prometheus,
 Grafana, CI, backup/restore, load test; operations in `docs/runbook.md`.
-UI redesign (ADR 0021): design files in `docs/design/`; all colours, sizes and spaces in
-`frontend/src/tokens.css`, no literal colour elsewhere.
+UI redesign (ADR 0021): all colours, sizes and spaces in `frontend/src/tokens.css`, no literal
+colour elsewhere.
+License: MIT for the code only. `private/` holds the user's personal notes: not in git, never link
+to it from a file in the repository.
 
 ## Stack
 

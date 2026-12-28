@@ -1,11 +1,12 @@
-# 0021: UI redesign from docs/design
+# 0021: UI redesign
 
 - Status: accepted
 - Date: 2026-12-28
 
 ## Context
 
-The user supplied four design files (`docs/design/`): first page, answer, refusal, phone.
+The user supplied a design of four screens: first page, answer, refusal, phone. Its files were
+removed once the UI was built; the result is in `docs/screenshots/`.
 Backend, prompt and retrieval do not change.
 
 ## Decision

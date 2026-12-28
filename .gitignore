@@ -7,6 +7,9 @@
 backups/
 *.dump
 
+# Personal notes, on this machine only
+private/
+
 # Python
 __pycache__/
 *.py[cod]

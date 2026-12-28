@@ -1,5 +1,5 @@
 /* Every colour, type size, space and radius of the UI. styles.css has no literal colour
-   (e2e/units.spec.ts checks it). Values come from docs/design/. */
+   (e2e/units.spec.ts checks it). Reasons: ADR 0021. */
 :root {
   /* Main colours */
   --espresso: #4a2c1d; /* band at the top, brand mark, outline buttons */
