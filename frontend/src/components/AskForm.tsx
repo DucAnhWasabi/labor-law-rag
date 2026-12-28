@@ -1,18 +1,21 @@
 import { type FormEvent, type KeyboardEvent, useState } from "react";
-import { vnLongDate } from "../format";
+import { parseVnDate } from "../date";
+import { DateField } from "./DateField";
 
 interface Props {
   question: string;
   onQuestion: (q: string) => void;
-  asOf: string;
-  onAsOf: (d: string) => void;
+  dateText: string;
+  onDateText: (d: string) => void;
   maxChars: number;
   busy: boolean;
-  onSubmit: (q: string) => void;
+  compact: boolean; // one row, once a question has been asked
+  onSubmit: (q: string, iso: string) => void;
 }
 
 export function AskForm(p: Props) {
   const [problem, setProblem] = useState("");
+  const [dateProblem, setDateProblem] = useState("");
   const length = p.question.trim().length;
   const tooLong = length > p.maxChars;
 
@@ -20,11 +23,17 @@ export function AskForm(p: Props) {
     e?.preventDefault();
     if (p.busy) return;
     const q = p.question.trim();
-    if (!/[\p{L}\p{N}]/u.test(q)) return setProblem("Vui lòng nhập câu hỏi.");
-    if (tooLong) return setProblem(`Vui lòng rút gọn còn tối đa ${p.maxChars} ký tự.`);
-    if (!p.asOf) return setProblem("Vui lòng chọn ngày áp dụng.");
-    setProblem("");
-    p.onSubmit(q);
+    const date = parseVnDate(p.dateText);
+    const wrong = !/[\p{L}\p{N}]/u.test(q)
+      ? "Vui lòng nhập câu hỏi."
+      : tooLong
+        ? `Vui lòng rút gọn còn tối đa ${p.maxChars} ký tự.`
+        : "";
+    setProblem(wrong);
+    setDateProblem(date.problem ?? "");
+    if (wrong) return document.getElementById("question")?.focus();
+    if (!date.iso) return document.getElementById("as-of")?.focus();
+    p.onSubmit(q, date.iso);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -36,51 +45,41 @@ export function AskForm(p: Props) {
   };
 
   return (
-    <form className="ask" onSubmit={submit} noValidate>
-      <label htmlFor="question">Câu hỏi của bạn</label>
-      <textarea
-        id="question"
-        rows={3}
-        value={p.question}
-        placeholder="Ví dụ: Công ty trả lương chậm thì phải trả thêm gì?"
-        aria-describedby="question-problem"
-        aria-invalid={problem !== "" || tooLong}
-        onChange={(e) => {
-          p.onQuestion(e.target.value);
-          setProblem("");
-        }}
-        onKeyDown={onKeyDown}
-      />
-      <p id="question-problem" className="field-problem" role="alert">
-        {problem}
-      </p>
-      {length > p.maxChars * 0.8 && (
-        <p className={tooLong ? "count over" : "count"}>
-          {length}/{p.maxChars} ký tự
+    <form className={p.compact ? "ask compact" : "ask"} onSubmit={submit} noValidate>
+      <div className="field question">
+        <label htmlFor="question">Câu hỏi của bạn</label>
+        {/* The same element in both sizes, so that the focus stays where it is. */}
+        <textarea
+          id="question"
+          rows={p.compact ? 1 : 3}
+          value={p.question}
+          placeholder="Ví dụ: Công ty trả lương chậm thì phải trả thêm gì?"
+          aria-describedby="question-problem"
+          aria-invalid={problem !== "" || tooLong}
+          onChange={(e) => {
+            p.onQuestion(e.target.value);
+            setProblem("");
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <p id="question-problem" className="field-problem" role="alert">
+          {problem}
         </p>
-      )}
-      <div className="ask-row">
-        <div className="date">
-          <label htmlFor="as-of">Luật áp dụng tại ngày</label>
-          <input
-            id="as-of"
-            type="date"
-            value={p.asOf}
-            aria-describedby="as-of-long"
-            onChange={(e) => {
-              p.onAsOf(e.target.value);
-              setProblem("");
-            }}
-          />
-          {/* The browser may show the field month first; this line never does. */}
-          <p id="as-of-long" className="hint">
-            {p.asOf && `Ngày ${vnLongDate(p.asOf)}`}
+        {length > p.maxChars * 0.8 && (
+          <p className={tooLong ? "count over" : "count"}>
+            {length}/{p.maxChars} ký tự
           </p>
-        </div>
-        <button type="submit" className="primary" aria-disabled={p.busy}>
-          {p.busy ? "Đang tìm…" : "Hỏi"}
-        </button>
+        )}
       </div>
+      <DateField
+        text={p.dateText}
+        onText={p.onDateText}
+        problem={dateProblem}
+        onProblem={setDateProblem}
+      />
+      <button type="submit" className="primary" aria-disabled={p.busy}>
+        {p.busy ? "Đang tìm…" : "Hỏi"}
+      </button>
     </form>
   );
 }

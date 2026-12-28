@@ -1,63 +1,63 @@
 {
- "run_at": "2026-12-27T23:21:22.942Z",
+ "run_at": "2026-12-28T12:59:34.328Z",
  "script": "frontend/e2e/live.spec.ts",
  "rows": [
   {
    "question": "Công ty có được trừ lương khi nhân viên làm hỏng thiết bị không?",
-   "seconds_click_to_result": 2.1,
+   "seconds_click_to_result": 8.84,
    "server_ms": {
-    "embed_ms": 368.6,
-    "retrieve_ms": 14.8,
-    "filter_ms": 0.1,
-    "llm_ms": 1298.8,
+    "embed_ms": 6387.7,
+    "retrieve_ms": 85.6,
+    "filter_ms": 1.9,
+    "llm_ms": 1537.9,
     "verify_ms": 0,
     "pacing_wait_ms": 0,
-    "total_ms": 1682.7
+    "total_ms": 8026.8
    },
    "refused": false,
    "citations": [
     "Khoản 1 Điều 102",
-    "Khoản 1 Điều 129",
-    "Khoản 3 Điều 102"
+    "Khoản 3 Điều 102",
+    "Khoản 1 Điều 129"
    ],
-   "answer": "Có. Theo Khoản 1 Điều 102, người sử dụng lao động chỉ được khấu trừ tiền lương để bồi thường thiệt hại do người lao động làm hư hỏng dụng cụ, thiết bị. Điều 129, Khoản 1 quy định người lao động phải bồi thường thiệt hại và có thể bị khấu trừ vào lương, trong trường hợp thiệt hại không nghiêm trọng thì tổng mức bồi thường không vượt quá 3 tháng tiền lương và sẽ được khấu trừ hằng tháng. Ngoài ra, theo Khoản 3 Điều 102, mức khấu trừ mỗi tháng không được vượt quá 30% tiền lương thực trả sau khi đã trừ các khoản bảo hiểm và thuế."
+   "answer": "Có. Theo Khoản 1 Điều 102, người sử dụng lao động chỉ được khấu trừ tiền lương của người lao động để bồi thường thiệt hại do làm hư hỏng dụng cụ, thiết bị, tài sản của người sử dụng lao động. Khoản 3 Điều 102 quy định mức khấu trừ không được vượt quá 30 % tiền lương thực trả sau khi đã trừ các khoản bảo hiểm và thuế. Nếu thiệt hại không nghiêm trọng, theo Khoản 1 Điều 129, người lao động phải bồi thường không quá 03 tháng tiền lương và sẽ bị khấu trừ hàng tháng theo quy định tại khoản 3 Điều 102."
   },
   {
    "question": "Công ty trả lương chậm thì phải trả thêm gì cho người lao động?",
-   "seconds_click_to_result": 1.43,
+   "seconds_click_to_result": 1.92,
    "server_ms": {
-    "embed_ms": 232.9,
-    "retrieve_ms": 13.3,
-    "filter_ms": 0.1,
-    "llm_ms": 1066.8,
+    "embed_ms": 483.6,
+    "retrieve_ms": 44.3,
+    "filter_ms": 0.7,
+    "llm_ms": 1100.6,
     "verify_ms": 0,
     "pacing_wait_ms": 0,
-    "total_ms": 1313.5
+    "total_ms": 1629.8
    },
    "refused": false,
    "citations": [
     "Khoản 4 Điều 97"
    ],
-   "answer": "Theo Khoản 4 Điều 97, nếu người sử dụng lao động trả lương chậm từ 15 ngày trở lên, họ phải đền bù cho người lao động một khoản tiền ít nhất bằng số tiền lãi của số tiền trả chậm, tính theo lãi suất huy động tiền gửi có kỳ hạn 01 tháng do ngân hàng nơi người sử dụng lao động mở tài khoản trả lương công bố tại thời điểm trả lương."
+   "answer": "Nếu công ty trả lương chậm từ 15 ngày trở lên, theo Khoản 4 Điều 97, người sử dụng lao động phải đền bù cho người lao động một khoản tiền ít nhất bằng số tiền lãi của số tiền trả chậm tính theo lãi suất huy động tiền gửi có kỳ hạn 01 tháng do ngân hàng nơi công ty mở tài khoản trả lương công bố tại thời điểm trả lương."
   },
   {
    "question": "Hợp đồng lao động bằng lời nói có giá trị không?",
-   "seconds_click_to_result": 1.38,
+   "seconds_click_to_result": 1.9,
    "server_ms": {
-    "embed_ms": 191.1,
-    "retrieve_ms": 13,
-    "filter_ms": 0.2,
-    "llm_ms": 1082.6,
+    "embed_ms": 255.7,
+    "retrieve_ms": 14.9,
+    "filter_ms": 0.4,
+    "llm_ms": 1323.5,
     "verify_ms": 0,
     "pacing_wait_ms": 0,
-    "total_ms": 1287.2
+    "total_ms": 1595
    },
    "refused": false,
    "citations": [
-    "Khoản 1 Điều 14",
-    "Khoản 2 Điều 14"
+    "Khoản 2 Điều 14",
+    "Khoản 1 Điều 14"
    ],
-   "answer": "Theo Khoản 2 Điều 14, hai bên có thể giao kết hợp đồng lao động bằng lời nói đối với hợp đồng có thời hạn dưới 01 tháng, trừ các trường hợp được quy định tại khoản 2 Điều 18, điểm a khoản 1 Điều 145 và khoản 1 Điều 162. Vì vậy, hợp đồng lao động bằng lời nói có giá trị khi thời hạn dưới một tháng và không thuộc các ngoại lệ nêu trên; trong các trường hợp khác, hợp đồng phải được giao kết bằng văn bản (Khoản 1 Điều 14)."
+   "answer": "Theo Khoản 2 Điều 14, hai bên có thể giao kết hợp đồng lao động bằng lời nói đối với hợp đồng có thời hạn dưới 01 tháng, trừ các trường hợp quy định tại các khoản khác; do đó, hợp đồng bằng lời nói có giá trị trong trường hợp này. Ngoài ra, theo Khoản 1 Điều 14, hợp đồng lao động phải được giao kết bằng văn bản và làm thành 02 bản, trừ trường hợp được quy định tại Khoản 2 Điều 14."
   }
  ]
 }

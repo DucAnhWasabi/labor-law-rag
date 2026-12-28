@@ -12,6 +12,8 @@ const proxy = {
 
 export default defineConfig({
   plugins: [react()],
+  // The production policy (infra/nginx/security-headers.conf) allows no data: fonts.
+  build: { assetsInlineLimit: 0 },
   server: { port: 5173, proxy },
   preview: { port: 4173, proxy },
 });

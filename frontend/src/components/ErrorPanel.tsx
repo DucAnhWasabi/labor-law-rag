@@ -1,5 +1,6 @@
 import type { ApiFailure } from "../api";
 import { waitText } from "../format";
+import { Icon } from "./Icon";
 
 const TITLES: Record<string, string> = {
   NETWORK: "Mất kết nối",
@@ -28,18 +29,21 @@ export function ErrorPanel({ failure, onRetry }: { failure: ApiFailure; onRetry:
   const limit = LIMITS.has(failure.code);
   return (
     <section className={limit ? "problem limit" : "problem"} role="alert">
-      <h2 data-outcome tabIndex={-1}>
-        {TITLES[failure.code] ?? "Chưa trả lời được"}
-      </h2>
-      <p>{failure.message}</p>
-      {failure.retryAfter !== null && (
-        <p>Thử lại sau khoảng {waitText(failure.retryAfter)}.</p>
-      )}
-      {!NO_RETRY.has(failure.code) && (
-        <button type="button" className="secondary" onClick={onRetry}>
-          Thử lại
-        </button>
-      )}
+      <Icon name={limit ? "clock" : failure.code === "NETWORK" ? "offline" : "error"} />
+      <div>
+        <h2 className="title" data-outcome tabIndex={-1}>
+          {TITLES[failure.code] ?? "Chưa trả lời được"}
+        </h2>
+        <p>{failure.message}</p>
+        {failure.retryAfter !== null && (
+          <p>Thử lại sau khoảng {waitText(failure.retryAfter)}.</p>
+        )}
+        {!NO_RETRY.has(failure.code) && (
+          <button type="button" className="secondary" onClick={onRetry}>
+            Thử lại
+          </button>
+        )}
+      </div>
     </section>
   );
 }

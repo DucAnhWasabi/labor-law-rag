@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { type Api, ApiFailure, type Article } from "../api";
-import { vnDate } from "../format";
+import { vnDate } from "../date";
+import { Icon } from "./Icon";
 import { Effect, LawParagraphs } from "./LawText";
 
 export interface ArticleTarget {
   article: number;
-  chunkId?: string; // clause to mark and scroll to
+  chunkIds: string[]; // clauses to mark; the first one is scrolled to
 }
 
 interface Props {
@@ -64,7 +65,7 @@ export function ArticleDialog({ api, target, onClose }: Props) {
     >
       <div className="article-box">
         <header>
-          <h2 id="article-title">{article?.heading ?? `Điều ${target.article}`}</h2>
+          <h2 id="article-title" className="law-title">{article?.heading ?? `Điều ${target.article}`}</h2>
           <button type="button" className="secondary" onClick={onClose}>
             Đóng
           </button>
@@ -74,21 +75,23 @@ export function ArticleDialog({ api, target, onClose }: Props) {
         <div className="article-body" tabIndex={0} role="region" aria-labelledby="article-title">
           {!article && !failure && <p role="status">Đang tải nguyên văn…</p>}
           {failure && (
-            <div role="alert">
-              <p>{failure}</p>
+            <div role="alert" className="article-problem">
+              <p>
+                <Icon name="error" /> {failure}
+              </p>
               <button type="button" className="secondary" onClick={() => setAttempt(attempt + 1)}>
                 Thử lại
               </button>
             </div>
           )}
-          {article && <ArticleText article={article} marked={target.chunkId} />}
+          {article && <ArticleText article={article} marked={target.chunkIds} />}
         </div>
       </div>
     </dialog>
   );
 }
 
-function ArticleText({ article: a, marked }: { article: Article; marked?: string }) {
+function ArticleText({ article: a, marked }: { article: Article; marked: string[] }) {
   return (
     <>
       <p className="chapter">
@@ -96,8 +99,8 @@ function ArticleText({ article: a, marked }: { article: Article; marked?: string
       </p>
       {a.intro && <p className="law intro">{a.intro}</p>}
       {a.clauses.map((c) => (
-        <div key={c.chunk_id} className={c.chunk_id === marked ? "clause marked" : "clause"}>
-          {c.chunk_id === marked && <p className="mark-label">Khoản bạn chọn</p>}
+        <div key={c.chunk_id} className={marked.includes(c.chunk_id) ? "clause marked" : "clause"}>
+          {marked.includes(c.chunk_id) && <p className="mark-label">Khoản đang xem</p>}
           <LawParagraphs text={c.content} />
           <Effect clause={c} />
         </div>

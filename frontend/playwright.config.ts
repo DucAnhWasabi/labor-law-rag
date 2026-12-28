@@ -4,6 +4,7 @@ import { defineConfig } from "@playwright/test";
 //   npm run e2e          screens (sample data, dev server) and flows (production build,
 //                        real API code with scripted providers: scripts/e2e_server.py)
 //   LIVE=1 npm run e2e   the running API on :8000 and the real model; uses quota
+//                        (API_TARGET=http://127.0.0.1:8088/api: the production stack)
 const live = Boolean(process.env.LIVE);
 const python =
   process.env.PYTHON ??
@@ -16,7 +17,11 @@ const built = "http://localhost:4174";
 const preview = {
   command: "npm run build && npm run preview -- --port 4174 --strictPort",
   url: built,
-  env: { API_TARGET: live ? "http://localhost:8000" : "http://127.0.0.1:8001" },
+  env: {
+    API_TARGET: live
+      ? (process.env.API_TARGET ?? "http://localhost:8000")
+      : "http://127.0.0.1:8001",
+  },
   reuseExistingServer: false,
 };
 
@@ -32,6 +37,7 @@ export default defineConfig({
   projects: live
     ? [{ name: "live", testMatch: "live.spec.ts", use: { baseURL: built } }]
     : [
+        { name: "units", testMatch: "units.spec.ts" },
         { name: "screens", testMatch: "screens.spec.ts", use: { baseURL: sample } },
         { name: "flows", testMatch: "flows.spec.ts", use: { baseURL: built } },
       ],

@@ -1,12 +1,3 @@
-/** "2026-12-28" -> "28/12/2026" */
-export const vnDate = (iso: string): string => iso.slice(0, 10).split("-").reverse().join("/");
-
-/** "2026-12-28" -> "28 tháng 12 năm 2026": cannot be misread as month first. */
-export function vnLongDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} tháng ${m} năm ${y}`;
-}
-
 /** Today in Vietnam as YYYY-MM-DD, whatever the time zone of the device. */
 export const todayVn = (): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());

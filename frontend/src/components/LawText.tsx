@@ -1,5 +1,5 @@
 import type { Citation } from "../api";
-import { vnDate } from "../format";
+import { vnDate } from "../date";
 import type { ArticleTarget } from "./ArticleDialog";
 
 interface Props {
@@ -7,54 +7,67 @@ interface Props {
   onOpenArticle: (t: ArticleTarget) => void;
 }
 
+export const clauseId = (chunkId: string) => `khoan-${chunkId}`;
+
 /** The cited clauses word for word, grouped by Điều, always open. */
 export function LawText({ citations, onOpenArticle }: Props) {
-  const articles = new Map<number, Citation[]>();
-  for (const c of citations) articles.set(c.article, [...(articles.get(c.article) ?? []), c]);
-
   return (
     <>
-      {[...articles.values()].map((clauses) => {
+      {groupByArticle(citations).map((clauses) => {
         const { article, article_title, intro } = clauses[0];
         return (
           <section key={article} className="sheet" aria-labelledby={`sheet-${article}`}>
-            <h3 id={`sheet-${article}`}>
+            <h3 id={`sheet-${article}`} className="law-title">
               Điều {article}. {article_title}
             </h3>
             {intro && <p className="law intro">{intro}</p>}
-            {[...clauses].sort(byClause).map((c) => {
-              const open = () => onOpenArticle({ article, chunkId: c.chunk_id });
-              return (
-                // The button is the accessible way in; clicking the text is a shortcut
-                // that must not get in the way of selecting it.
-                // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-                <div
-                  key={c.chunk_id}
-                  className="clause"
-                  onClick={() => {
-                    if (!window.getSelection()?.toString()) open();
-                  }}
-                >
-                  <LawParagraphs text={c.content} />
+            {clauses.map((c, i) => (
+              // Clicking the text is a shortcut for "Xem cả Điều", with this clause marked.
+              // It must not get in the way of selecting the text.
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+              <div
+                key={c.chunk_id}
+                id={clauseId(c.chunk_id)}
+                className="clause"
+                role="group"
+                aria-label={c.citation}
+                tabIndex={-1} // the links in the answer move the focus here
+                onClick={() => {
+                  if (!window.getSelection()?.toString()) {
+                    onOpenArticle({ article, chunkIds: [c.chunk_id] });
+                  }
+                }}
+              >
+                <LawParagraphs text={c.content} />
+                <div className="clause-foot">
                   <Effect clause={c} />
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      open();
-                    }}
-                  >
-                    {c.citation}: xem cả Điều
-                  </button>
+                  {i === 0 && (
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenArticle({ article, chunkIds: clauses.map((x) => x.chunk_id) });
+                      }}
+                    >
+                      Xem cả Điều {article}
+                    </button>
+                  )}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </section>
         );
       })}
     </>
   );
+}
+
+/** Điều in the order they were cited, their clauses in the order of the Code. */
+export function groupByArticle(citations: Citation[]): Citation[][] {
+  const articles = new Map<number, Citation[]>();
+  for (const c of citations) articles.set(c.article, [...(articles.get(c.article) ?? []), c]);
+  return [...articles.values()].map((clauses) => clauses.sort(byClause));
 }
 
 const byClause = (a: Citation, b: Citation) =>

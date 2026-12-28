@@ -1,4 +1,7 @@
-"""Write frontend/src/sample/samples.json: sample data for the UI (dev server only).
+"""Write the law text and sample data the UI needs, from the parsed Code:
+
+- frontend/src/sample/samples.json: sample data (dev server only);
+- frontend/src/data/example-clause.json: the clause shown on the first page.
 
     backend/.venv/Scripts/python scripts/make_ui_samples.py      # from the repo root
 
@@ -30,6 +33,8 @@ from app.rag.pipeline import AskPipeline  # noqa: E402
 from app.rag.retrieval import ScoredChunk  # noqa: E402
 
 OUT = ROOT / "frontend" / "src" / "sample" / "samples.json"
+EXAMPLE_OUT = ROOT / "frontend" / "src" / "data" / "example-clause.json"
+EXAMPLE = (97, "4")  # Khoản 4 Điều 97: a condition and an exception in one sentence
 
 # name -> question, date, retrieved clauses, scripted LLM output
 CASES = {
@@ -144,6 +149,11 @@ def build_app():
     return app
 
 
+def write(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+
+
 def main() -> int:
     app = build_app()
     out: dict = {"answers": {}, "articles": {}}
@@ -162,8 +172,10 @@ def main() -> int:
             numbers |= {c["article"] for c in body["citations"] + body["nearest"]}
         for n in sorted(numbers):
             out["articles"][n] = client.get(f"/articles/{n}").json()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+        article = client.get(f"/articles/{EXAMPLE[0]}").json()
+    clause = next(c for c in article["clauses"] if c["clause"] == EXAMPLE[1])
+    write(OUT, out)
+    write(EXAMPLE_OUT, {"heading": article["heading"], "content": clause["content"]})
     print(f"wrote {OUT.relative_to(ROOT)}: {len(CASES)} answers, articles {sorted(numbers)}")
     return 0
 

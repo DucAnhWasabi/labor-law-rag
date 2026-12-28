@@ -25,6 +25,8 @@ Retrieval, answer prompt, model and frozen settings must not change; prove it wi
 `app.evaluation.parity`. Never run the test split again.
 Stage 5 (production on one machine, ADR 0020): output filter, `compose.prod.yml`, nginx, Prometheus,
 Grafana, CI, backup/restore, load test; operations in `docs/runbook.md`.
+UI redesign (ADR 0021): design files in `docs/design/`; all colours, sizes and spaces in
+`frontend/src/tokens.css`, no literal colour elsewhere.
 
 ## Stack
 
@@ -120,8 +122,8 @@ npm install
 npm run dev                   # http://localhost:5173, proxies /api -> :8000
 npm run build
 npm run lint                  # ESLint: hooks, accessibility, no raw HTML
-npm run e2e                   # Playwright on the installed Chrome: sample screens + flows (scripts/e2e_server.py); SHOTS=../docs/screenshots saves pictures
-LIVE=1 npm run e2e            # 3 questions, real model, API on :8000; timings and pictures in docs/screenshots
+npm run e2e                   # Playwright on the installed Chrome: units, sample screens at 5 widths, flows (scripts/e2e_server.py); SHOTS=../docs/screenshots saves pictures
+LIVE=1 npm run e2e            # 3 questions, real model, API on :8000 (or API_TARGET=http://127.0.0.1:8088/api); timings and pictures in docs/screenshots
 # Sample screens, no server needed: http://localhost:5173/?mau=tra-loi (states: src/sample/sampleApi.ts)
 backend/.venv/Scripts/python scripts/make_ui_samples.py   # from repo root: sample data from the parsed Code
 ```

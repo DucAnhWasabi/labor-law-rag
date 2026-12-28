@@ -1,0 +1,75 @@
+/* Every colour, type size, space and radius of the UI. styles.css has no literal colour
+   (e2e/units.spec.ts checks it). Values come from docs/design/. */
+:root {
+  /* Main colours */
+  --espresso: #4a2c1d; /* band at the top, brand mark, outline buttons */
+  --caramel: #e3a857; /* main button */
+  --roast: #7a431d; /* links */
+  --latte: #f0e5d7; /* behind the text of the law */
+  --cream: #fcf8f2; /* page */
+  --ink: #261a13; /* text */
+
+  /* Supporting colours */
+  --surface: #ffffff;
+  --on-dark: #ffffff;
+  --on-dark-soft: #eedfce;
+  --shadow: #2c180e;
+  --ink-soft: #5a493d;
+  --ink-faint: #66564a;
+  --line: #e2d6c7;
+  --line-strong: #d3c3b0;
+  --control: #8c7868; /* borders of fields */
+  --cite: #ecdcc8; /* behind a link to a clause */
+  --highlight: #ffe39a; /* marked words, a clause just jumped to */
+  --note-bg: #ffe7ad; /* warnings and limits */
+  --note-ink: #4d3300;
+  /* Not in the design files: errors, and the pressed main button. */
+  --error-bg: #f8ded3;
+  --error-ink: #7d2110;
+  --caramel-deep: #d39440;
+  --backdrop: rgb(44 24 14 / 65%);
+  --sheet-shadow: 0 1px 2px rgb(74 44 29 / 14%);
+
+  /* Two voices: Be Vietnam Pro for the tool, Source Serif 4 only for the law. */
+  --sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --serif: "Source Serif 4 Variable", Georgia, serif;
+
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.0625rem;
+  --text-law: 1.125rem;
+  --text-h3: 1.1875rem;
+  --text-h2: 1.25rem;
+  --text-law-title: 1.4375rem;
+  --text-title: clamp(1.3125rem, 1rem + 1.4vw, 1.75rem);
+  --text-hero: clamp(1.875rem, 1.2rem + 3vw, 2.75rem);
+  --leading: 1.6;
+  --leading-reply: 1.75;
+  --leading-law: 1.65;
+
+  /* n x 4px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-11: 2.75rem;
+  --space-15: 3.75rem;
+  --space-18: 4.5rem;
+  --gutter: max(5%, 1rem, (100% - 84rem) / 2);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  --tap: 2.75rem; /* 44px: smallest target */
+  --field: 3.25rem;
+  --focus: var(--roast);
+  color-scheme: light;
+  accent-color: var(--roast);
+}
