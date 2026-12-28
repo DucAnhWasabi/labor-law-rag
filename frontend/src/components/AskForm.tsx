@@ -54,7 +54,7 @@ export function AskForm(p: Props) {
           rows={p.compact ? 1 : 3}
           value={p.question}
           placeholder="Ví dụ: Công ty trả lương chậm thì phải trả thêm gì?"
-          aria-describedby="question-problem"
+          aria-describedby={p.compact ? "question-problem" : "question-note question-problem"}
           aria-invalid={problem !== "" || tooLong}
           onChange={(e) => {
             p.onQuestion(e.target.value);
@@ -62,6 +62,11 @@ export function AskForm(p: Props) {
           }}
           onKeyDown={onKeyDown}
         />
+        {!p.compact && (
+          <p id="question-note" className="hint">
+            Không nhập thông tin cá nhân. Câu hỏi được gửi tới dịch vụ AI bên thứ ba.
+          </p>
+        )}
         <p id="question-problem" className="field-problem" role="alert">
           {problem}
         </p>

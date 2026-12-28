@@ -23,6 +23,11 @@ Backend, prompt and retrieval do not change.
 - **Khoản 4 Điều 97 on the first page** is written by `scripts/make_ui_samples.py` from the
   parsed Code and shown whole, where the design cuts it: a cut could hide a condition. A test
   compares it with `GET /articles/97`.
+- **Spaces** (`src/displayText.ts`). The model writes U+202F and U+00A0. On screen they become
+  ordinary spaces, and no-break spaces inside "Khoản X Điều Y". Stored answers, feedback and
+  the evaluation keep the original characters.
+- **One column.** The example clause follows the suggested questions, in the document too, so
+  that reading order and Tab order match what is seen.
 - **Answer column.** Sticky as before. It now includes the feedback form, so a column taller
   than the screen scrolls to its end first and then stays.
 
@@ -30,6 +35,6 @@ Backend, prompt and retrieval do not change.
 
 - The look of the calendar and its language depend on the browser.
 - The general notes (not legal advice, no personal data, third-party AI service) are in the
-  footer, as designed, and no longer next to the question field.
+  footer, as designed. The two about privacy also stand under the question field.
 - Links inside a sentence are 44 px high through padding; a lone number in a list such as
   "khoản 1, 3 và 5 Điều 139" is narrower than 44 px.

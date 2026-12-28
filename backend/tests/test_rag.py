@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import threading
+import time
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import main, metrics
 from app.config import Settings
 from app.law.chunks import Chunk, build_chunks
 from app.law.loader import load_law
@@ -340,6 +343,35 @@ def test_ask_endpoint(corpus) -> None:
     }
     assert body["latency_ms"]["pacing_wait_ms"] == 0.0  # /ask never paces
     assert client.post("/ask", json={"question": "  "}).status_code == 422
+
+
+def test_ready_waits_for_the_first_embedding(corpus, monkeypatch) -> None:
+    pipeline, llm, _ = make(corpus, ["d25-k2", *FILLER[1:]])
+    started, release, texts = threading.Event(), threading.Event(), []
+
+    class SlowEmbedder:
+        dim, identity = pipeline.embedder.dim, pipeline.embedder.identity
+
+        def embed(self, batch):
+            texts.extend(batch)
+            started.set()
+            assert release.wait(10)
+            return [[0.0] * self.dim for _ in batch]
+
+    pipeline.embedder = SlowEmbedder()
+    monkeypatch.setattr(main, "build_ask_pipeline", lambda settings, budget: pipeline)
+    monkeypatch.setattr(metrics.BUDGET, "budget", metrics.BUDGET.budget)  # restored afterwards
+    with TestClient(create_app()) as client:
+        assert started.wait(10)
+        assert client.get("/ready").json()["status"] == "starting"
+        assert client.get("/health").status_code == 200
+        release.set()
+        deadline = time.monotonic() + 10
+        while client.get("/ready").status_code != 200 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert client.get("/ready").json()["status"] == "ready"
+    assert texts == [main.WARM_UP_TEXT]  # once, fixed
+    assert llm.prompts == []  # no LLM call
 
 
 def test_invalid_llm_output_is_502(corpus) -> None:

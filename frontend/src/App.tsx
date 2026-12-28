@@ -9,7 +9,7 @@ import { Loading } from "./components/Loading";
 import { ResultView } from "./components/ResultView";
 import { parseVnDate, vnDate } from "./date";
 import { todayVn } from "./format";
-import { ROW, useMedia } from "./useMedia";
+import { COLUMNS, ROW, useMedia } from "./useMedia";
 
 export interface AppProps {
   api: Api;
@@ -44,6 +44,7 @@ export default function App({ api, start, sample }: AppProps) {
   const result = useRef<HTMLDivElement>(null);
   const focusQuestion = useRef(false);
   const row = useMedia(ROW);
+  const columns = useMedia(COLUMNS);
 
   const ask = useCallback(
     async (q: string, date: string) => {
@@ -175,7 +176,7 @@ export default function App({ api, start, sample }: AppProps) {
                 )}
                 {form}
               </div>
-              {idle && <ExampleClause />}
+              {idle && columns && <ExampleClause />}
             </>
           )}
         </section>
@@ -194,6 +195,13 @@ export default function App({ api, start, sample }: AppProps) {
               ))}
             </ul>
           </section>
+        )}
+
+        {/* One column: the example comes after the questions, in the document too. */}
+        {idle && !columns && (
+          <div className="band">
+            <ExampleClause />
+          </div>
         )}
 
         <div role="status" className="visually-hidden">

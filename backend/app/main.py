@@ -24,6 +24,9 @@ from app.rag.pipeline import AskPipeline
 
 log = logging.getLogger(__name__)
 
+# As long as a usual question. Not from the evaluation set; the vector is thrown away.
+WARM_UP_TEXT = "Bộ luật Lao động quy định những nội dung gì và áp dụng cho những ai?"
+
 
 def build_ask_pipeline(settings: Settings, budget: Budget) -> AskPipeline:
     """The frozen pipeline with the guards of /ask around its providers."""
@@ -55,8 +58,8 @@ def _load_pipeline(app: FastAPI, settings: Settings) -> None:
         )
         pipeline = build_ask_pipeline(settings, budget)
         # Weights are read from disk on first use: do that before /ready says yes, not
-        # during the first question.
-        pipeline.embedder.embed(["khởi động"])
+        # during the first question. Embedding only: no LLM call, no search.
+        pipeline.embedder.embed([WARM_UP_TEXT])
         app.state.budget = budget
         metrics.BUDGET.budget = budget
         app.state.pipeline = pipeline

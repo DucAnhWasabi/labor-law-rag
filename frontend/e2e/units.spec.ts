@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Citation } from "../src/api";
 import { linkCitations } from "../src/cite";
+import { displayText } from "../src/displayText";
 import { parseVnDate, withSlashes } from "../src/date";
 
 const cited = (...ids: string[]) =>
@@ -84,6 +85,48 @@ test("dates: slashes come by themselves, and go away when deleting", () => {
   for (const c of "28/12/2026") t = withSlashes(t + c, t);
   expect(t).toBe("28/12/2026");
   expect(withSlashes("28", "28/")).toBe("28");
+});
+
+// The start of an answer of the live run of 2026-12-28, character for character.
+const FROM_MODEL =
+  "C\u00f3. Theo Kho\u1ea3n\u202f1\u202f\u0110i\u1ec1u\u202f102, ng\u01b0\u1eddi s\u1eed d\u1ee5ng lao \u0111\u1ed9ng";
+
+test("spaces: what the model sent becomes ordinary, and no-break inside a reference", () => {
+  expect(displayText(FROM_MODEL)).toBe("Có. Theo Khoản\u00a01\u00a0Điều\u00a0102, người sử dụng lao động");
+  expect(links(displayText(FROM_MODEL), "102-1")).toEqual(["Khoản\u00a01\u00a0Điều\u00a0102 -> d102-k1"]);
+  expect(displayText("quá 30\u202f% tiền\u00a0lương\u2009thực\u3000trả\u200b.\n03\u2007tháng")).toBe(
+    "quá 30 % tiền lương thực trả.\n03 tháng",
+  );
+  expect(displayText("Điều 129, Khoản 1 và khoản 1, 3 và 5 Điều 139")).toBe(
+    "Điều\u00a0129,\u00a0Khoản\u00a01 và khoản\u00a01, 3 và 5\u00a0Điều\u00a0139",
+  );
+  expect(displayText("các điều kiện và 02 bản")).toBe("các điều kiện và 02 bản");
+});
+
+test("spaces: every answer of the frozen dev run", () => {
+  const dir = "../eval/runs/20261225-g0-dev-v3";
+  const answers: string[] = [];
+  const collect = (v: unknown, key = "") => {
+    if (typeof v === "string" && key === "answer") answers.push(v);
+    else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => collect(x, k));
+  };
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".jsonl"))) {
+    for (const line of readFileSync(`${dir}/${f}`, "utf8").split("\n").filter(Boolean)) {
+      collect(JSON.parse(line));
+    }
+  }
+  const special = /[^\S \n]/g;
+  expect(answers.join("").match(special)?.length).toBeGreaterThan(50); // the run has them
+  for (const a of answers) {
+    const shown = displayText(a);
+    for (const m of shown.matchAll(special)) {
+      expect(m[0]).toBe("\u00a0");
+      expect(shown.slice(Math.max(0, m.index - 8), m.index + 8)).toMatch(/khoản|điều/i);
+    }
+    // Nothing but spaces differs.
+    const bare = (s: string) => s.normalize("NFC").replace(/[\s\u200b-\u200d\u2060\ufeff]/g, "");
+    expect(bare(shown)).toBe(bare(a));
+  }
 });
 
 // --- colours ---

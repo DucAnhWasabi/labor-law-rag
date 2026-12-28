@@ -292,6 +292,70 @@ test("first page: the clause shown is the one in the parsed Code", async ({ page
   await expect(page.locator(".example mark")).toHaveCount(2);
 });
 
+test("first page on a phone: suggested questions before the example, for every reader", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".example")).toHaveCount(1);
+  const order = await page
+    .locator("#question, .ask .primary, .suggestions button, .example, #lookup")
+    .evaluateAll((all) => all.map((e) => [e.id || e.className || "suggestion", e.getBoundingClientRect().top] as const));
+  // Document order, which screen readers follow, is also top to bottom.
+  expect(order.map(([name]) => name)).toEqual([
+    "question", "primary", ...Array(4).fill("suggestion"), "example", "lookup",
+  ]);
+  expect(order.map(([, top]) => top)).toEqual(order.map(([, top]) => top).sort((a, b) => a - b));
+  // And so does the Tab key.
+  await page.getByLabel("Câu hỏi của bạn").focus();
+  const tops: number[] = [];
+  for (let i = 0; i < 9; i++) {
+    tops.push(
+      await page.evaluate(() => document.activeElement!.getBoundingClientRect().top + scrollY),
+    );
+    await page.keyboard.press("Tab");
+  }
+  expect(tops.map(Math.round)).toEqual(tops.map(Math.round).sort((a, b) => a - b));
+  // Side by side on a desktop: the example belongs to the band.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator(".hero .example")).toHaveCount(1);
+});
+
+const NOTE = "Không nhập thông tin cá nhân. Câu hỏi được gửi tới dịch vụ AI bên thứ ba.";
+
+test("the privacy note stands under the question, also when the form is opened again", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const note = page.locator("#question-note");
+  const field = page.getByLabel("Câu hỏi của bạn");
+  await expect(note).toHaveText(NOTE);
+  await expect(field).toHaveAccessibleDescription(NOTE);
+  await field.fill(ANSWERED);
+  await field.press("Enter");
+  await expect(answerTitle(page)).toBeVisible();
+  await expect(note).toHaveCount(0);
+  await page.getByRole("button", { name: "Hỏi câu khác" }).click();
+  await expect(note).toHaveText(NOTE);
+});
+
+test("the answer on screen has ordinary spaces; feedback sends what the model wrote", async ({ page }) => {
+  const raw = "Theo Khoản\u202f1\u202fĐiều\u202f102, không quá 30\u202f% tiền lương.";
+  await page.route("**/api/ask", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), answer: raw } });
+  });
+  await ask(page, ANSWERED);
+  await expect(page.locator(".reply a")).toBeVisible();
+  expect(await page.locator(".reply").textContent()).toBe(
+    "Theo Khoản\u00a01\u00a0Điều\u00a0102, không quá 30 % tiền lương.",
+  );
+  await page.getByText("Hữu ích", { exact: true }).click();
+  await page.getByLabel(/Tôi đồng ý lưu/).check();
+  const sent = page.waitForRequest("**/api/feedback");
+  await page.getByRole("button", { name: "Gửi góp ý" }).click();
+  expect((await sent).postDataJSON().answer).toBe(raw);
+});
+
 test("fonts: ours, from this server, for every Vietnamese letter", async ({ page }) => {
   const hosts = new Set<string>();
   page.on("request", (r) => hosts.add(new URL(r.url()).host));

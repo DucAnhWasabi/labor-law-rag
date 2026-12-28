@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { Answer, Api, Citation, RefusalReason } from "../api";
 import { linkCitations } from "../cite";
 import { vnDate } from "../date";
+import { displayText } from "../displayText";
 import { vnTime } from "../format";
 import { COLUMNS, useMedia } from "../useMedia";
 import type { ArticleTarget } from "./ArticleDialog";
@@ -145,7 +146,7 @@ function countText(law: Citation[]): string {
 function Paragraphs({ text, citations }: { text: string; citations: Citation[] }) {
   return (
     <div className="reply">
-      {text
+      {displayText(text)
         .split("\n")
         .filter((line) => line.trim())
         .map((line, i) => (
