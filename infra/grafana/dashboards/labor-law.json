@@ -109,7 +109,7 @@
   {
    "id": 3,
    "type": "stat",
-   "title": "Câu hỏi (1 giờ)",
+   "title": "Câu hỏi",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -149,12 +149,13 @@
     },
     "graphMode": "none",
     "colorMode": "value"
-   }
+   },
+   "description": "Số câu hỏi đã xử lý trong 1 giờ."
   },
   {
    "id": 4,
    "type": "stat",
-   "title": "Tỷ lệ lỗi 5xx (1 giờ)",
+   "title": "Lỗi 5xx",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -199,7 +200,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(increase(api_request_seconds_count{status=~\"5..\"}[1h])) / sum(increase(api_request_seconds_count{route!=\"/ready\"}[1h])) or vector(0)",
+     "expr": "sum(increase(api_request_seconds_count{status=~\"5..\",route!~\"/ready|/health\"}[1h])) / sum(increase(api_request_seconds_count{route!~\"/ready|/health\"}[1h])) or vector(0)",
      "legendFormat": "",
      "instant": true,
      "range": false
@@ -213,12 +214,13 @@
     },
     "graphMode": "none",
     "colorMode": "value"
-   }
+   },
+   "description": "Tỷ lệ yêu cầu lỗi 5xx trong 1 giờ, không tính kiểm tra sức khỏe."
   },
   {
    "id": 5,
    "type": "stat",
-   "title": "Tỷ lệ từ chối (1 giờ)",
+   "title": "Từ chối",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -257,12 +259,13 @@
     },
     "graphMode": "none",
     "colorMode": "value"
-   }
+   },
+   "description": "Tỷ lệ câu hỏi bị từ chối trong 1 giờ."
   },
   {
    "id": 6,
    "type": "stat",
-   "title": "Lấy từ cache (1 giờ)",
+   "title": "Từ cache",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -301,12 +304,13 @@
     },
     "graphMode": "none",
     "colorMode": "value"
-   }
+   },
+   "description": "Tỷ lệ câu trả lời lấy từ cache trong 1 giờ."
   },
   {
    "id": 7,
    "type": "stat",
-   "title": "Bộ lọc đã sửa (24 giờ)",
+   "title": "Bộ lọc sửa",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -352,7 +356,7 @@
   {
    "id": 8,
    "type": "gauge",
-   "title": "Ngân sách token còn lại",
+   "title": "Còn token",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -409,7 +413,7 @@
   {
    "id": 9,
    "type": "gauge",
-   "title": "Ngân sách lượt gọi còn lại",
+   "title": "Còn lượt gọi",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -460,7 +464,8 @@
      "instant": true,
      "range": false
     }
-   ]
+   ],
+   "description": "Phần còn lại của ngân sách lượt gọi trong 24 giờ."
   },
   {
    "id": 10,
@@ -561,7 +566,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (code) (increase(api_errors_total[$__rate_interval]))",
+     "expr": "sum by (code) (increase(api_errors_total[$__rate_interval])) > 0",
      "legendFormat": "{{code}}"
     }
    ],
@@ -1283,7 +1288,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"}",
+     "expr": "1 - node_filesystem_avail_bytes{mountpoint=~\"/|/var/lib\",fstype=~\"ext4|xfs|btrfs\"} / node_filesystem_size_bytes{mountpoint=~\"/|/var/lib\",fstype=~\"ext4|xfs|btrfs\"}",
      "legendFormat": "{{mountpoint}}"
     }
    ],

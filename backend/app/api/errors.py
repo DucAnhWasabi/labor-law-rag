@@ -63,6 +63,9 @@ CODES: dict[str, tuple[int, str]] = {
     "INTERNAL": (500, "Hệ thống gặp lỗi. Vui lòng thử lại sau."),
 }
 
+for _code in CODES:  # so that the first error of a kind counts as an increase
+    metrics.ERRORS.labels(_code)
+
 
 class ApiError(Exception):
     def __init__(self, code: str, *, retry_after: int | None = None) -> None:
