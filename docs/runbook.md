@@ -33,7 +33,7 @@ server they show the server.
    stack from outside without an LLM call.
 
 The first start downloads the embedding model (2.3 GB) and embeds the Code. `dc logs -f init`
-shows progress. Later starts reuse both.
+shows progress; expect 15 to 20 minutes. Later starts reuse both.
 
 Both passwords are applied only when their volume is first created. To change them later, set
 the new value in `.env` and also:
@@ -118,6 +118,7 @@ scripts/backup.sh
 git pull
 export APP_VERSION=$(git rev-parse --short HEAD)      # or set it in .env
 dc up -d --build --wait
+dc restart prometheus grafana                         # reads changed monitoring files
 ```
 
 To go back, check out the old commit and use its images, which are still on the machine:
@@ -179,7 +180,26 @@ CI fails when a dependency or one of our images has a known serious vulnerabilit
 
 Not done, and no AWS resource exists for this project. What it would take:
 
-@@RAM@@
+**RAM: take 8 GiB.** Measured on 2026-12-28 on the machine of the [load test](load-test.md):
+
+| | MiB |
+|---|---|
+| API after some questions, with the model pages it uses (`/proc/1/status`) | 1,915 |
+| API under load, 4 workers (`eval/load/2026-12-28.md`) | 1,993 |
+| Grafana (`docker stats`, like the rows below) | 399 |
+| Prometheus | 83 |
+| PostgreSQL | 53 |
+| Node Exporter, nginx | 35 |
+| **Everything while serving** | **about 2,560** |
+| `init` during the first ingestion, highest value seen; the API is not running then | 2,281 |
+
+4 GiB would leave little for the system, for building images and for the file cache that holds
+the 2.3 GB model. It was not tried.
+
+**First start: 18.6 minutes** from a clean clone with 8 CPUs. Of that, 11 minutes went to
+embedding the Code, with 4 of the CPUs busy, and about 3 to the model download. With fewer
+CPUs it takes longer. Later starts took about 30 seconds.
+
 
 1. An x86-64 instance with Ubuntu, 30 GB of disk, and Docker from Docker's own repository.
    The lock file and the image digests were tested on x86-64 only.
