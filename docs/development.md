@@ -9,8 +9,9 @@ cp .env.example .env      # optional: without it, fake providers and no key
 docker compose up -d --build
 docker compose run --rm api python -m app.rag.ingest
 curl http://localhost:8000/ready    # 200 once the model is loaded and clauses are stored
-curl -X POST http://localhost:8000/ask -H 'Content-Type: application/json' \
-  -d '{"question": "Thử việc tối đa bao lâu?"}'
+# Through a pipe: on Windows, curl garbles Vietnamese letters in its arguments.
+echo '{"question": "Thử việc tối đa bao lâu?"}' |
+  curl http://localhost:8000/ask -H 'Content-Type: application/json' -d @-
 ```
 
 With the default `fake` providers the answer means nothing; it only shows that the parts work
