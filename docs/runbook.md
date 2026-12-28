@@ -176,6 +176,20 @@ Base images are pinned by digest in `compose.prod.yml`, `backend/Dockerfile.prod
 `infra/nginx/Dockerfile` and `.github/workflows/ci.yml`: change tag and digest together.
 CI fails when a dependency or one of our images has a known serious vulnerability with a fix.
 
+The images of other projects are at the newest release of their major version as of 2026-12-28:
+PostgreSQL 16 with pgvector 0.8.7, Prometheus 3.17.0, Node Exporter 1.13.1, Grafana 13.4.1
+(pgvector 1.0 is a new major version and was not taken). Serious vulnerabilities remain in them,
+listed in [image-scan.md](image-scan.md). They can only be fixed by new releases. What limits them:
+no published port, no root, read-only file systems, and no way out to the internet. Grafana alone is reachable
+through nginx, behind its login. To look for newer releases and rewrite the list:
+
+```bash
+python infra/tests/scan_images.py      # needs the built images; about 2 minutes
+```
+
+After an update: `python infra/tests/check_stack.py`, `scripts/restore.sh` on a fresh backup, and
+a look at the dashboard.
+
 ## Moving to EC2
 
 Not done, and no AWS resource exists for this project. What it would take:

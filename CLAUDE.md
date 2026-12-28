@@ -106,6 +106,8 @@ python -m app.evaluation.vectors build|load|check   # stored bge-m3 vectors; che
 # Production (from repo root; .env needs POSTGRES_PASSWORD, GRAFANA_ADMIN_PASSWORD, LLM_API_KEY)
 docker compose -f compose.prod.yml up -d --build --wait   # http://localhost:8088, /grafana/
 python infra/tests/check_stack.py [--ask]   # outside checks: headers, hidden paths, forged IP, monitoring
+python infra/tests/scan_images.py            # known vulnerabilities -> docs/image-scan.md
+python scripts/answer_variability.py         # saved answers to the same question -> eval/variability/
 scripts/backup.sh ; scripts/restore.sh FILE [--replace]
 python infra/loadtest/run.py                # simulated LLM, ~12 min; stop the production stack first
 

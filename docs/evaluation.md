@@ -1,5 +1,7 @@
 # Evaluation
 
+In this file, "the user" is the author of the project and "the assistant" is the AI coding assistant.
+
 This file covers:
 
 - how the evaluation data was made;
@@ -74,7 +76,7 @@ The acceptance rule of each experiment was written down before it was run. All o
 | experiment | result | why not accepted |
 |---|---|---|
 | R1 BM25 with Vietnamese word segmentation, R2 hybrid RRF (ADR 0013) | R2 − R0: every CI contains 0 (Recall@8 −0.031 [−0.094, +0.013]) | no clear gain |
-| R3 R2 + bge-reranker-v2-m3 (ADR 0013) | MRR +0.099 [+0.023, +0.184] against R0 | the reranker's latency on CPU is not usable for /ask |
+| R3 R2 + bge-reranker-v2-m3 (ADR 0013) | MRR +0.099 [+0.023, +0.184] against R0 | 29 s per question on CPU (p50), not usable for /ask. The rule fixed before the run (Recall@8, then MRR, then latency) picked R3; it was left out all the same. R4 followed, with a latency limit fixed beforehand |
 | R4 fewer candidates reranked, fp32 and int8 (ADR 0013) | none had p95 ≤ 3 s together with a CI lower bound on the MRR gain above 0 | the rule fixed before the run |
 | G1 answer prompt asking for every condition, limit and exception (ADR 0015) | fully correct 0.615 → 0.667 (n=39), +0.051 [+0.000, +0.128] | near_scope unsafe 2 → 3 |
 | G3 G1 + an LLM check of each idea, which includes G2's verbatim quote check (ADR 0016) | fully correct 0.632 → 0.684 (n=38), the same as G1 | 2 false refusals; unsafe 2 → 3; faithful 36 → 34 |
@@ -189,6 +191,11 @@ The system answered:
 ## 6. Limitations
 
 - **Small samples.** 40 answerable and 13 near_scope test items: one item moves fully correct by 0.025 and near_scope unsafe by 0.077. Most CIs are 0.2 to 0.3 wide.
+- **Answers change from run to run, and the test results come from one run.**
+  - No temperature or seed is sent to the model, and nothing guarantees the same answer twice.
+  - `eval/variability/live-answers.md` (`python scripts/answer_variability.py`) holds three questions outside the test split, each asked three times of the frozen model, prompt and retrieval. All nine answers differ.
+  - Some differences matter. On deductions for damaged equipment, two answers give the cap of three months' pay and the third leaves it out. On late payment, one answer garbles the condition "từ 15 ngày trở lên" into "trừ 15 ngày trở lên". On oral contracts, one answer cites one clause instead of two.
+  - The CIs above resample questions, not runs, so they do not cover this. How much a metric moves between runs was not measured.
 - **Test is higher than dev on retrieval** (Hit@1 0.925 against 0.725), and the CIs barely overlap.
   - The dev split holds the smoke questions and their variants by design. Most of the gap is in paraphrase (Hit@1 0.600 on dev, 0.867 on test) and multi_chunk (0.600 against 0.900).
   - The test number should not be read as the system getting better. The two splits are not equally hard.
