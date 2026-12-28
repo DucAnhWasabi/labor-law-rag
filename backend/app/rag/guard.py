@@ -21,6 +21,7 @@ from sqlalchemy import BigInteger, DateTime, Engine, Integer, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app import metrics
 from app.db import Base
 from app.providers import (
     ChatMessage,
@@ -203,6 +204,14 @@ class Budget:
     def reserve(self, tokens: int) -> dt.datetime:
         return self.ledger.reserve(tokens, self._checker(tokens))
 
+    def remaining(self) -> tuple[int, int]:
+        """(tokens, requests) left in the window."""
+        buckets = self.ledger.buckets()
+        return (
+            max(0, self.max_tokens - sum(b.tokens for b in buckets)),
+            max(0, self.max_requests - sum(b.requests for b in buckets)),
+        )
+
 
 class GuardedLLM:
     """Budget and deadline around the answer LLM. Arguments are passed on unchanged."""
@@ -225,15 +234,27 @@ class GuardedLLM:
         if limit is not None and time.monotonic() >= limit:
             raise LLMDeadlineError("deadline passed before the LLM call")
         reserved = self.estimate(system, messages)
-        hour = self.budget.reserve(reserved)
+        try:
+            hour = self.budget.reserve(reserved)
+        except LLMBudgetExceededError:
+            metrics.LLM_CALLS.labels("budget").inc()
+            raise
         try:
             resp = self.inner.generate(
                 system, messages, json_schema=json_schema, max_tokens=max_tokens
             )
-        except (LLMQuotaExceededError, LLMRateLimitError):
+        except (LLMQuotaExceededError, LLMRateLimitError) as e:
+            quota = isinstance(e, LLMQuotaExceededError)
+            metrics.LLM_CALLS.labels("quota" if quota else "rate_limit").inc()
             self.budget.ledger.adjust(hour, -reserved, -1)  # rejected: nothing was generated
             raise
-        # Any other failure keeps the reservation: the provider may have counted tokens.
+        except Exception:
+            # Keeps the reservation: the provider may have counted tokens.
+            metrics.LLM_CALLS.labels("error").inc()
+            raise
+        metrics.LLM_CALLS.labels("ok").inc()
+        metrics.LLM_TOKENS.labels("input").inc(resp.input_tokens)
+        metrics.LLM_TOKENS.labels("output").inc(resp.output_tokens)
         used = resp.input_tokens + resp.output_tokens
         self.budget.ledger.adjust(hour, used - reserved, 0)
         return resp

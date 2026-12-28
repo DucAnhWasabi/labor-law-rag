@@ -1,6 +1,6 @@
 """The real API with scripted providers, for frontend/e2e/flows.spec.ts. No LLM, no database.
 
-    backend/.venv/Scripts/python scripts/e2e_server.py      # http://127.0.0.1:8001
+backend/.venv/Scripts/python scripts/e2e_server.py      # http://127.0.0.1:8001
 """
 
 import uvicorn

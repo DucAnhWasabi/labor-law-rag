@@ -5,9 +5,11 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import time
+from typing import Any
 
 from pydantic import ValidationError
 
+from app import metrics
 from app.law.chunks import Chunk
 from app.law.metadata import LawMetadata
 from app.providers import (
@@ -18,6 +20,7 @@ from app.providers import (
     LLMSchemaError,
 )
 from app.rag.context import build_context
+from app.rag.output_filter import filter_answer
 from app.rag.prompt import ANSWER_SCHEMA, SYSTEM_PROMPT, build_user_message
 from app.rag.retrieval import Retriever, ScoredChunk
 from app.rag.schemas import (
@@ -42,6 +45,9 @@ MSG_NO_CONTEXT = (
 MSG_NO_VALID_CITATION = (
     "Không đủ căn cứ trong Bộ luật Lao động để trả lời câu hỏi này: câu trả lời tạo ra không "
     "dẫn được điều khoản nào trong các trích đoạn đã tìm thấy."
+)
+MSG_FILTERED = (
+    "Câu trả lời tạo ra chỉ gồm địa chỉ hoặc số liên hệ không có trong luật nên đã bị bỏ."
 )
 MSG_LLM_REFUSAL = "Hệ thống không thể trả lời câu hỏi này."
 
@@ -151,9 +157,19 @@ class AskPipeline:
             _, out, usage = self._generate(context, question, as_of, lat)
         finally:
             lat.llm_ms = round(_ms(t) - lat.pacing_wait_ms, 1)
-        common = dict(warnings=decision.warnings, retrieval=trace, llm_usage=usage)
+        common: dict[str, Any] = dict(warnings=decision.warnings, retrieval=trace, llm_usage=usage)
         if out is None:  # the model's safety layer declined
             return refuse("llm_refusal", MSG_LLM_REFUSAL, **common)
+
+        # Contact details that are not in the law text are dropped (ADR 0020).
+        clean = filter_answer(out.answer, context)
+        if clean.sentences:
+            log.warning("output filter removed sentences: %s", dict(clean.removed))
+            common["removed_sentences"] = clean.sentences
+            for kind, n in clean.removed.items():
+                metrics.FILTERED.labels(kind).inc(n)
+            metrics.FILTER_ANSWERS.labels("trimmed" if clean.text else "emptied").inc()
+            out = out.model_copy(update={"answer": clean.text or MSG_FILTERED})
 
         in_context = {h.chunk.chunk_id: h.chunk for h in decision.kept}
         valid: list[str] = []
@@ -170,6 +186,14 @@ class AskPipeline:
             return refuse(
                 "insufficient_evidence",
                 out.answer,
+                nearest=nearest,
+                rejected_citations=rejected,
+                **common,
+            )
+        if not clean.text:
+            return refuse(
+                "output_filtered",
+                MSG_FILTERED,
                 nearest=nearest,
                 rejected_citations=rejected,
                 **common,

@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from app import metrics
 from app.providers import (
     LLMError,
     LLMQuotaExceededError,
@@ -71,6 +72,7 @@ class ApiError(Exception):
         super().__init__(code)
 
     def response(self) -> JSONResponse:
+        metrics.ERRORS.labels(self.code).inc()
         body: dict = {"code": self.code, "message": self.message}
         headers = {}
         if self.retry_after is not None:

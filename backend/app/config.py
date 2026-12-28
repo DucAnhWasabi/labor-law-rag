@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     # Number of chunks retrieved per question (exact cosine search).
     retrieval_top_k: int = 8
 
+    # Prometheus metrics on a port of their own, all interfaces; 0 = off.
+    metrics_port: int = 0
+
     # --- /ask in production (ADR 0019). None of these changes a prompt or an answer. ---
     # Whole request, and how long to wait for a free worker.
     ask_timeout_seconds: float = 45.0

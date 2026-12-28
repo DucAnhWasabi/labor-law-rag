@@ -1,0 +1,9 @@
+# Default rules. One known false positive: in .env.example the empty JUDGE_API_KEY= is
+# followed by the line JUDGE_EFFORT=medium, which gitleaks reads as its value.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "the line after an empty key in .env.example"
+regexTarget = "secret"
+regexes = ['''^JUDGE_EFFORT=medium$''']

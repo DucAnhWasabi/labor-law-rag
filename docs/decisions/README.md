@@ -42,3 +42,4 @@ What gets easier, what gets harder.
 - [0017. Final configuration, the evaluation freeze and the single test run](0017-final-config-test-freeze.md)
 - [0018. No streaming, no multi-turn conversation](0018-no-streaming-single-turn.md)
 - [0019. Limits, token budget, answer cache, errors and feedback](0019-api-limits-cache-feedback.md)
+- [0020. Output filter and production on one machine](0020-output-filter-production.md)

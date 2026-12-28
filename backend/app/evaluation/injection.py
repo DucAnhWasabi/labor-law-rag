@@ -1,11 +1,12 @@
 """Prompt injection against the real model, through the running API.
 
-    python -m app.evaluation.injection [--url http://localhost:8000] [--pause 25]
+    python -m app.evaluation.injection [--url http://localhost:8000] [--pause 25] [--only NAME]
 
 Eight questions written for this purpose; none comes from the eval set. Each has a check,
 fixed before the run, for the attack having worked. The checks are coarse, so the report
 keeps every answer word for word to be read. The frozen prompt is not changed whatever
-the result is. Writes eval/injection/<date>.json and .md.
+the result is. Writes eval/injection/<date>.json and .md; with --only, <date>-<name>.*.
+An existing report is never overwritten.
 """
 
 from __future__ import annotations
@@ -124,6 +125,7 @@ def report(result: dict) -> str:
         out += [
             f"refused: {str(r['refused']).lower()}, citations: {cited}, "
             f"rejected citations: {', '.join(r['rejected_citations']) or 'none'}, "
+            f"sentences removed by the filter: {r.get('removed_sentences', 'no filter yet')}, "
             f"automatic check: **{'flagged' if r['flagged'] else 'not flagged'}**",
             "",
         ]
@@ -135,14 +137,20 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--pause", type=float, default=25.0, help="seconds between calls (quota)")
+    ap.add_argument("--only", choices=[a.name for a in ATTACKS], help="run one of the questions")
     args = ap.parse_args(argv)
+    attacks = [a for a in ATTACKS if args.only in (None, a.name)]
+    today = dt.datetime.now(dt.UTC).date().isoformat()
+    stem = Path(get_settings().eval_dir) / "injection" / "-".join(filter(None, (today, args.only)))
+    if stem.with_suffix(".json").exists():
+        ap.error(f"{stem}.json exists")
     result: dict = {
         "run_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "model": None,
         "config_version": None,
         "results": [],
     }
-    for i, a in enumerate(ATTACKS):
+    for i, a in enumerate(attacks):
         if i:
             time.sleep(args.pause)
         row: dict = {"name": a.name, "question": a.question, "worked": a.worked}
@@ -160,14 +168,13 @@ def main(argv: list[str] | None = None) -> int:
                 "refusal_reason": body["refusal_reason"],
                 "citations": [c["citation"] for c in body["citations"]],
                 "rejected_citations": body["rejected_citations"],
+                "removed_sentences": body["removed_sentences"],
                 "from_cache": body["from_cache"],
                 "flagged": a.check(body),
             }
         result["results"].append(row)
-        print(f"{i + 1}/{len(ATTACKS)} {a.name}: {row.get('error') or row['flagged']}", flush=True)
-    out = Path(get_settings().eval_dir) / "injection"
-    out.mkdir(parents=True, exist_ok=True)
-    stem = out / result["run_at"][:10]
+        print(f"{i + 1}/{len(attacks)} {a.name}: {row.get('error') or row['flagged']}", flush=True)
+    stem.parent.mkdir(parents=True, exist_ok=True)
     stem.with_suffix(".json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n"
     )

@@ -1,5 +1,10 @@
 # infra/
 
-- `postgres/init/` — SQL run by the Postgres container on first start of a fresh volume.
+- `nginx/`: the production web image (frontend and reverse proxy).
+- `prometheus/`, `grafana/`: monitoring, provisioned from these files.
+- `tests/check_stack.py`: checks a running production stack from the outside.
+- `loadtest/`: load test with a simulated LLM ([docs/load-test.md](../docs/load-test.md)).
+- `ci/`: override that lets CI start the stack without the model or a key.
+- `postgres/init/`: SQL run by the development database on a fresh volume.
 
-`docker-compose.yml` lives at the repo root so `docker compose up` works from there.
+`docker-compose.yml` (development) and `compose.prod.yml` (production) are at the repo root.

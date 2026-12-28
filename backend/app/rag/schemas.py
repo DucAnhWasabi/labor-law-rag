@@ -15,6 +15,7 @@ RefusalReason = Literal[
     "no_valid_citation",  # the LLM answered but cited nothing that was in the context
     "no_context",  # every retrieved chunk was dropped by the version rules
     "llm_refusal",  # the model's safety layer declined
+    "output_filtered",  # nothing was left of the answer after the output filter
     "not_specified",  # the answer check kept no idea that answers the question (G3)
 ]
 
@@ -92,6 +93,8 @@ class AskResponse(BaseModel):
     # Ids the LLM cited that were not in its context (removed from `citations`).
     rejected_citations: list[str] = []
     warnings: list[str] = []
+    # Sentences the output filter took out of the answer (contact details not in the law).
+    removed_sentences: int = 0
     # On a refusal for lack of grounds: the best-ranked clauses the LLM was given. They
     # are what was found, not grounds for an answer.
     nearest: list[Citation] = []

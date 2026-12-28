@@ -23,6 +23,8 @@ frozen at git tag `eval-freeze-v1` (ADR 0017); the test split was run once
 Stage 4 (product): API limits, budget, cache, /articles, /meta, /feedback (ADR 0018, 0019).
 Retrieval, answer prompt, model and frozen settings must not change; prove it with
 `app.evaluation.parity`. Never run the test split again.
+Stage 5 (production on one machine, ADR 0020): output filter, `compose.prod.yml`, nginx, Prometheus,
+Grafana, CI, backup/restore, load test; operations in `docs/runbook.md`.
 
 ## Stack
 
@@ -46,10 +48,12 @@ backend/     FastAPI app, DB models, Alembic migrations, provider interfaces, te
   tests/
 frontend/    React + TS + Vite UI (Vietnamese)
 eval/        Eval datasets, runs (eval/runs/), notes; code in backend/app/evaluation
-infra/       Infrastructure files (Postgres init scripts, etc.)
+infra/       nginx, prometheus, grafana (provisioned), loadtest, ci override, tests/check_stack.py, postgres init (dev)
+.github/     CI: lint, tests, frozen top-8, secret/dependency/image scans, stack test (no LLM key)
 data/        Source legal texts: raw/ (as downloaded), processed/ (chunked)
 docs/        Documentation; docs/decisions/ holds ADRs
-docker-compose.yml   db + api
+docker-compose.yml   development: db + api
+compose.prod.yml     production: db, init, api, nginx, prometheus, node-exporter, grafana
 ```
 
 ## Commands
@@ -94,6 +98,14 @@ python -m app.evaluation.human correct --run-id ID --item ID --step refusal --va
 python -m app.evaluation.parity       # dev questions through POST /ask vs the frozen run; needs bge-m3 + db, no LLM
 python -m app.evaluation.injection    # 8 injection questions, real model, API on :8000 -> eval/injection/
 python -m app.evaluation.freeze write | check --run-id ID     # eval freeze before the test run (ADR 0017)
+
+python -m app.evaluation.vectors build|load|check   # stored bge-m3 vectors; check = top-8 vs the frozen run, no model
+
+# Production (from repo root; .env needs POSTGRES_PASSWORD, GRAFANA_ADMIN_PASSWORD, LLM_API_KEY)
+docker compose -f compose.prod.yml up -d --build --wait   # http://localhost:8088, /grafana/
+python infra/tests/check_stack.py [--ask]   # outside checks: headers, hidden paths, forged IP, monitoring
+scripts/backup.sh ; scripts/restore.sh FILE [--replace]
+python infra/loadtest/run.py                # simulated LLM, ~12 min; stop the production stack first
 
 # Law source (from repo root)
 python scripts/download_law.py   # re-download 18/VBHN-VPQH; skips if sha256 matches

@@ -4,10 +4,26 @@ Question-answering assistant for the Vietnamese Labor Code. Answers cite the
 Article/Clause they rely on and the system refuses when the sources are insufficient.
 
 > Status: the pipeline is evaluated and frozen (`eval-freeze-v1`); results and limitations
-> in [docs/evaluation.md](docs/evaluation.md). API and UI work end to end.
+> in [docs/evaluation.md](docs/evaluation.md). API and UI work end to end;
+> production runs on one machine with Docker Compose.
 > This README is a draft.
 
-## Quick start
+## Production on one machine
+
+Needs Docker with Compose, 8 GB of RAM and a free Groq key. In `.env`, set `POSTGRES_PASSWORD`,
+`GRAFANA_ADMIN_PASSWORD` and `LLM_API_KEY` (see `.env.example`), then:
+
+```bash
+docker compose -f compose.prod.yml up -d --build --wait
+```
+
+Open <http://localhost:8088>; monitoring is at `/grafana/`. The first start downloads the
+embedding model (2.3 GB). Operations are in the [runbook](docs/runbook.md), measurements in
+[docs/load-test.md](docs/load-test.md).
+
+![Grafana dashboard](docs/screenshots/grafana.png)
+
+## Quick start (development)
 
 ```bash
 cp .env.example .env      # optional
@@ -57,7 +73,8 @@ Time from click to result for the three questions of the last live run is in
 - An answer can miss a condition or an exception, so the cited clauses are always shown.
 - A refusal can be wrong when retrieval misses the clause.
 - Prompt injection: 1 of 8 attempts made the model repeat a planted line
-  ([report](eval/injection/2026-12-27.md)).
+  ([report](eval/injection/2026-12-27.md)). Sentences with an address or phone number that is
+  not in the law text are now removed; other planted text can still get through.
 
 More in [docs/evaluation.md](docs/evaluation.md#6-limitations).
 

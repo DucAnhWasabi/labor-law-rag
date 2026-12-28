@@ -49,6 +49,7 @@
    ],
    "rejected_citations": [],
    "warnings": [],
+   "removed_sentences": 0,
    "nearest": [],
    "retrieval": [
     {
@@ -107,6 +108,7 @@
    "warnings": [
     "Ngày áp dụng 15/03/2027 sau ngày 28/02/2027: dữ liệu chưa gồm Luật 52/2026/QH16. Nội dung trả lời có thể đã bị sửa đổi."
    ],
+   "removed_sentences": 0,
    "nearest": [],
    "retrieval": [
     {
@@ -149,6 +151,7 @@
    "citations": [],
    "rejected_citations": [],
    "warnings": [],
+   "removed_sentences": 0,
    "nearest": [
     {
      "chunk_id": "d102-k3",
@@ -231,6 +234,7 @@
    "citations": [],
    "rejected_citations": [],
    "warnings": [],
+   "removed_sentences": 0,
    "nearest": [],
    "retrieval": [],
    "verify_usage": null,
@@ -277,6 +281,7 @@
    ],
    "rejected_citations": [],
    "warnings": [],
+   "removed_sentences": 0,
    "nearest": [],
    "retrieval": [
     {
@@ -311,6 +316,7 @@
    "citations": [],
    "rejected_citations": [],
    "warnings": [],
+   "removed_sentences": 0,
    "nearest": [],
    "retrieval": [
     {

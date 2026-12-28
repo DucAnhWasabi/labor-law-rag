@@ -46,4 +46,5 @@ Defaults are in `backend/app/config.py`; every value is an environment variable.
 - A restart empties the cache and the rate limits, not the budget.
 - The unit tests for injection use a stub LLM. With the real model, 1 of 8 attempts worked:
   the answer repeated a line planted in the question (`eval/injection/2026-12-27.md`,
-  limitation in `docs/evaluation.md`). The prompt is frozen, so this stays open.
+  limitation in `docs/evaluation.md`). The prompt is frozen; ADR 0020 adds
+  a filter on the output.

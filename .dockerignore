@@ -1,0 +1,20 @@
+# Build context of the production images (backend/Dockerfile.prod, infra/nginx/Dockerfile):
+# only what they copy. The development image uses ./backend and its own .dockerignore.
+*
+!backend/requirements.lock
+!backend/alembic.ini
+!backend/alembic
+!backend/app
+!data/raw
+!eval/vectors/bge-m3-dev.npz
+!eval/datasets/qa_v3.jsonl
+!eval/runs/20261225-g0-dev-v3/config.json
+!eval/runs/20261225-g0-dev-v3/results.jsonl
+!frontend
+!infra/nginx
+**/__pycache__
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+**/.env*

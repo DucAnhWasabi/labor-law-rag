@@ -2,7 +2,7 @@
 
 Produced by `python -m app.evaluation.parity` (what is compared, and how, is in `backend/app/evaluation/parity.py`). No LLM call was made.
 
-- code: 6f27ed523d447e058d5706287fa3e7cd22853e61
+- code: 97d460ef4cdf7be0b4acd19dbc2fda113672f3e6 + uncommitted changes
 - result: **identical**
 
 | check, through POST /ask | same |

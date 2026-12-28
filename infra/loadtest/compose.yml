@@ -1,0 +1,33 @@
+# Used with compose.prod.yml by run.py: the production containers, but a simulated LLM, no
+# rate limit, no answer cache, and a database of its own. Needs no key.
+services:
+  mock-llm:
+    image: labor-law-rag-api:${APP_VERSION:-local}
+    command: ["python", "/loadtest/mock_llm.py"]
+    volumes:
+      - ./infra/loadtest:/loadtest:ro
+    networks: [edge]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080')"]
+      interval: 2s
+      retries: 10
+  init:
+    command: ["sh", "-c", "alembic upgrade head && python -m app.evaluation.vectors load"]
+  api:
+    environment:
+      LLM_BASE_URL: http://mock-llm:8080/v1
+      LLM_API_KEY: simulated
+      ASK_RATE_PER_MINUTE: "0"
+      ASK_RATE_PER_DAY: "0"
+      READ_RATE_PER_MINUTE: "0"
+      ANSWER_CACHE_TTL_SECONDS: "0"
+      LLM_DAILY_TOKEN_BUDGET: "1000000000"
+      LLM_DAILY_REQUEST_BUDGET: "1000000"
+    depends_on:
+      mock-llm: { condition: service_healthy }
+volumes:
+  models:
+    external: true
+    name: labor-law-rag-prod_models

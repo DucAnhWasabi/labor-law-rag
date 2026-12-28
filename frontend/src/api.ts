@@ -20,7 +20,8 @@ export type RefusalReason =
   | "no_valid_citation"
   | "no_context"
   | "llm_refusal"
-  | "not_specified";
+  | "not_specified"
+  | "output_filtered";
 
 export interface Answer {
   question: string;
@@ -31,6 +32,7 @@ export interface Answer {
   citations: Citation[];
   nearest: Citation[];
   warnings: string[];
+  removed_sentences: number;
   retrieval: { chunk_id: string; status: string }[];
   answer_id: string;
   config_version?: string | null;

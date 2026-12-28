@@ -1,0 +1,447 @@
+{
+ "run_at": "2026-12-28T09:22:36+00:00",
+ "seconds": 30,
+ "machine": {
+  "cpu": "AMD Ryzen 5 7235HS",
+  "docker_cpus": 8,
+  "docker_memory_gib": 7.6,
+  "docker": "29.8.1 on Docker Desktop (containerized)",
+  "host": "Windows-11-10.0.22631-SP0",
+  "containers_of_other_projects_running": 10
+ },
+ "configs": [
+  {
+   "workers": 4,
+   "levels": [
+    {
+     "users": 1,
+     "measured_s": 180,
+     "requests": 116,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 38.7,
+     "p50_s": 1.26,
+     "p95_s": 2.06,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 224,
+      "retrieve": 15,
+      "llm": 1304,
+      "total": 1544
+     },
+     "cpu_cores": {
+      "api-1": 0.56,
+      "db-1": 0.02,
+      "mock-llm-1": 0.05,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 639,
+      "anon_and_model": 1933
+     },
+     "pass": true
+    },
+    {
+     "users": 2,
+     "measured_s": 90,
+     "requests": 140,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 93.3,
+     "p50_s": 1.25,
+     "p95_s": 1.95,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 240,
+      "retrieve": 17,
+      "llm": 1014,
+      "total": 1272
+     },
+     "cpu_cores": {
+      "api-1": 1.34,
+      "db-1": 0.03,
+      "mock-llm-1": 0.06,
+      "nginx-1": 0.0,
+      "other projects": 0.04
+     },
+     "api_memory_mib": {
+      "anon": 659,
+      "anon_and_model": 1954
+     },
+     "pass": true
+    },
+    {
+     "users": 4,
+     "measured_s": 45,
+     "requests": 129,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 172.0,
+     "p50_s": 1.3,
+     "p95_s": 1.84,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 349,
+      "retrieve": 18,
+      "llm": 1010,
+      "total": 1378
+     },
+     "cpu_cores": {
+      "api-1": 1.5,
+      "db-1": 0.05,
+      "mock-llm-1": 0.1,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 695,
+      "anon_and_model": 1991
+     },
+     "pass": true
+    },
+    {
+     "users": 8,
+     "measured_s": 30,
+     "requests": 87,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 174.0,
+     "p50_s": 2.67,
+     "p95_s": 3.42,
+     "mean_step_ms": {
+      "queue": 1360,
+      "embed": 367,
+      "retrieve": 18,
+      "llm": 986,
+      "total": 1372
+     },
+     "cpu_cores": {
+      "api-1": 1.19,
+      "db-1": 0.04,
+      "mock-llm-1": 0.04,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 695,
+      "anon_and_model": 1991
+     },
+     "pass": true
+    },
+    {
+     "users": 12,
+     "measured_s": 30,
+     "requests": 84,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 168.0,
+     "p50_s": 4.27,
+     "p95_s": 5.03,
+     "mean_step_ms": {
+      "queue": 2884,
+      "embed": 355,
+      "retrieve": 18,
+      "llm": 1095,
+      "total": 1469
+     },
+     "cpu_cores": {
+      "api-1": 1.22,
+      "db-1": 0.04,
+      "mock-llm-1": 0.12,
+      "nginx-1": 0.01,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 697,
+      "anon_and_model": 1992
+     },
+     "pass": false
+    },
+    {
+     "users": 16,
+     "measured_s": 30,
+     "requests": 86,
+     "errors": {
+      "SERVER_BUSY": 2
+     },
+     "error_rate": 0.0233,
+     "answers_per_minute": 168.0,
+     "p50_s": 5.45,
+     "p95_s": 6.1,
+     "mean_step_ms": {
+      "queue": 4127,
+      "embed": 346,
+      "retrieve": 19,
+      "llm": 1034,
+      "total": 1399
+     },
+     "cpu_cores": {
+      "api-1": 1.37,
+      "db-1": 0.05,
+      "mock-llm-1": 0.05,
+      "nginx-1": 0.01,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 697,
+      "anon_and_model": 1992
+     },
+     "pass": false
+    },
+    {
+     "users": 24,
+     "measured_s": 30,
+     "requests": 119,
+     "errors": {
+      "SERVER_BUSY": 43
+     },
+     "error_rate": 0.3613,
+     "answers_per_minute": 146.0,
+     "p50_s": 6.01,
+     "p95_s": 6.74,
+     "mean_step_ms": {
+      "queue": 4688,
+      "embed": 338,
+      "retrieve": 18,
+      "llm": 1259,
+      "total": 1616
+     },
+     "cpu_cores": {
+      "api-1": 1.14,
+      "db-1": 0.04,
+      "mock-llm-1": 0.12,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 697,
+      "anon_and_model": 1993
+     },
+     "pass": false
+    },
+    {
+     "users": 32,
+     "measured_s": 30,
+     "requests": 159,
+     "errors": {
+      "SERVER_BUSY": 80
+     },
+     "error_rate": 0.5031,
+     "answers_per_minute": 164.0,
+     "p50_s": 6.06,
+     "p95_s": 6.88,
+     "mean_step_ms": {
+      "queue": 4829,
+      "embed": 357,
+      "retrieve": 18,
+      "llm": 1113,
+      "total": 1489
+     },
+     "cpu_cores": {
+      "api-1": 1.18,
+      "db-1": 0.04,
+      "mock-llm-1": 0.09,
+      "nginx-1": 0.01,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 697,
+      "anon_and_model": 1993
+     },
+     "pass": false
+    }
+   ]
+  },
+  {
+   "workers": 8,
+   "levels": [
+    {
+     "users": 8,
+     "measured_s": 30,
+     "requests": 114,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 228.0,
+     "p50_s": 1.99,
+     "p95_s": 2.94,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 991,
+      "retrieve": 19,
+      "llm": 1048,
+      "total": 2059
+     },
+     "cpu_cores": {
+      "api-1": 1.99,
+      "db-1": 0.06,
+      "mock-llm-1": 0.09,
+      "nginx-1": 0.0,
+      "other projects": 0.06
+     },
+     "api_memory_mib": {
+      "anon": 738,
+      "anon_and_model": 2025
+     },
+     "pass": true
+    },
+    {
+     "users": 16,
+     "measured_s": 30,
+     "requests": 107,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 214.0,
+     "p50_s": 4.35,
+     "p95_s": 5.57,
+     "mean_step_ms": {
+      "queue": 2208,
+      "embed": 1132,
+      "retrieve": 20,
+      "llm": 1076,
+      "total": 2229
+     },
+     "cpu_cores": {
+      "api-1": 1.97,
+      "db-1": 0.07,
+      "mock-llm-1": 0.08,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 754,
+      "anon_and_model": 2043
+     },
+     "pass": false
+    },
+    {
+     "users": 24,
+     "measured_s": 30,
+     "requests": 109,
+     "errors": {
+      "SERVER_BUSY": 5
+     },
+     "error_rate": 0.0459,
+     "answers_per_minute": 212.0,
+     "p50_s": 6.55,
+     "p95_s": 7.38,
+     "mean_step_ms": {
+      "queue": 4312,
+      "embed": 1185,
+      "retrieve": 21,
+      "llm": 1044,
+      "total": 2251
+     },
+     "cpu_cores": {
+      "api-1": 1.97,
+      "db-1": 0.06,
+      "mock-llm-1": 0.1,
+      "nginx-1": 0.0,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 768,
+      "anon_and_model": 2058
+     },
+     "pass": false
+    },
+    {
+     "users": 32,
+     "measured_s": 30,
+     "requests": 143,
+     "errors": {
+      "SERVER_BUSY": 39
+     },
+     "error_rate": 0.2727,
+     "answers_per_minute": 208.0,
+     "p50_s": 6.87,
+     "p95_s": 7.5,
+     "mean_step_ms": {
+      "queue": 4727,
+      "embed": 1214,
+      "retrieve": 21,
+      "llm": 1038,
+      "total": 2274
+     },
+     "cpu_cores": {
+      "api-1": 1.88,
+      "db-1": 0.06,
+      "mock-llm-1": 0.1,
+      "nginx-1": 0.01,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 773,
+      "anon_and_model": 2062
+     },
+     "pass": false
+    }
+   ]
+  },
+  {
+   "workers": 16,
+   "levels": [
+    {
+     "users": 16,
+     "measured_s": 30,
+     "requests": 132,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 264.0,
+     "p50_s": 3.52,
+     "p95_s": 4.34,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 2501,
+      "retrieve": 17,
+      "llm": 1189,
+      "total": 3708
+     },
+     "cpu_cores": {
+      "api-1": 1.9,
+      "db-1": 0.06,
+      "mock-llm-1": 0.06,
+      "nginx-1": 0.01,
+      "other projects": 0.04
+     },
+     "api_memory_mib": {
+      "anon": 843,
+      "anon_and_model": 2139
+     },
+     "pass": true
+    },
+    {
+     "users": 32,
+     "measured_s": 30,
+     "requests": 119,
+     "errors": {
+      "SERVER_BUSY": 2
+     },
+     "error_rate": 0.0168,
+     "answers_per_minute": 234.0,
+     "p50_s": 7.87,
+     "p95_s": 9.68,
+     "mean_step_ms": {
+      "queue": 4014,
+      "embed": 2982,
+      "retrieve": 19,
+      "llm": 1075,
+      "total": 4077
+     },
+     "cpu_cores": {
+      "api-1": 2.01,
+      "db-1": 0.07,
+      "mock-llm-1": 0.08,
+      "nginx-1": 0.01,
+      "other projects": 0.05
+     },
+     "api_memory_mib": {
+      "anon": 878,
+      "anon_and_model": 2174
+     },
+     "pass": false
+    }
+   ]
+  }
+ ]
+}

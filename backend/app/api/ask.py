@@ -4,6 +4,7 @@ import uuid
 
 from fastapi import APIRouter, Request
 
+from app import metrics
 from app.api.errors import ApiError
 from app.api.limits import client_key
 from app.api.runtime import AnswerCache, Runtime, config_version, neutralize_tags
@@ -41,7 +42,9 @@ async def ask(body: AskRequest, request: Request) -> AskResponse:
         rt.cache.put(key, answered)
         return answered
 
-    resp = rt.cache.get(key) or await rt.run(work)
+    cached = rt.cache.get(key)
+    resp = cached or await rt.run(work)
+    metrics.record_answer(resp, cached=cached is not None)
     return resp.model_copy(
         update={
             "question": body.question,

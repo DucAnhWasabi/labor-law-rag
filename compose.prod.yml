@@ -1,0 +1,241 @@
+# Production on one machine. From a clean clone, with a filled-in .env:
+#
+#   docker compose -f compose.prod.yml up -d --build --wait
+#
+# Then http://localhost:8088 (HTTP_PORT). Operations: docs/runbook.md, reasons: ADR 0020.
+# Only nginx has a published port, on 127.0.0.1. The first start downloads bge-m3 (2.3 GB).
+name: labor-law-rag-prod
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-hardened: &hardened
+  restart: unless-stopped
+  logging: *logging
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# libpq reads these, so a password may hold any character (no URL to escape it in).
+x-database-env: &database-env
+  DATABASE_URL: postgresql+psycopg://
+  PGHOST: db
+  PGUSER: ${POSTGRES_USER:-laborlaw}
+  PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  PGDATABASE: ${POSTGRES_DB:-laborlaw}
+
+# The frozen configuration (ADR 0017): written here, not taken from .env.
+x-frozen-env: &frozen-env
+  EMBEDDING_PROVIDER: bge-m3
+  EMBEDDING_MODEL: BAAI/bge-m3
+  EMBEDDING_MODEL_REVISION: 5617a9f61b028005a4858fdac845db406aefb181
+  EMBEDDING_DIM: "1024"
+  RETRIEVAL_TOP_K: "8"
+  RERANKER_PROVIDER: fake
+  LLM_PROVIDER: openai_compatible
+  LLM_BASE_URL: https://api.groq.com/openai/v1
+  LLM_MODEL: openai/gpt-oss-120b
+  LLM_EFFORT: medium
+  LLM_MAX_TOKENS: "16000"
+  LLM_JSON_STRICT: "true"
+  ANSWER_PROMPT: v1
+  ANSWER_VERIFY: "false"
+
+services:
+  db:
+    <<: *hardened
+    image: pgvector/pgvector:0.8.7-pg16-trixie@sha256:c28c0b700f3f1b5eec14082b31ad6e7c8a566d14386323609c615315e7c0ffc8
+    user: postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-laborlaw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-laborlaw}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    tmpfs: [/tmp, "/var/run/postgresql:uid=999,gid=999"]
+    networks: [data]
+    mem_limit: 512m
+    shm_size: 128m
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Runs once per `up`: migrations, the model download, ingestion of changed clauses.
+  init:
+    <<: *hardened
+    image: labor-law-rag-api:${APP_VERSION:-local}
+    build: &api-build
+      context: .
+      dockerfile: backend/Dockerfile.prod
+    restart: "on-failure:3"
+    environment:
+      <<: [*database-env, *frozen-env]
+      LLM_PROVIDER: fake # no key needed here
+    command: ["sh", "-c", "alembic upgrade head && python -m app.rag.ingest"]
+    volumes:
+      - models:/models
+    tmpfs: [/tmp]
+    networks: [data, edge]
+    mem_limit: 4g
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *hardened
+    image: labor-law-rag-api:${APP_VERSION:-local}
+    build: *api-build
+    environment:
+      <<: [*database-env, *frozen-env]
+      LLM_API_KEY: ${LLM_API_KEY:?set LLM_API_KEY in .env}
+      HF_HUB_OFFLINE: "1" # the model is in the volume; never fetched while serving
+      METRICS_PORT: "9464"
+      TRUSTED_PROXY_COUNT: "1" # nginx
+      CORS_ORIGINS: ""
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ASK_MAX_CONCURRENCY: ${ASK_MAX_CONCURRENCY:-4}
+      ASK_RATE_PER_MINUTE: ${ASK_RATE_PER_MINUTE:-5}
+      ASK_RATE_PER_DAY: ${ASK_RATE_PER_DAY:-40}
+      READ_RATE_PER_MINUTE: ${READ_RATE_PER_MINUTE:-60}
+      FEEDBACK_RATE_PER_MINUTE: ${FEEDBACK_RATE_PER_MINUTE:-10}
+      LLM_DAILY_TOKEN_BUDGET: ${LLM_DAILY_TOKEN_BUDGET:-150000}
+      LLM_DAILY_REQUEST_BUDGET: ${LLM_DAILY_REQUEST_BUDGET:-80}
+      ANSWER_CACHE_TTL_SECONDS: ${ANSWER_CACHE_TTL_SECONDS:-86400}
+    volumes:
+      - models:/models:ro
+    tmpfs: [/tmp]
+    networks: [edge, data, metrics]
+    mem_limit: 4g
+    stop_grace_period: 60s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/ready', timeout=4)"
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 120s
+      start_interval: 3s
+    depends_on:
+      db: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+
+  nginx:
+    <<: *hardened
+    image: labor-law-rag-web:${APP_VERSION:-local}
+    build:
+      context: .
+      dockerfile: infra/nginx/Dockerfile
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8088}:8080"
+    tmpfs: [/tmp]
+    networks: [edge, grafana]
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_interval: 2s
+      start_period: 20s
+    depends_on:
+      api: { condition: service_healthy }
+
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./infra/prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    networks: [metrics]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+      start_period: 30s
+      start_interval: 2s
+
+  # On Docker Desktop this measures the Linux VM that runs Docker, not Windows.
+  node-exporter:
+    <<: *hardened
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    command:
+      - --path.rootfs=/host
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.loadavg
+      - --collector.filesystem
+      - --collector.diskstats
+      - --collector.uname
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|mnt|var/lib/docker/.+)($$|/)
+    pid: host
+    volumes:
+      - /:/host:ro
+    networks: [metrics]
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9100/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+
+  grafana:
+    <<: *hardened
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_SERVER_ROOT_URL: http://localhost:${HTTP_PORT:-8088}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/labor-law.json
+      GF_LOG_LEVEL: warn
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    tmpfs: [/tmp]
+    networks: [metrics, grafana]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+      start_period: 90s
+      start_interval: 3s
+    depends_on:
+      prometheus: { condition: service_healthy }
+
+networks:
+  edge: # nginx <-> api, and the way out to Groq (and Hugging Face for init)
+  data: { internal: true }
+  metrics: { internal: true }
+  grafana: { internal: true } # nginx <-> grafana
+
+volumes:
+  pgdata:
+  models:
+  prometheus:
+  grafana:

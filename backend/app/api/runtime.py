@@ -15,10 +15,12 @@ from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
+from app import metrics
 from app.api.errors import ApiError
 from app.api.limits import RateLimiter
 from app.config import Settings
 from app.rag.guard import deadline
+from app.rag.output_filter import VERSION as OUTPUT_FILTER_VERSION
 from app.rag.pipeline import AskPipeline
 from app.rag.prompt import ANSWER_SCHEMA, build_user_message
 from app.rag.schemas import AskResponse
@@ -55,6 +57,7 @@ def config_version(p: AskPipeline) -> str:
         "top_k": p.top_k,
         "embedding": p.embedder.identity.key,
         "refuse_rank": REFUSE_RANK,
+        "output_filter": OUTPUT_FILTER_VERSION,
         "law": p.meta.sha256,
         "coverage": [p.meta.coverage_until.isoformat(), *p.meta.not_included],
     }
@@ -117,21 +120,27 @@ class Runtime:
         self.queue_timeout = s.ask_queue_timeout_seconds
         self._pool = ThreadPoolExecutor(s.ask_max_concurrency, thread_name_prefix="ask")
         self._slots = asyncio.Semaphore(s.ask_max_concurrency)
+        metrics.WORKERS.set(s.ask_max_concurrency)
 
     async def run[T](self, fn: Callable[[], T]) -> T:
         """Runs blocking `fn` in a worker thread. SERVER_BUSY if no worker frees up in
         time, TIMEOUT if it takes too long. A thread cannot be stopped, so its slot stays
         taken until it ends; the deadline keeps it from starting another LLM call."""
+        waiting = time.perf_counter()
         try:
             await asyncio.wait_for(self._slots.acquire(), self.queue_timeout)
         except TimeoutError:
             raise ApiError("SERVER_BUSY", retry_after=10) from None
+        finally:
+            metrics.STEP_SECONDS.labels("queue").observe(time.perf_counter() - waiting)
+        metrics.RUNNING.inc()
         ctx = contextvars.copy_context()
         ctx.run(deadline.set, time.monotonic() + self.timeout)
         future = asyncio.get_running_loop().run_in_executor(self._pool, ctx.run, fn)
 
         def finished(f: asyncio.Future) -> None:
             self._slots.release()
+            metrics.RUNNING.dec()
             if not f.cancelled():
                 f.exception()  # mark as seen: after a timeout nobody awaits it
 

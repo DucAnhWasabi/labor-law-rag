@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import metrics
 from app.api import errors
 from app.api.ask import router as ask_router
 from app.api.feedback import PgFeedbackStore
@@ -53,7 +54,11 @@ def _load_pipeline(app: FastAPI, settings: Settings) -> None:
             max_requests=settings.llm_daily_request_budget,
         )
         pipeline = build_ask_pipeline(settings, budget)
+        # Weights are read from disk on first use: do that before /ready says yes, not
+        # during the first question.
+        pipeline.embedder.embed(["khởi động"])
         app.state.budget = budget
+        metrics.BUDGET.budget = budget
         app.state.pipeline = pipeline
         log.info("pipeline loaded (embedding=%s)", app.state.pipeline.embedder.identity.key)
     except Exception as e:
@@ -68,6 +73,8 @@ def create_app(*, load_pipeline: bool = True, settings: Settings | None = None) 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if settings.metrics_port:
+            metrics.serve(settings.metrics_port)
         if load_pipeline and getattr(app.state, "pipeline", None) is None:
             threading.Thread(target=_load_pipeline, args=(app, settings), daemon=True).start()
         yield
@@ -88,6 +95,7 @@ def create_app(*, load_pipeline: bool = True, settings: Settings | None = None) 
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(metrics.HttpMetrics)  # last added = outermost
     app.include_router(health_router)
     app.include_router(ask_router)
     app.include_router(law_router)

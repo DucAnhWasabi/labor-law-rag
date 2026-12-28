@@ -1,0 +1,8 @@
+# Used with compose.prod.yml by CI: no model download and no LLM key.
+# Hashed bag-of-words vectors and a fixed answer; retrieval is checked apart from this
+# (app.evaluation.vectors).
+services:
+  init:
+    environment: { EMBEDDING_PROVIDER: fake }
+  api:
+    environment: { EMBEDDING_PROVIDER: fake, LLM_PROVIDER: fake }

@@ -17,6 +17,7 @@ const REFUSAL_TITLES: Record<RefusalReason, string> = {
   no_valid_citation: "Không tìm thấy căn cứ trong Bộ luật Lao động",
   no_context: "Không có quy định áp dụng cho ngày đã chọn",
   version_unavailable: "Không có văn bản áp dụng cho ngày đã chọn",
+  output_filtered: "Hệ thống không trả lời câu hỏi này",
   llm_refusal: "Hệ thống không trả lời câu hỏi này",
 };
 
@@ -61,6 +62,11 @@ export function ResultView({ answer: a, api, onOpenArticle }: Props) {
           </p>
         ))}
         {a.refused ? <Refusal answer={a} /> : <Reply answer={a} />}
+        {!a.refused && a.removed_sentences > 0 && (
+          <p className="context">
+            Đã bỏ {a.removed_sentences} câu có địa chỉ hoặc số liên hệ không có trong luật.
+          </p>
+        )}
         <p className="context">
           Luật áp dụng tại ngày {vnDate(a.as_of)}.
           {a.from_cache &&
