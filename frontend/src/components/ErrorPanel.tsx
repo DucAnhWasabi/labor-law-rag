@@ -25,7 +25,17 @@ const NO_RETRY = new Set([
 ]);
 const LIMITS = new Set(["RATE_LIMITED", "DAILY_BUDGET_EXHAUSTED", "LLM_QUOTA_EXHAUSTED"]);
 
-export function ErrorPanel({ failure, onRetry }: { failure: ApiFailure; onRetry: () => void }) {
+// No more answers today: offer what still works.
+const USED_UP = new Set(["DAILY_BUDGET_EXHAUSTED", "LLM_QUOTA_EXHAUSTED"]);
+
+interface Props {
+  failure: ApiFailure;
+  demoVideoUrl: string | null;
+  onRetry: () => void;
+  onReadLaw: () => void;
+}
+
+export function ErrorPanel({ failure, demoVideoUrl, onRetry, onReadLaw }: Props) {
   const limit = LIMITS.has(failure.code);
   return (
     <section className={limit ? "problem limit" : "problem"} role="alert">
@@ -37,6 +47,22 @@ export function ErrorPanel({ failure, onRetry }: { failure: ApiFailure; onRetry:
         <p>{failure.message}</p>
         {failure.retryAfter !== null && (
           <p>Thử lại sau khoảng {waitText(failure.retryAfter)}.</p>
+        )}
+        {USED_UP.has(failure.code) && (
+          <>
+            {demoVideoUrl && (
+              <p>
+                Muốn xem hệ thống trả lời thế nào?{" "}
+                <a href={demoVideoUrl} target="_blank" rel="noreferrer">
+                  Xem video demo
+                  <span className="visually-hidden"> (mở trang mới)</span>
+                </a>
+              </p>
+            )}
+            <button type="button" className="secondary" onClick={onReadLaw}>
+              Đọc nguyên văn một Điều
+            </button>
+          </>
         )}
         {!NO_RETRY.has(failure.code) && (
           <button type="button" className="secondary" onClick={onRetry}>

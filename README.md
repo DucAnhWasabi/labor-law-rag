@@ -116,7 +116,7 @@ The first start downloads a 2.3 GB model and embeds the Code:
 Then open <http://localhost:8088>, and <http://localhost:8088/grafana/> for monitoring (user
 `admin`). Stop with `docker compose -f compose.prod.yml down`; the data stays.
 
-More: [operations](docs/runbook.md), [development and tests](docs/development.md),
+More: [a public site with HTTPS](docs/deploy-public.md), [operations](docs/runbook.md), [development and tests](docs/development.md),
 [all decisions](docs/decisions/README.md).
 
 ## License

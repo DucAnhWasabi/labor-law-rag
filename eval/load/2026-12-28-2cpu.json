@@ -1,0 +1,131 @@
+{
+ "run_at": "2026-12-28T23:36:39+00:00",
+ "seconds": 30,
+ "machine": {
+  "cpu": "",
+  "docker_cpus": 2,
+  "docker_memory_gib": 4.3,
+  "docker": "29.10.2 on Ubuntu 26.04.1 LTS",
+  "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "containers_of_other_projects_running": 0
+ },
+ "configs": [
+  {
+   "workers": 4,
+   "levels": [
+    {
+     "users": 1,
+     "measured_s": 180,
+     "requests": 87,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 29.0,
+     "p50_s": 1.61,
+     "p95_s": 7.58,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 655,
+      "retrieve": 21,
+      "llm": 1387,
+      "total": 2063
+     },
+     "cpu_cores": {
+      "api-1": 0.63,
+      "db-1": 0.03,
+      "mock-llm-1": 0.16,
+      "nginx-1": 0.0
+     },
+     "api_memory_mib": {
+      "anon": 647,
+      "anon_and_model": 1939
+     },
+     "pass": false
+    },
+    {
+     "users": 2,
+     "measured_s": 90,
+     "requests": 103,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 68.7,
+     "p50_s": 1.64,
+     "p95_s": 2.77,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 666,
+      "retrieve": 24,
+      "llm": 1048,
+      "total": 1739
+     },
+     "cpu_cores": {
+      "api-1": 1.21,
+      "db-1": 0.05,
+      "mock-llm-1": 0.1,
+      "nginx-1": 0.01
+     },
+     "api_memory_mib": {
+      "anon": 678,
+      "anon_and_model": 1971
+     },
+     "pass": true
+    },
+    {
+     "users": 4,
+     "measured_s": 45,
+     "requests": 89,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 118.7,
+     "p50_s": 1.99,
+     "p95_s": 2.7,
+     "mean_step_ms": {
+      "queue": 0,
+      "embed": 948,
+      "retrieve": 26,
+      "llm": 1024,
+      "total": 1999
+     },
+     "cpu_cores": {
+      "api-1": 1.49,
+      "db-1": 0.05,
+      "mock-llm-1": 0.08,
+      "nginx-1": 0.01
+     },
+     "api_memory_mib": {
+      "anon": 729,
+      "anon_and_model": 2023
+     },
+     "pass": true
+    },
+    {
+     "users": 8,
+     "measured_s": 30,
+     "requests": 60,
+     "errors": {},
+     "error_rate": 0.0,
+     "answers_per_minute": 120.0,
+     "p50_s": 4.06,
+     "p95_s": 4.75,
+     "mean_step_ms": {
+      "queue": 2055,
+      "embed": 946,
+      "retrieve": 26,
+      "llm": 1067,
+      "total": 2040
+     },
+     "cpu_cores": {
+      "api-1": 1.46,
+      "db-1": 0.04,
+      "mock-llm-1": 0.06,
+      "nginx-1": 0.0
+     },
+     "api_memory_mib": {
+      "anon": 729,
+      "anon_and_model": 2023
+     },
+     "pass": true
+    }
+   ]
+  }
+ ]
+}

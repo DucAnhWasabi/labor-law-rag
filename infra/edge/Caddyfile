@@ -1,0 +1,65 @@
+# HTTPS for PUBLIC_DOMAIN with a certificate from Let's Encrypt, obtained and renewed by Caddy.
+{
+	admin off
+	acme_ca {$ACME_CA}
+	# Empty in production. The test mounts a file here that trusts its own certificate authority.
+	import /etc/caddy/global.d/*.caddy
+	servers {
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 2m
+		}
+	}
+	# Errors and certificates only; no address, path or header of a visitor.
+	log {
+		format filter {
+			request delete
+		}
+	}
+}
+
+{$PUBLIC_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=2592000"
+		-Server
+		-Via
+		defer
+	}
+
+	# Monitoring is reached through an SSH tunnel. nginx has no network to it here anyway.
+	@private path /grafana* /metrics* /prometheus*
+	respond @private 404
+
+	# Caddy trusts no proxy, so it replaces whatever X-Forwarded-For the client sent with the
+	# address of the connection. nginx believes this container and nobody else.
+	reverse_proxy nginx:8080 {
+		header_up -Forwarded
+		header_up -X-Real-IP
+	}
+
+	# nginx is down or not started yet. The API path answers in the shape of the API.
+	handle_errors {
+		handle /api/* {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"error":{"code":"STARTING","message":"Hệ thống đang khởi động hoặc tạm dừng. Vui lòng thử lại sau ít phút.","retry_after":60}}` 503
+		}
+		handle {
+			header Content-Type "text/html; charset=utf-8"
+			respond `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Đang khởi động</title><p>Hệ thống đang khởi động hoặc tạm dừng. Vui lòng tải lại trang sau ít phút.</p></html>` 503
+		}
+	}
+}
+
+# Any other host name, or the bare address.
+http:// {
+	redir https://{$PUBLIC_DOMAIN}{uri} 308
+}
+
+# Health check, inside the container only.
+http://127.0.0.1:2015 {
+	bind 127.0.0.1
+	respond "ok"
+}

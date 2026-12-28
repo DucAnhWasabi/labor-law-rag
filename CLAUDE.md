@@ -27,6 +27,8 @@ Stage 5 (production on one machine, ADR 0020): output filter, `compose.prod.yml`
 Grafana, CI, backup/restore, load test; operations in `docs/runbook.md`.
 UI redesign (ADR 0021): all colours, sizes and spaces in `frontend/src/tokens.css`, no literal
 colour elsewhere.
+Public site (ADR 0022): `compose.public.yml` on top of `compose.prod.yml` (Caddy, HTTPS, preflight),
+steps in `docs/deploy-public.md`; the local product does not use it. No cloud resource exists yet.
 License: MIT for the code only. `private/` holds the user's personal notes: not in git, never link
 to it from a file in the repository.
 
@@ -58,6 +60,7 @@ data/        Source legal texts: raw/ (as downloaded), processed/ (chunked)
 docs/        Documentation; docs/decisions/ holds ADRs
 docker-compose.yml   development: db + api
 compose.prod.yml     production: db, init, api, nginx, prometheus, node-exporter, grafana
+compose.public.yml   on top of it: public site with HTTPS (edge = Caddy, preflight)
 ```
 
 ## Commands
@@ -108,6 +111,9 @@ python -m app.evaluation.vectors build|load|check   # stored bge-m3 vectors; che
 # Production (from repo root; .env needs POSTGRES_PASSWORD, GRAFANA_ADMIN_PASSWORD, LLM_API_KEY)
 docker compose -f compose.prod.yml up -d --build --wait   # http://localhost:8088, /grafana/
 python infra/tests/check_stack.py [--ask]   # outside checks: headers, hidden paths, forged IP, monitoring
+python infra/tests/check_public.py DOMAIN     # public site from outside, no LLM call
+python infra/tests/vm/run.py [STEP]          # whole public deployment on an empty Ubuntu VM (needs KVM; ~1 h; 6 real questions)
+scripts/setup_server.sh ; scripts/update_server.sh [REF | --rollback]   # on the public server only
 python infra/tests/scan_images.py            # known vulnerabilities -> docs/image-scan.md
 python scripts/answer_variability.py         # saved answers to the same question -> eval/variability/
 scripts/backup.sh ; scripts/restore.sh FILE [--replace]

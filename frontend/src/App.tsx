@@ -215,6 +215,8 @@ export default function App({ api, start, sample }: AppProps) {
           {state.kind === "failed" && (
             <ErrorPanel
               failure={state.failure}
+              demoVideoUrl={meta?.demo_video_url ?? null}
+              onReadLaw={() => document.getElementById("lookup")?.focus()}
               onRetry={() => void ask(asked.question, asked.asOf)}
             />
           )}

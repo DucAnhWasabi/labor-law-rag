@@ -1,0 +1,126 @@
+{
+ "system": "Ubuntu 26.04.1 LTS",
+ "cpu": "AMD Ryzen 5 7235HS",
+ "cpus": 2,
+ "memory_mib": 4408,
+ "date": "2026-12-29",
+ "setup_seconds": 125,
+ "setup_again_seconds": 15,
+ "pull_images_seconds": 139,
+ "first_start_seconds": {
+  "certificate": 462,
+  "images built, model download starts": 466,
+  "model downloaded, embedding starts": 666,
+  "everything healthy": 1488
+ },
+ "first_start_peak_mib": {
+  "machine_used": 1858,
+  "init": 2513,
+  "swap_used": 785
+ },
+ "disk_used": "20G",
+ "certificate_lifetime_s": 600,
+ "renewed_after_waiting_s": 242.6,
+ "real_model": [
+  {
+   "seconds": 5.31,
+   "steps_ms": {
+    "embed_ms": 3222.5,
+    "retrieve_ms": 35.7,
+    "filter_ms": 0.4,
+    "llm_ms": 1933.1,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 5208.5
+   },
+   "refused": false,
+   "cited": 3
+  },
+  {
+   "seconds": 3.05,
+   "steps_ms": {
+    "embed_ms": 661.1,
+    "retrieve_ms": 18.5,
+    "filter_ms": 0.2,
+    "llm_ms": 2329.8,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 3011.4
+   },
+   "refused": false,
+   "cited": 1
+  },
+  {
+   "seconds": 2.94,
+   "steps_ms": {
+    "embed_ms": 2048.6,
+    "retrieve_ms": 22.6,
+    "filter_ms": 0.1,
+    "llm_ms": 837.2,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 2909.2
+   },
+   "refused": false,
+   "cited": 1
+  },
+  {
+   "seconds": 1.56,
+   "steps_ms": {
+    "embed_ms": 465.0,
+    "retrieve_ms": 20.4,
+    "filter_ms": 0.3,
+    "llm_ms": 1056.8,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 1543.4
+   },
+   "refused": false,
+   "cited": 1
+  },
+  {
+   "seconds": 2.07,
+   "steps_ms": {
+    "embed_ms": 697.9,
+    "retrieve_ms": 19.2,
+    "filter_ms": 0.2,
+    "llm_ms": 1326.5,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 2044.8
+   },
+   "refused": false,
+   "cited": 3
+  },
+  {
+   "seconds": 1.61,
+   "steps_ms": {
+    "embed_ms": 486.2,
+    "retrieve_ms": 20.5,
+    "filter_ms": 0.3,
+    "llm_ms": 1084.5,
+    "verify_ms": 0.0,
+    "pacing_wait_ms": 0.0,
+    "total_ms": 1592.4
+   },
+   "refused": false,
+   "cited": 2
+  }
+ ],
+ "memory_after_questions_mib": {
+  "machine_total": 4408,
+  "machine_used": 1645,
+  "swap_used": 355,
+  "nginx": 13,
+  "api": 768,
+  "grafana": 276,
+  "prometheus": 90,
+  "db": 42,
+  "node-exporter": 12,
+  "edge": 56
+ },
+ "after_reboot_seconds": 100,
+ "update_seconds": 82,
+ "rollback_seconds": 58,
+ "load_report": "2026-12-28-2cpu.md"
+}

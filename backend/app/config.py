@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -98,6 +98,10 @@ class Settings(BaseSettings):
     answer_cache_ttl_seconds: float = 86400.0  # 0 = off
     answer_cache_max_entries: int = 500
 
+    # Shown when the daily budget is used up, so that visitors still see the product.
+    # Empty: no link.
+    demo_video_url: str = ""
+
     reranker_provider: str = "fake"
     reranker_model: str = ""
     # Pinned Hugging Face commit of the reranker (required by bge-reranker-v2-m3).
@@ -107,6 +111,14 @@ class Settings(BaseSettings):
 
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+
+    @field_validator("demo_video_url")
+    @classmethod
+    def _https_only(cls, v: str) -> str:
+        v = v.strip()
+        if v and not v.startswith("https://"):  # it becomes a link on the page
+            raise ValueError("DEMO_VIDEO_URL must start with https://")
+        return v
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -48,3 +48,9 @@ Thumbs.db
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Version before the last update on the server (scripts/update_server.sh)
+.deploy/
+
+# State of the test VM (infra/tests/vm/run.py)
+eval/deploy/state.json

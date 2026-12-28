@@ -73,6 +73,7 @@ export interface Article {
 export interface Meta {
   source: LawSource;
   max_question_chars: number;
+  demo_video_url: string | null;
 }
 
 export type FeedbackReason =

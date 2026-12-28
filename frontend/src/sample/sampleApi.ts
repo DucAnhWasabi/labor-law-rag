@@ -52,7 +52,11 @@ export function sampleApi(state: string): Api {
         : Promise.reject(
             new ApiFailure("ARTICLE_NOT_FOUND", "Dữ liệu mẫu chỉ có Điều 99, 102, 129, 139 và 168."),
           ),
-    meta: () => Promise.resolve(data.meta as Meta),
+    meta: () =>
+      Promise.resolve({
+        ...(data.meta as Meta),
+        demo_video_url: state === "het-han-muc" ? "https://example.com/demo" : null,
+      }),
     feedback: () => Promise.resolve(),
   };
 }

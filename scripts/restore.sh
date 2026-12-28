@@ -15,7 +15,7 @@ export MSYS_NO_PATHCONV=1
 file=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 replace=${2:-}
 cd "$(dirname "$0")/.."
-dc() { docker compose -f compose.prod.yml "$@"; }
+. scripts/compose.sh
 sql() { # database, statement
   dc exec -T db sh -c 'exec psql -qAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$0" -c "$1"' \
     "$1" "$2" </dev/null | tr -d '\r'
@@ -57,4 +57,4 @@ sql postgres "ALTER DATABASE $new RENAME TO $live"
 trap - EXIT
 dc up -d --wait
 echo "now serving the backup. Previous data: database $old. When it is no longer needed:"
-echo "  docker compose -f compose.prod.yml exec db sh -c 'psql -U \$POSTGRES_USER -d postgres -c \"DROP DATABASE $old\"'"
+echo "  docker compose $files exec db sh -c 'psql -U \$POSTGRES_USER -d postgres -c \"DROP DATABASE $old\"'"

@@ -981,6 +981,11 @@ main > .lookup label {
   margin-top: var(--space-2);
 }
 
+/* 44 px high, as every link that stands in a sentence. */
+.problem a {
+  padding-block: 0.75rem;
+}
+
 .problem.limit {
   background: var(--note-bg);
 }

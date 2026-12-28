@@ -87,6 +87,7 @@ def create_app(*, load_pipeline: bool = True, settings: Settings | None = None) 
     app.state.startup_error = None
     app.state.budget = None
     app.state.runtime = Runtime(settings)
+    app.state.demo_video_url = settings.demo_video_url or None
     app.state.law_meta = load_metadata(settings.law_raw_dir)
     app.state.articles = PgArticleStore(get_engine())  # connects on first use
     app.state.feedback = PgFeedbackStore(get_engine())

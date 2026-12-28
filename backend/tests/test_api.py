@@ -363,6 +363,7 @@ def test_budget_stops_calls_and_says_when(api) -> None:
     assert code(r) == "DAILY_BUDGET_EXHAUSTED" and r.json()["error"]["retry_after"] >= 60
     assert len(llm.calls) == 2
     assert ask(client, "thử việc").json()["from_cache"]  # costs nothing, still served
+    assert client.get("/articles/129").status_code == 200  # the law can still be read
     assert [(b.tokens, b.requests) for b in budget.ledger.buckets()] == [(2200, 2)]
 
 
@@ -490,6 +491,7 @@ def test_meta(api) -> None:
     m = api().get("/meta").json()
     assert m["source"]["not_included"] == ["Luật 52/2026/QH16"]
     assert m["max_question_chars"] == MAX_QUESTION_CHARS
+    assert m["demo_video_url"] is None
 
 
 # --- feedback and privacy ------------------------------------------------------------

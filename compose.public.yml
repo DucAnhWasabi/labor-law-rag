@@ -1,0 +1,106 @@
+# Public site with HTTPS, on top of compose.prod.yml. Steps: docs/deploy-public.md, reasons: ADR 0022.
+#
+#   docker compose -f compose.prod.yml -f compose.public.yml up -d --build --wait
+#
+# On the server, COMPOSE_FILE in .env names both files, so there it is just `docker compose up`.
+# Published: 80 and 443, nothing else. IPv4 only: Docker would show every IPv6 visitor as one
+# address, and they would share one rate limit. So the domain must have no AAAA record.
+
+x-hardened: &hardened
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # Refuses default and short passwords. Every other service waits, directly or not, for its
+  # approval. Its reasons: docker compose logs preflight
+  preflight:
+    <<: *hardened
+    image: labor-law-rag-edge:${APP_VERSION:-local}
+    build: &edge-build { context: infra/edge }
+    command: ["preflight"]
+    network_mode: none
+    restart: "no"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}
+
+  # HTTPS, certificates and the redirect from HTTP. Does not wait for the API: during the long
+  # first start it already has its certificate and says that the system is starting.
+  edge:
+    <<: *hardened
+    restart: unless-stopped
+    image: labor-law-rag-edge:${APP_VERSION:-local}
+    build: *edge-build
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    volumes:
+      - caddy:/data # certificates and the Let's Encrypt account
+    tmpfs: ["/config:uid=10001"]
+    networks:
+      internet:
+      front: { ipv4_address: 10.231.17.2 }
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2015/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+    depends_on:
+      preflight: { condition: service_completed_successfully }
+
+  db:
+    depends_on:
+      preflight: { condition: service_completed_successfully }
+
+  api:
+    environment:
+      DEMO_VIDEO_URL: ${DEMO_VIDEO_URL:-}
+      # One visitor must not use up the budget of all (80 calls a day).
+      ASK_RATE_PER_DAY: ${ASK_RATE_PER_DAY:-20}
+
+  nginx:
+    ports: !reset []
+    volumes:
+      - ./infra/nginx/public:/etc/nginx/conf.d:ro
+    networks: !override
+      edge:
+      front: { ipv4_address: 10.231.17.3 }
+
+  prometheus:
+    depends_on:
+      preflight: { condition: service_completed_successfully }
+
+  node-exporter:
+    depends_on:
+      preflight: { condition: service_completed_successfully }
+
+  # No published port and no network in common with nginx. From your computer:
+  #   ssh -L 8088:10.231.18.2:3000 USER@SERVER     then http://localhost:8088/grafana/
+  grafana:
+    networks: !override
+      metrics:
+      grafana: { ipv4_address: 10.231.18.2 }
+    depends_on:
+      preflight: { condition: service_completed_successfully }
+
+networks:
+  internet: # Caddy: visitors, and the way out to Let's Encrypt
+  front: # Caddy <-> nginx
+    internal: true
+    ipam: { config: [{ subnet: 10.231.17.0/29 }] }
+  grafana:
+    ipam: { config: [{ subnet: 10.231.18.0/29 }] }
+
+volumes:
+  caddy:

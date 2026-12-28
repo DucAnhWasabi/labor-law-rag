@@ -1,4 +1,5 @@
-"""Known HIGH and CRITICAL vulnerabilities with a fix, per image of compose.prod.yml.
+"""Known HIGH and CRITICAL vulnerabilities with a fix, per image of the production stack
+and the public site.
 
     python infra/tests/scan_images.py        # needs Docker and the built images; ~2 min
 
@@ -16,7 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CI = (ROOT / ".github/workflows/ci.yml").read_text("utf-8")
 TRIVY = re.search(r"TRIVY: (\S+)", CI)[1]
-DUMMY = {k: "x" for k in ("POSTGRES_PASSWORD", "GRAFANA_ADMIN_PASSWORD", "LLM_API_KEY")}
+DUMMY = {
+    k: "x" for k in ("POSTGRES_PASSWORD", "GRAFANA_ADMIN_PASSWORD", "LLM_API_KEY", "PUBLIC_DOMAIN")
+}
 
 
 def out(*cmd: str) -> str:
@@ -43,7 +46,10 @@ def scan(image: str) -> dict[str, dict[str, set[str]]]:
 
 
 def main() -> None:
-    listed = out("docker", "compose", "-f", "compose.prod.yml", "config", "--images").split()
+    listed = out(
+        *("docker", "compose", "-f", "compose.prod.yml", "-f", "compose.public.yml"),
+        *("config", "--images"),
+    ).split()
     rows = []
     for image in sorted(set(listed)):
         parts = scan(image)

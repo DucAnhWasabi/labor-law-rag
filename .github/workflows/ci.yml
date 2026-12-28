@@ -140,13 +140,26 @@ jobs:
             grep "$name" /tmp/err
           done
       - name: Build
-        run: docker compose -f compose.prod.yml build
+        run: docker compose -f compose.prod.yml -f compose.public.yml build
+        env: { PUBLIC_DOMAIN: law.example.org }
       - name: Scan our images (fails on HIGH or CRITICAL with a fix available)
         run: |
-          for image in labor-law-rag-api:local labor-law-rag-web:local; do
+          for image in labor-law-rag-api:local labor-law-rag-web:local labor-law-rag-edge:local; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy:/root/.cache \
               "$TRIVY" image --quiet --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL \
               --exit-code 1 "$image"
+          done
+      - name: Public site - Caddy's configuration is valid, weak passwords are refused
+        env: { PUBLIC_DOMAIN: law.example.org, ACME_CA: https://acme.example.org/dir }
+        run: |
+          dc() { docker compose -f compose.prod.yml -f compose.public.yml "$@"; }
+          dc run --rm --no-deps -T edge caddy validate --config /etc/caddy/Caddyfile
+          strong() { openssl rand -hex 24; }
+          POSTGRES_PASSWORD=$(strong) GRAFANA_ADMIN_PASSWORD=$(strong) dc run --rm -T preflight
+          for weak in laborlaw short aaaaaaaaaaaaaaaaaaaaaaaa; do
+            if POSTGRES_PASSWORD=$weak GRAFANA_ADMIN_PASSWORD=$(strong) dc run --rm -T preflight; then
+              echo "accepted a weak password"; exit 1
+            fi
           done
       - name: Report on the images of other projects (does not fail)
         run: |

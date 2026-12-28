@@ -252,12 +252,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, default=30)
     ap.add_argument("--quick", action="store_true", help="one short level, nothing written")
+    ap.add_argument("--users", help="only the default number of workers, with e.g. 1,2,4,8 users")
+    ap.add_argument("--name", help="added to the file name, e.g. for another machine")
     args = ap.parse_args()
     lines = (ROOT / "eval/datasets/qa_v3.jsonl").read_text("utf-8").splitlines()
     items = [json.loads(line) for line in lines if line.strip()]
     questions = [i["question"] for i in items if i.get("split") == "dev"]
     keep_awake()
     plan = [(4, [2])] if args.quick else PLAN
+    if args.users:
+        plan = [(4, [int(n) for n in args.users.split(",")])]
     seconds = 5 if args.quick else args.seconds
     res: dict = {
         "run_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
@@ -277,7 +281,7 @@ def main() -> int:
     finally:
         compose("down", "--volumes")  # the model volume is external: it stays
     if not args.quick:
-        out = ROOT / "eval/load" / res["run_at"][:10]
+        out = ROOT / "eval/load" / "-".join(filter(None, (res["run_at"][:10], args.name)))
         out.parent.mkdir(exist_ok=True)
         out.with_suffix(".json").write_text(json.dumps(res, indent=1) + "\n", "utf-8", newline="\n")
         out.with_suffix(".md").write_text(report(res), "utf-8", newline="\n")

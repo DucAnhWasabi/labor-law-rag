@@ -1,0 +1,7 @@
+# Only for the test VM (run.py): certificates from the test ACME server instead of Let's Encrypt.
+services:
+  edge:
+    environment:
+      ACME_CA: https://192.168.77.1:14000/dir
+    volumes:
+      - /home/ubuntu/acme-test:/etc/caddy/global.d:ro

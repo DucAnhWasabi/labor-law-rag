@@ -44,3 +44,4 @@ What gets easier, what gets harder.
 - [0019. Limits, token budget, answer cache, errors and feedback](0019-api-limits-cache-feedback.md)
 - [0020. Output filter and production on one machine](0020-output-filter-production.md)
 - [0021. UI redesign](0021-ui-redesign.md)
+- [0022. Public site: HTTPS, visitor addresses, refusal to start with weak passwords](0022-public-deployment.md)

@@ -173,8 +173,16 @@ After changing torch, transformers or tokenizers, prove that the answers are sti
 ones: run `python -m app.evaluation.parity` (needs bge-m3 and the database, no LLM).
 
 Base images are pinned by digest in `compose.prod.yml`, `backend/Dockerfile.prod`,
-`infra/nginx/Dockerfile` and `.github/workflows/ci.yml`: change tag and digest together.
+`infra/nginx/Dockerfile`, `infra/edge/Dockerfile` and `.github/workflows/ci.yml`: change tag and digest together.
 CI fails when a dependency or one of our images has a known serious vulnerability with a fix.
+
+Caddy, for the public site, is built from source, so that fixes in Go and its libraries need not
+wait for its next release. To move it or one library:
+
+```bash
+docker run --rm -v "$PWD/infra/edge/caddy:/src" -w /src golang:1.27.5-alpine3.24 \
+  sh -c 'go get github.com/caddyserver/caddy/v2@v2.11.9 && go mod tidy'
+```
 
 The images of other projects are at the newest release of their major version as of 2026-12-28:
 PostgreSQL 16 with pgvector 0.8.7, Prometheus 3.17.0, Node Exporter 1.13.1, Grafana 13.4.1
@@ -192,7 +200,7 @@ the dashboard.
 
 ## Moving to EC2
 
-Not done, and no AWS resource exists for this project. What it would take:
+Not done yet, and no AWS resource exists for this project. What the machine needs:
 
 **RAM: take 8 GiB.** Measured on 2026-12-28 on the machine of the [load test](load-test.md):
 
@@ -214,20 +222,4 @@ the 2.3 GB model. It was not tried.
 embedding the Code, with 4 of the CPUs busy, and about 3 to the model download. With fewer
 CPUs it takes longer. Later starts took about 30 seconds.
 
-
-1. An x86-64 instance with Ubuntu, 30 GB of disk, and Docker from Docker's own repository.
-   The lock file and the image digests were tested on x86-64 only.
-2. Security group: no inbound port for the application. nginx listens on 127.0.0.1, so reach
-   it with an SSH tunnel: `ssh -L 8088:127.0.0.1:8088 ubuntu@HOST`, then <http://localhost:8088>.
-3. Clone the repository, create `.env` with `chmod 600 .env`, start as above, and run
-   `python3 infra/tests/check_stack.py`.
-4. Copy backups off the instance, for example to a private S3 bucket.
-
-**Before opening it to the public** two things are missing:
-
-- HTTPS, from a proxy on the host or a load balancer.
-- Client addresses. nginx trusts nobody's `X-Forwarded-For`, so behind another proxy all
-  visitors look like one address and share one rate limit of 5 questions a minute. Add
-  `set_real_ip_from` with the address of that proxy, and `real_ip_header X-Forwarded-For`, to
-  `infra/nginx/nginx.conf`, then test again that a forged address does not get through.
-  The same sharing already happens on Docker Desktop.
+The steps, with HTTPS and a public address: [deploy-public.md](deploy-public.md).

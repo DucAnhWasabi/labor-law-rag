@@ -51,6 +51,7 @@ class Article(BaseModel):
 class Meta(BaseModel):
     source: LawSource
     max_question_chars: int
+    demo_video_url: str | None  # for the screen shown when the daily budget is used up
 
 
 def law_source(m: LawMetadata) -> LawSource:
@@ -68,8 +69,11 @@ def law_source(m: LawMetadata) -> LawSource:
 
 @router.get("/meta")
 def meta(request: Request) -> Meta:
+    state = request.app.state
     return Meta(
-        source=law_source(request.app.state.law_meta), max_question_chars=MAX_QUESTION_CHARS
+        source=law_source(state.law_meta),
+        max_question_chars=MAX_QUESTION_CHARS,
+        demo_video_url=state.demo_video_url,
     )
 
 

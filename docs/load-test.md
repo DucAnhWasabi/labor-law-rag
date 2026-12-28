@@ -54,3 +54,6 @@ cannot use more. With a paid plan, raise it in `.env`.
 | 16 | 878 MiB | 2,174 MiB |
 
 The whole-machine figure is in the [runbook](runbook.md#moving-to-ec2).
+
+On a server with 2 CPUs, 4 users pass, and 8 are at the limit:
+[deploy-public.md](deploy-public.md#measured).

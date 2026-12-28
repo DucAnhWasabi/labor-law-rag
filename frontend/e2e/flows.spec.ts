@@ -442,3 +442,33 @@ test("sample data is not in the production build", async ({ page }) => {
     expect(code).not.toContain(marker);
   }
 });
+
+test("budget used up: says so, offers the video, and the law can still be read", async ({ page }) => {
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      status: 429,
+      json: {
+        error: {
+          code: "DAILY_BUDGET_EXHAUSTED",
+          message: "Hệ thống đã dùng hết lượt trả lời trong 24 giờ qua.",
+          retry_after: 7200,
+        },
+      },
+    }),
+  );
+  await page.route("**/api/meta", async (route) => {
+    const meta = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...meta, demo_video_url: "https://video.test/demo" } });
+  });
+  await ask(page, ANSWERED);
+  const panel = page.getByRole("alert");
+  await expect(panel.getByText("Thử lại sau khoảng 2 giờ.")).toBeVisible();
+  await expect(panel.getByRole("link", { name: /Xem video demo/ })).toHaveAttribute(
+    "href",
+    "https://video.test/demo",
+  );
+  await panel.getByRole("button", { name: "Đọc nguyên văn một Điều" }).click();
+  await page.keyboard.type("129");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog").getByText("Điều 129. Bồi thường thiệt hại")).toBeVisible();
+});
