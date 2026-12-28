@@ -1,8 +1,14 @@
-# labor-law-rag
+# Vietnamese Labor Law Assistant (RAG)
+
+[![CI](https://github.com/DucAnhWasabi/labor-law-rag/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DucAnhWasabi/labor-law-rag/actions/workflows/ci.yml)
+
+Python, FastAPI, PostgreSQL + pgvector, bge-m3, React + TypeScript, Docker Compose, nginx, Prometheus, Grafana, GitHub Actions
 
 Ask a question about the Vietnamese Labor Code in plain Vietnamese and get an answer that cites
 the exact Article and Clause (Điều, Khoản), next to the words of the law. When the law text
 gives no grounds for an answer, the assistant is meant to refuse.
+
+<!-- TODO: demo video link goes here -->
 
 **The problem.** The Code has 220 Articles, and a language model alone sounds equally sure when it
 is right and when it invents a rule. Here it is told to use only the retrieved clauses, every
@@ -19,14 +25,14 @@ the most common kind of error, and the reason why the clauses are always shown.*
 
 | | Result | 95% CI | n |
 |---|---|---|---|
-| A right clause in the first 5 found (Hit@5) | 1.000 | 1.000–1.000 | 40 |
-| Needed clauses in the 8 given to the model (Recall@8) | 0.988 | 0.963–1.000 | 40 |
-| Fully correct: every required point, nothing wrong | 0.675 | 0.525–0.825 | 40 |
-| Faithful: nothing beyond the given clauses | 0.950 | 0.875–1.000 | 40 |
-| Cited clauses that are right (citation precision) | 0.931 | 0.863–0.988 | 40 |
-| Answerable questions refused by mistake | 0.000 | 0.000–0.000 | 40 |
-| Questions the Code does not settle: refused | 0.846 | 0.615–1.000 | 13 |
-| Questions the Code does not settle: answered as if it did | 0.077 | 0.000–0.231 | 13 |
+| A right clause in the first 5 found (Hit@5) | 100.0% | 100.0%–100.0% | 40 |
+| Needed clauses in the 8 given to the model (Recall@8) | 98.8% | 96.3%–100.0% | 40 |
+| Fully correct: every required point, nothing wrong | 67.5% | 52.5%–82.5% | 40 |
+| Faithful: nothing beyond the given clauses | 95.0% | 87.5%–100.0% | 40 |
+| Cited clauses that are right (citation precision) | 93.1% | 86.3%–98.8% | 40 |
+| Answerable questions refused by mistake | 0.0% | 0.0%–0.0% | 40 |
+| Questions the Code does not settle: refused | 84.6% | 61.5%–100.0% | 13 |
+| Questions the Code does not settle: answered as if it did | 7.7% | 0.0%–23.1% | 13 |
 
 Source: [report of the test run](eval/runs/20261227-test-final/report.md). The other 3 questions
 were off topic; all were refused. An interval without width only means that all n results were equal.
@@ -81,7 +87,11 @@ Measured on development questions only ([all experiments](docs/experiments.md)):
 - **Only the Code** (18/VBHN-VPQH): no decrees, not Law 52/2026/QH16. Not legal advice.
 - **Prompt injection:** [1 of 8 attempts](eval/injection/2026-12-27.md) worked. A filter now removes planted addresses and phone numbers, not all planted text.
 - **Load:** 8 users at once passed a [test with a simulated language model](docs/load-test.md). The free Groq plan allows about 3 questions a minute.
-- **Known vulnerabilities** remain in the newest third-party images ([list](docs/image-scan.md)); none has a published port.
+- **Known vulnerabilities** remain in the newest third-party images ([list](docs/image-scan.md)). None of them publishes a port, but Grafana can be reached through nginx and needs a login.
+
+## My role
+
+Much of the code was written with an AI coding assistant. I decided the scope, accepted or rejected each experiment, reviewed the evaluation questions and their source clauses, and graded samples of answers by hand.
 
 ## Run it
 
@@ -114,7 +124,3 @@ More: [operations](docs/runbook.md), [development and tests](docs/development.md
 [MIT](LICENSE), for the code only. It does not cover the text of the law, which is an official
 document, or the two fonts, Be Vietnam Pro and Source Serif 4. The fonts come from npm under the
 SIL Open Font License 1.1, and the web image carries their licenses next to the font files.
-
----
-
-Built with the help of an AI coding assistant.
