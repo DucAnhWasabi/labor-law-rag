@@ -48,10 +48,6 @@ automatic security updates, adds 4 GB of swap, and writes `.env` with two random
 be run again at any time. Security updates that need it restart the server at 20:00 server time;
 the site then comes back by itself.
 
-While the repository is private, `git clone` asks for a login: use a
-[deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#deploy-keys)
-with read access.
-
 ## 4. Settings
 
 ```bash
