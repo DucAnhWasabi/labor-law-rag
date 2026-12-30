@@ -8,7 +8,7 @@ Ask a question about the Vietnamese Labor Code in plain Vietnamese and get an an
 the exact Article and Clause (Điều, Khoản), next to the words of the law. When the law text
 gives no grounds for an answer, the assistant is meant to refuse.
 
-<!-- TODO: demo video link goes here -->
+**[Watch the demo video](https://youtu.be/ukqDKNZxeg4)** (under 3 minutes)
 
 **The problem.** The Code has 220 Articles, and a language model alone sounds equally sure when it
 is right and when it invents a rule. Here it is told to use only the retrieved clauses, every
